@@ -15,11 +15,11 @@
 - TASK_11 Certification — done
 - TASK_12 Orchestration + API — done
 - TASK_13 Selftest corpus — done
-- TASK_14 Integration + exit checklist — unblocked
+- TASK_14 Integration + exit checklist — done (verified against integrated tree)
 
 ## Next unblocked task
 
-.agent-files/tasks_m1/TASK_14.md.
+None — M1 complete.
 
 ## Completion log
 
@@ -39,3 +39,4 @@ Append exactly ONE line per task as it lands, e.g.
 - TASK_11 done (2026-07-15): added EVAL certification and potential retry flow.
 - TASK_12 done (2026-07-15): implemented orchestration, public API, expectations, and tactic facade.
 - TASK_13 done (2026-07-15): added the gated full Refute selftest corpus.
+- TASK_14 done (2026-07-15): verified the M1 exit checklist and added default quickcheck coverage.
