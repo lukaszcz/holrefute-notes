@@ -24,7 +24,7 @@ and option set covers both backends.
 
 | # | Decision | Choice |
 |---|----------|--------|
-| D1 | Naming / location | `src/Refute/`, public structure `Refute`; Harrison's `src/refute`/`refuteLib` untouched |
+| D1 | Naming / location | `src/HolRefute/` (amended by M1-D1, see below; originally `src/Refute/`), public structure `Refute`; Harrison's `src/refute`/`refuteLib` untouched |
 | D2 | Platform | Poly/ML-only (build-gated); uses `PolyML.compiler`, threads, `Timeout` |
 | D3 | QC evaluation substrate | Pluggable evaluator interface with **three** instances: computeLib/EVAL, cv_compute/`cv_eval`, native SML via new extraction + `PolyML.compiler` |
 | D4 | QC strategies | Random + exhaustive (with smart-quantifier premise pruning) first; narrowing later as a **native SML** lazy engine (no GHC); predicate-mode "smart" generators last; strategy registry from day one |
@@ -32,6 +32,15 @@ and option set covers both backends.
 | D6 | Trust model | EVAL-certified when executable (theorem `⊢ ¬instance`), structured diagnostic otherwise; **no oracle theorems** |
 | D7 | Interface | Unified parallel front-end: backend registry, typed config record, `Refute.refute`/`Refute.refute_goal`/`REFUTE_TAC`, backends race under one deadline, first hit wins |
 | D8 | Phasing | Tester first (M1–M2), then Kodkod core (M3), Nitpick depth (M4), narrowing + smart + polish (M5) |
+
+### 1.1 M1 owner decisions (settled 2026-07-15; details in `PLAN_M1.md`)
+
+| # | Decision | Choice |
+|---|----------|--------|
+| M1-D1 | Directory (amends D1) | `src/HolRefute/` — `src/Refute` differs from Harrison's `src/refute` only by case, which breaks checkouts on case-insensitive filesystems (macOS/Windows). Structure `Refute` and theory `refute` unchanged |
+| M1-D2 | QC execution architecture | **Test-plan IR**: smart-quantifier transformation compiles goals to an ML plan datatype (`Gen`/`Bind`/`Split`/`Guard`/`Test`) carrying HOL terms; compute substrate interprets it with per-candidate EVAL; the plan is the substrate interface for M2 (native: plan→SML, cv: plan→HOL loop). Rejected: HOL-level test programs (runtime `tDefine` pollution, all-or-nothing stuck evaluation), naive whole-goal instantiation (no premise pruning) |
+| M1-D3 | Embedded quantifiers | Preprocessing expands ∀/∃ over finitely enumerable types (bool, enums, `rf1..rf6`, small words, finite compounds) into finite conjunctions/disjunctions; quantifiers over non-enumerable types ⇒ `Unknown` with reason (Isabelle parity). Bounded-num patterns deferred to M5 |
+| M1-D4 | Racing primitive | New `ParList` structure (Isabelle `Par_List.get_some` semantics) in `src/portableML/poly/concurrent/`, built on `Standard_Thread` + interrupt; not `Future` (honors `Multithreading.max_threads`, which is 1 interactively ⇒ silent serialization); sequential fallback included |
 
 ## 2. Research ground truth (what we are cloning)
 
@@ -259,7 +268,7 @@ orchestration (D7), minus the async-editor part (no PIDE in HOL4).
 ## 3. Architecture
 
 ```
-src/Refute/
+src/HolRefute/
   refuteScript.sml         -- support theory (§3.4): ersatz consts, boxes,
                               bisim scaffolding, finite enum types rf1..rf6
   Refute.sig / Refute.sml  -- public API: config, results, registry,
@@ -563,7 +572,7 @@ potential/quasi verdicts print their reasons and the "Try again with
 ## 4. Milestones
 
 ### M1 — Framework + tester on EVAL (first useful release)
-- `src/Refute` skeleton, Holmakefile (Poly-gated), build wiring in
+- `src/HolRefute` skeleton, Holmakefile (Poly-gated), build wiring in
   `src/parallel_builds/core/Holmakefile`, sigobj linking.
 - `Refute_Core` (types, registry, config, monomorphization,
   orchestration incl. threads/Timeout), `Refute_Cert`, reporting.
@@ -641,7 +650,7 @@ Each milestone ends with: selftest green at `HOLSELFTESTLEVEL=2`,
   cex existence within the scope); (c) certification as the universal
   oracle — every Genuine result must carry `cert`.
 - Unit level: FORL serializer golden files; `.kki` output parser on
-  captured Kodkodi transcripts (checked into `src/Refute/tests/` so
+  captured Kodkodi transcripts (checked into `src/HolRefute/tests/` so
   parser tests run without a JVM); genspec derivation on the zoo of
   TypeBase types (records, mutual recursion, nested recursion).
 - Soundness spot-check: the `expect ExpectNone` corpus includes true

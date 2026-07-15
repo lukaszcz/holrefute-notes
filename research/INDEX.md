@@ -12,6 +12,19 @@ These are the raw investigation results behind `../PLAN.md` §2.
 | `hol4-collisions-and-runtime.md` | refuteLib name collision, PolyML.compiler runtime-compilation idiom, process/timeout facilities, JVM precedent (none), mosml support status | Direct reading of this repository |
 | `literature-synthesis.md` | Adversarially verified findings from the published literature (Blanchette, Bulwahn, Torlak & Jackson, Kuncak & Jackson theses/papers) with citations and caveats | deep-research workflow (100 agents, 3-vote verification per claim) |
 
+## M1 planning session (2026-07-15)
+
+Function-level reports behind `../PLAN_M1.md` (owner decisions
+M1-D1..D4 recorded in `../PLAN.md` §1.1).
+
+| File | Subject | Method |
+|---|---|---|
+| `m1-quickcheck-framework.md` | `quickcheck.ML`/`quickcheck_common.ML`/`try.ML`: full option table with defaults, tester registry, goal→test-term flow, finite-type instantiation and the (card,size) `card+size` schedule, genuine/potential retry flow, Match-catching location, reporting, try tooling | Direct reading of `../source/` snapshots |
+| `m1-exhaustive-generators.md` | `exhaustive_generators.ML` + `Quickcheck_Exhaustive.thy`: CPS classes/instances (incl. `fun` and `check_all`), datatype derivation with uniform `size−1` threading, complete `mk_smart_test_term'` pseudocode, config flags, function-type-recursion rejection rule | Direct reading of `../source/` snapshots |
+| `m1-random-generators.md` | `random_generators.ML` + `Quickcheck_Random.thy` + `abstract_generators.ML`: distributions per type, two-parameter `random_aux` scheme (`beyond`, weights, shortest-path size floor), `random_fun` memoized function generator with in-closure `fun_upd` display, testing loop/seed notes, `quickcheck_generator` semantics | Direct reading of `../source/` snapshots |
+| `m1-hol4-infrastructure.md` | API-level verification for M1: Timeout/Standard_Thread/no-race-combinator finding, Random LCG, computeLib introspection caveats, testutils (no `test` fn), EnumType, ThmSetData, traces, HolSmt build precedent, `[poly]`/`ifdef POLY` gating, src/refute case-clash, TypeBase/word/quotient details | Direct reading of this repository |
+| `m1-papers-qc-semantics.md` | CPP 2012 / LPAR-18 / PhD 2013 / SEFM 2004: exhaustive/random semantics, the four layers of premise-directed transformation, genuine-vs-spurious treatment, throughput and default-value evidence, paper-vs-source discrepancies (size convention!) | Direct reading of `../papers/` texts |
+
 Related directories:
 - `../source/` — snapshots of the Isabelle sources cited by the reports.
 - `../papers/` — the cited papers as PDF + extracted text (see `papers/INDEX.md`).
