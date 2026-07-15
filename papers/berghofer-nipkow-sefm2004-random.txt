@@ -1,0 +1,685 @@
+                                 Random testing in Isabelle/HOL
+
+                                     Stefan Berghofer and Tobias Nipkow
+                                       Technische Universität München
+                  Institut für Informatik, Boltzmannstraße 3, 85748 Garching, Germany
+                              http://www.in.tum.de/~{berghofe,nipkow}/
+
+
+                       Abstract                                    Roughly speaking, Isabelle/HOL is a functional pro-
+                                                                gramming language augmented with predicate logic.
+   When developing non-trivial formalizations in a the-         For example, we can define inductive datatypes such
+orem prover, a considerable amount of time is devoted to        as the datatype of lists
+“debugging” specifications and conjectures by failed proof      datatype 0a list =
+attempts. To detect such problems early in the proof and         Nil ([]) | Cons 0a ( 0a list) (infixr # 65 )
+save development time, we have extended the Isabelle the-
+orem prover with a tool for testing specifications by eval-        and define recursive functions such as take and drop:
+uating propositions under an assignment of random val-          consts take:: nat ⇒ 0a list ⇒ 0a list
+ues to free variables. Distribution of the test data is opti-   primrec
+mized via mutation testing. The technical contributions          take n [] = []
+are an extension of earlier work with inductive defini-          take n (x # xs) = (case n of
+tions and a generic method for randomly generating ele-           0 ⇒ [] | Suc m ⇒ x # take m xs)
+ments of recursive datatypes.
+                                                                consts drop:: nat ⇒ 0a list ⇒ 0a list
+                                                                primrec
+                                                                 drop n [] = []
+                                                                 drop n (x # xs) = (case n of
+1. Introduction                                                   0 ⇒ x # xs | Suc m ⇒ drop m xs)
+
+   When developing non-trivial formalizations in a the-            We can now try to formulate a commutation prop-
+orem prover, a considerable amount of time is devoted           erty for take and drop:
+to “debugging” specifications and theorems. Typically,          theorem take j (drop i xs) = drop i (take j xs)
+incorrect specifications or theorems are discovered dur-         quickcheck
+ing failed proof attempts. This is an expensive form of
+debugging. Therefore it is often useful to test conjec-            Before attempting to prove such a statement, it is a
+tures before embarking on a proof. A possible way of            good idea to run a counterexample generator on it. This
+doing this is to assign random values to the free vari-         is done using the quickcheck command of Isabelle
+ables of the conjecture and then evaluate it. This ap-          shown above, which produces the following output:
+proach has already been successfully used in the func-           Test data size: 0
+tional programming community and is implemented                  Test data size: 1
+e.g. in the QuickCheck library [3] for testing Haskell           Test data size: 2
+programs. We describe an implementation of such a
+testing tool for the theorem prover Isabelle/HOL. It             Counterexample found:
+is important to note that QuickCheck is essentially              i = Suc 0
+a framework for writing random test case generators,             j = Suc 0
+where the implementation of generators for specific              xs = [1 , −1 ]
+datatypes is left to the user. In contrast, our testing
+tool automatically derives test case generators from            This shows that our above statement was wrong, since
+datatype definitions in a canonical way, using a tech-           take (Suc 0 ) (drop (Suc 0 ) [1 , −1 ]) = [−1 ]   and
+nique reminiscent of polytypic programming [8, 12].              drop (Suc 0 ) (take (Suc 0 ) [1 , −1 ]) = []
+Fortunately, this error can easily be corrected. Thus,
+we abort our failed proof attempt and prove a slightly
+modified version of the above statement:                               Proposition      Theory
+         V                                                                                                   Test case
+theorem    i j . take j (drop i xs) = drop i (take (i+j ) xs)                                                generators
+
+
+2. Related work                                                              Code generator
+
+   Testing is a huge field, even when limited to formal
+specifications. Even model checking can be viewed as a                                                      Datatypes,
+                                                                                                             functions
+clever form of exhaustive testing. In the theorem prov-                     Counterexample
+ing field testing has long had a bad name — after all,
+isn’t testing the very thing theorem proving is trying                        Isabelle/HOL                      ML
+to replace? Nevertheless, the idea of searching for fi-
+nite (counter)models of first-order formulae has been
+around for some time (e.g. [11, 14]). Thus our work
+                                                                          Figure 1: Architecture of testing framework
+should be viewed as a new application of mostly known
+techniques. In particular, we have made use of the fol-
+lowing ideas:                                                       size of the specification. Searching for finite models can
+                                                                    handle non-executable constructs like quantifiers but is
+  • Executing HOL specifications, which we described
+                                                                    very sensitive to the size and complexity of the formu-
+    earlier [1], and which is reminiscent of functional-
+                                                                    lae involved.
+    logic programming [6].
+                                                                       The fact that computers have made testing much
+  • Random testing à la QuickCheck, which we lift                  easier than proving has not escaped mathematicians
+    from the purely functional to the functional-logic              either. In 1992 the journal Experimental Mathematics
+    level.                                                          was founded to allow the publication of conjectures for-
+  • Mutation testing to determine suitable parameters               mulated on the basis of experiments, i.e. testing.
+    of our test framework.
+                                                                    3. Overview
+    An approach closely related to ours has been pro-
+posed by Dybjer, Qiao and Takeyama [5] in the context                  Testing specifications involves the evaluation of ex-
+of the Agda proof assistant, which implements Martin-               pressions. In principle, this could be done using
+Löf type theory and can roughly be viewed as an ex-                Isabelle’s built-in term rewriting engine, the so-called
+tension of Haskell with dependent types. Their work                 simplifier. However, this would involve the construc-
+uses ideas from the QuickCheck library, too, but is re-             tion of a proof in equational logic, which is too slow for
+stricted to recursive functions, while our approach cov-            processing large amounts of test cases. Since a large
+ers inductively defined predicates as well. Moreover, in            subset of Isabelle/HOL specifications is actually ex-
+their framework, test data generators are defined and               ecutable, the approach taken in this work is there-
+executed inside the language of Agda, rather than pro-              fore to compile specifications to functional programs in
+gramming them in Haskell. On the one hand, this has                 the ML programming language that are efficiently ex-
+the advantage that properties of test case generators               ecutable. The executable fragment of Isabelle/HOL
+can be proved inside the system, but on the other hand              contains the following constructs:
+has the possible drawback of slower execution speed
+when applied to larger specifications.                                • Inductive datatypes
+    A very influential tool for debugging formal spec-                • Recursive functions on datatypes
+ifications is the Alloy Analyzer [7] which enumerates
+                                                                      • Inductive predicates
+small finite models of the specification to find coun-
+terexamples to given conjectures. Essentially, Alloy                Compiling inductive datatypes and recursive functions
+specifications are first-order formulae and the search for          to ML is fairly straightforward, and we do not ex-
+finite models is performed by an external SAT solver.               plain it here. The compilation of inductive predicates
+Tjark Weber has carried this idea over to HOL [13].                 is more challenging, and is discussed in more detail in
+The two forms of counter-example search are quite                   §5. Recursive functions and predicates may also be in-
+complementary: the QuickCheck approach is limited                   termixed, i.e. a recursive function may be called from
+to executable formulae but is not very sensitive to the             within an inductive predicate, and vice versa.
+
+
+                                                                2
+mk -gen Γ i α                   = gen
+                                   α
+                                    gen t (mk -gen Γ i τ1 ) · · · (mk -gen Γ i τn )      if t 6∈ Γ
+mk -gen Γ i (τ1 , . . . , τn )t =
+                                    gen 0t (mk -gen Γ i τ1 ) · · · (mk -gen Γ i τn ) i   if t ∈ Γ
+
+
+fun gen 0t gen α1 · · · gen αk i j = frequency
+  [(i, fn () => one_of
+     [fn () => C1 (mk -gen {t} (i-1) τ11 j) · · · (mk -gen {t} (i-1) τ1r1 j),
+          .
+          .
+          .,
+                                                1                                rm
+      fn () => Cm (mk -gen {t} (i-1) τm             j) · · · (mk -gen {t} (i-1) τm  j)] ()),
+   (1, fn () => one_of
+     [fn () => D1 (mk -gen {t} (i-1) σ11 j) · · · (mk -gen {t} (i-1) σ1s1 j),
+          .
+          .
+          .,
+      fn () => Dn (mk -gen {t} (i-1) σn1 j) · · · (mk -gen {t} (i-1) σnsn j)] ())] ()
+and gen t gen α1 · · · gen αk i = gen 0t gen α1 · · · gen αk i i
+
+
+                              Figure 2: General construction scheme for random data generators
+
+   The overall architecture of the implemented tool is                      A generator for a type τ is a function of type int ⇒ τ ,
+shown in Fig. 1. From a proposition ϕ with free vari-                       where the integer argument of the function specifies
+ables x1 , . . ., xn given by the user, which is to be in-                  the size of the test data to be generated. Using the
+terpreted relative to a specific theory, the code gener-                    above functions, we can define generators for the ba-
+ator produces ML code for the actual proposition, as                        sic types of booleans and integers as follows:
+well as the datatypes and functions used in it. For this                    fun gen_bool i = one_of [false, true];
+to work, the proposition is interpreted as a function                       fun gen_int i = one_of [~1, 1] * random 0 i;
+
+    f = λx1 . . . xn . ϕ :: τ1 ⇒ · · · τn ⇒ bool                               We now come to a more general description of
+                                                                            the construction of generators for arbitrary datatypes.
+Moreover, a test case generator is constructed for each                     Types in Isabelle can either be type variables, which we
+datatype. These generators are then invoked by a test                       denote by greek letters α, β, γ, . . ., or complex type ex-
+driver, which generates random values r1 , . . ., rn of                     pressions, which have the form (τ1 , . . . , τn )t, where t is
+type τ1 , . . ., τn and then evaluates f r1 . . . rn . If the re-           a type constructor and τi are the argument types. Each
+sult of the evaluation is false, the arguments ri are re-                   n-ary type constructor t is associated with a function
+turned as a counterexample.
+                                                                            gen t :: (int ⇒ α1 ) ⇒ · · · ⇒ (int ⇒ αn ) ⇒ int ⇒ (α1 , . . . , αn )t
+
+4. Test Data Generators                                                     that, given generators for the types αi , yields a gener-
+                                                                            ator for the type (α1 , . . . , αn )t. For example, the gen-
+   As a basis for the definition of random data genera-                     erator gen list for the type α list is defined as fol-
+tors, we assume the following functions:                                    lows:
+                                                                            fun gen_list’ aG i j = frequency
+  random: int -> int -> int
+                                                                              [(i, fn () => aG j :: gen_list’ aG (i-1) j),
+  one_of: ’a list -> ’a
+                                                                               (1, fn () => [])] ()
+  frequency: (int * ’a) list -> ’a
+                                                                            and gen_list aG i = gen_list’ aG i i;
+Function random l h generates a random integer num-
+                                                                            where aG is a generator for elements of type α. The
+ber r with equal distribution, where l ≤ r ≤ h. Func-
+                                                                            actual test data generation is done by the function
+tion one of xs chooses one of the elements of the list
+                                                                            gen list’ that takes two size arguments instead of just
+xs, where each element has the same probability of be-
+                                                                            one. The first of these arguments is decremented with
+ing chosen. Function frequency takes a list of pairs
+                                                                            every recursive call, while the other is left unchanged
+[(k1 , x1 ), . . ., (kn , xn )] and chooses one of the el-
+                                                                            and is simply passed on to the generator aG for the ar-
+ements x1 , . . ., xn . Here, the integer values ki are inter-
+                                                                            gument type α. The probability that gen list aG i
+preted as weights, i.e. the probability of xi to be chosen
+                                                                            generates a list with k elements, where 0 ≤ k ≤ i, is
+is
+                                                                               i    i−1       i − (k − 1)       1        1
+    Pi = Pnki                                                                     ·     ···                ·          =
+              j=1
+                    kj                                                        i+1    i      i − (k − 1) + 1 i − k + 1   i+1
+
+
+                                                                        3
+This is independent of the value of k, i.e. the length of                          where p0 , . . ., pm are inductively defined predicates. In
+the generated lists is equally distributed.                                        addition to premises of the form (ti1 , . . . , tini ) ∈ pi , we
+   For a complex type expression, a suitable genera-                               also allow other side conditions, i.e. executable boolean
+tor can be constructed by recursion on the structure of                            expressions, which can be thought of as a kind of “fil-
+the type. This is accomplished by the function mk -gen                             ter” for the computed results. To simplify the expo-
+shown in Fig. 2. For example, the generator for a list                             sition, we will treat side conditions only informally in
+of lists of integers can be constructed as follows:                                this section.
+mk -gen {} i (int list list) = gen list (gen list gen int) i
+                                                                                   5.1. Mode analysis
+The additional argument Γ of function mk -gen is a set
+of type constructors describing the context in which                                  In contrast to Prolog, whose execution model is
+the invocation of the generator function takes place. If                           based on unification and resolution, inductive pred-
+a generator for datatype ti is called recursively from                             icates in Isabelle are executed by translating them
+within the definition of the generators for the mutually                           into functional programs. This is done by perform-
+recursive datatypes t1 , . . ., tn , then Γ = {t1 , . . . , tn },                  ing a dataflow analysis, which assigns a set of possible
+and therefore mk -gen will produce a call to the auxil-                            dataflow directions to each inductive predicate. These
+iary function gen 0ti with an additional size argument. In                         dataflow directions, which are also called modes, parti-
+contrast, if ti is called from elsewhere, mk -gen will pro-                        tion arguments of inductive predicates into input and
+duce a call to gen ti . We now consider the general re-                            output arguments. In the sequel, we will denote a mode
+cursive datatype definition                                                        by the set of indices of the input arguments. Usually,
+    datatype (α1 , . . . , αk )t =                                                 there is more than one possible direction of dataflow
+        C1 τ11 · · · τ1r1 | · · · | Cm τm
+                                        1        rm
+                                          · · · τm                                 for a predicate. For example, the predicate
+                        s1
+      | D1 σ1 · · · σ1 | · · · | Dn σn · · · σnrn
+             1                          1
+                                                                                    (Nil , ys, ys) ∈ app
+The constructors C1 , . . ., Cm are recursive, i.e.                                 (xs, ys, zs) ∈ app =⇒ (Cons x xs, ys, Cons x zs) ∈ app
+    ∀1 ≤ i ≤ m. ∃1 ≤ j ≤ ri . τij = (α1 , . . . , αk )t                            may be given two lists xs = [1, 2] and ys = [3, 4] as
+whereas D1 , . . ., Dn are non-recursive, i.e.                                     input, the output being the list zs = [1, 2, 3, 4]. We
+                                                                                   may as well give a list zs = [1, 2, 3, 4] as an input,
+    ∀1 ≤ i ≤ n. ∀1 ≤ j ≤ si . σij 6= (α1 , . . . , αk )t                           the output being a sequence of pairs of lists xs and ys,
+The scheme for constructing a generator for this type is                           where zs is the result of appending xs and ys, namely
+shown in Fig. 2. The first choice the generator makes                              xs = [1, 2, 3, 4] and ys = [], or xs = [1, 2, 3] and
+is whether a recursive or a non-recursive constructor                              ys = [4], or xs = [1, 2] and ys = [3, 4], etc. Another
+should be selected. In either case, one of the avail-                              possibility would be to give all three lists xs, ys and
+able constructors is selected with equal probability. The                          zs as an input, the output being either True (encoded
+probability for a recursive constructor to be chosen is                            by the singleton sequence consisting only of the nullary
+initially higher than for a non-recursive constructor,                             tuple) if zs is the result of appending xs and ys, and
+and decreases with every recursive call. As in the above                           False (encoded by the empty sequence) otherwise.
+definition of gen list, this makes sure that the size of                              In order to execute the above clause of predicate p0 ,
+the generated test data is equally distributed and does                            a suitable order of execution needs to be chosen for the
+not exceed the limit specified by the user.                                        predicates (ti1 , . . . , tini ) ∈ pi (1 ≤ i ≤ m) in the clause
+                                                                                   body, such that all variables appearing in the input ar-
+5. Inductive predicates                                                            guments of a predicate to be executed appear either in
+                                                                                   the output arguments of previously executed predicates
+   Inductively defined predicates (or sets) are used in                            or in input arguments in the clause head. This makes
+many areas of computer science. An inductive defini-                               sure that the values of all input arguments of a pred-
+tion specifies the smallest set closed under a list of in-                         icate are known at the point of execution. When exe-
+ference rules, which are called the introduction rules of                          cuting a side condition, the values of all variables oc-
+the predicate. For example, programming language se-                               curring in it must be known. More formally, the above
+mantics or type systems are often presented in the form                            clause for p0 is said to be well-moded if there is a per-
+of such inference rules. Introduction rules are Prolog-                            mutation π and modes Mi ⊆ {1, . . . , ni } such that for
+style Horn Clauses, which have the form                                            all 1 ≤ i ≤ m
+                                                                                                                         S
+   (t11 , . . . , t1n1 ) ∈ p1 =⇒ · · · =⇒ (tm            m
+                                            1 , . . . , tnm ) ∈ pm =⇒                Vars(in π(i) ) ⊆ Vars(in 0 ) ∪ 1≤j<i Vars(out π(j) ) and
+                                                                                                                         S
+                                                  (t01 , . . . , t0n0 ) ∈ p0        Vars(out 0 )   ⊆ Vars(in 0 ) ∪    1≤j≤m
+                                                                                                                              Vars(out j )
+
+
+
+                                                                               4
+where in i and out i denote the list of input and output       The purpose of this combinator is to make a boolean
+arguments of predicate pi with respect to mode Mi :            expression behave like an inductive predicate with no
+             i                                               output arguments. An expression evaluating to False
+   in i   =   tj |1 ≤ j ≤ ni ∧ j ∈ Mi
+              i                                              corresponds to the empty sequence, whereas an expres-
+   out i =    tj |1 ≤ j ≤ ni ∧ j ∈
+                                 / Mi                          sion evaluating to True corresponds to a singleton se-
+An inductive predicate is well-moded if all its clauses        quence consisting only of the nullary tuple.
+are well-moded.
+                                                               5.3. Inductive characterization of predi-
+5.2. Code generation                                                cate logic operators
+
+                                                                   The usual way of evaluating a propositional logic for-
+    Well-moded inductive predicates can easily be trans-
+                                                               mula such as ϕ ∧ ϕ0 is to evaluate the subformulae ϕ1
+lated into functional programs that only use the built-
+                                                               and ϕ2 , and then compute the value of the formula us-
+in pattern matching mechanism of the underlying func-
+                                                               ing the truth-table semantics for ∧. Unfortunately, this
+tional programming lanuguage instead of unification.
+                                                               approach does not extend to formulae of predicate logic
+To account for possible nondeterminism, the function
+                                                               such as ∃x. ϕ x or ∀x. ϕ x, unless the domain of quan-
+generated from an inductive predicate returns a se-
+                                                               tification is finite. An alternative approach, which also
+quence of output values for a given input value. Since
+                                                               allows predicate logic formulae to be given a computa-
+the number of output values can also be infinite, lazy
+                                                               tional interpretation, is to phrase such formulae in the
+lists have to be used. Lazy lists are represented by the
+                                                               form of an inductive definition. A predicate logic for-
+type ’a seq, for which we assume the following oper-
+                                                               mula of the form
+ations:
+                                                                       x1 . ϕ11 ~
+                                                                     (∃~           y ∧ . . . ∧ ϕn
+                                                                                x1 ~             1
+                                                                                                1 ~x1 ~
+                                                                                                      y)
+  Seq.empty : ’a seq                                               ∨ ...
+  Seq.single : ’a -> ’a seq                                            xm . ϕ1m ~
+                                                                   ∨ (∃~             y ∧ . . . ∧ ϕn
+                                                                                  xm ~              m
+                                                                                                   m ~xm ~
+                                                                                                         y)
+  Seq.append : ’a seq * ’a seq -> ’a seq
+  Seq.map    : (’a -> ’b) -> ’a seq -> ’b seq                  with free variables ~y corresponds to an inductive pred-
+  Seq.flat   : ’a seq seq -> ’a seq                            icate R, which is characterized by the clauses
+In the sequel, we will write s1 ++ s2 instead of                   ϕ11 ~
+                                                                       x1 ~ y =⇒ · · · =⇒ ϕn1
+                                                                                           1 ~x1 ~
+                                                                                                 y =⇒ ~y∈R
+Seq.append (s1, s2). In addition, we define the op-                      ..
+                                                                          .
+erator                                                             ϕ1m ~xm ~ y =⇒ · · · =⇒ ϕn m
+                                                                                                         y∈R
+                                                                                             m ~xm ~y =⇒ ~
+  fun s :-> f = Seq.flat (Seq.map f s)                         As is common in logic programming languages such as
+that will be used to compose subsequent calls of predi-        Prolog, free variables in clauses are implicitly univer-
+cates. Using the above operators, the predicate p0 can         sally quantified. Thus, free variables only occurring in
+be translated to ML as follows:                                the body of a clause are implicitly existentially quanti-
+                                                               fied. Inductive encodings of logical operators in a theo-
+ fun p0 inp =                                                  rem prover have first been proposed by Paulin-Mohring
+   Seq.single inp :->                                          [10], who used them in the Coq system based on the
+       (fn in 0 => pπ(1) in π(1) :->                           Calculus of Inductive Constructions.
+            (fn out π(1) => pπ(2) in π(2) :->
+                                                                  In order to transform an arbitrary predicate logic
+                ..
+                   .                                           formula into a formula of the above form, the follow-
+                       (fn out π(m) => Seq.single out 0        ing rewrite rules have to be applied in a preprocessing
+                         | _ => Seq.empty)                     step:
+                  .
+                  .
+                  .                                             (∀x. P x) = (¬∃x. ¬P x)      (¬∀x. P x) = (∃x. ¬P x)
+              | _ => Seq.empty)                                                (P −→ Q) = (¬P ∨ Q)
+          | _ => Seq.empty)                                                           ¬¬P = P
+   ++                                                                  (∃x. P x ∨ Q x) = (∃x. P x) ∨ (∃x. Q x)
+   . . .;                                                                   (∃x. P x) ∧ Q = (∃x. P x ∧ Q)
+                                                                  ¬(P ∨ Q) = ¬P ∧ ¬Q         ¬(P ∧ Q) = ¬P ∨ ¬Q
+Side conditions, which are just boolean expressions, can                    P ∧ (Q ∨ R) = P ∧ Q ∨ P ∧ R
+easily be embedded into this translation scheme with                        (P ∨ Q) ∧ R = P ∧ R ∨ Q ∧ R
+the help of the following combinator:
+                                                               We now describe how the above translation scheme can
+ fun ?? b = if b then Seq.single () else Seq.empty             be applied to formulae with preconditions, a notori-
+
+
+                                                           5
+ously problematic case for testing. Consider the for-                           velop an intuitive understanding of programs involv-
+mula                                                                            ing parallelism and nondeterminism. Parallel programs
+   (x, y) ∈ I −→ P x y
+                                                                                are substantially harder to verify than sequential ones,
+                                                                                since parts of a program running in parallel may inter-
+where I is an inductive predicate with the modes {1}                            fere with each other. Testing and counterexample gen-
+and {1, 2}. A naive strategy for testing this formula                           eration is therefore particularly helpful when reason-
+would be to evaluate it under an assignment of ran-                             ing about such programs. This section demonstrates
+dom values to the variables x and y (where the mode                             the applicability of our testing framework to the op-
+{1, 2} is used for I). However, if I represents a non-                          erational semantics of a programming language with
+trivial property, it is quite unlikely that a random data                       parallelism and nondeterminism. Programs operate on
+generator produces suitable combinations of values for                          a state, which is a mapping from addresses to values.
+both x and y such that (x, y) ∈ I will evaluate to True.                        Both addresses and values are encoded as natural num-
+Therefore, the precondition (x, y) ∈ I will evaluate to                         bers (type nat). States are encoded as lists of natural
+False for most values of x and y, and so the whole for-                         numbers1 , where the ith element of the list denotes the
+mula will evaluate to True. Thus, this strategy is un-                          value stored at address i.
+likely to find counterexamples. A better approach is to
+generate values for y in a more goal-directed way: If we                        types state = nat list
+add an explicit quantification over y, the resulting for-                       Moreover, our programming language contains arith-
+mula ∀y. (x, y) ∈ I −→ P x y can be transformed as                              metic and boolean expressions, represented by the
+follows:                                                                        datatypes aexp and bexp, respectively.
+     ∀y. (x, y) ∈ I −→ P x y
+                                                                                datatype aexp = PLUS aexp aexp (infixl ⊕ 65 )
+   = ∀y.¬(x, y) ∈ I ∨ P x y
+                                                                                 | MINUS aexp aexp (infixl 65 )
+   = ¬∃y. (x, y) ∈ I ∧ ¬P x y
+                                                                                 | V nat | C nat
+After introducing an inductively defined auxiliary pred-
+icate R with the introduction rule                                              datatype bexp = AND bexp bexp | NOT bexp
+                                                                                 | LE aexp aexp (infix  50 )
+   (x, y) ∈ I =⇒ ¬P x y =⇒ x ∈ R
+the above formula can be rephrased as ¬x ∈ R. This                              where V n denotes a variable, C n a constant, and 
+time, when evaluating the auxiliary predicate R, the                            means “less than”. The definitions of the evaluation
+predicate I will be evaluated with mode {1}, i.e. for a                         functions
+given value of x, values of y will be generated such that                       consts
+(x, y) ∈ I holds. This transformation easily generalizes                         evala :: state ⇒ aexp ⇒ nat
+to formulae                                                                      evalb :: state ⇒ bexp ⇒ bool
+   ∀y~1 . . . y~n . (x~1 , y~1 ) ∈ I1 −→ · · · −→ (x~n , y~n ) ∈ In −→          for expressions are fairly standard, and we omit them
+                                         P x~1 . . . x~n y~1 . . . y~n          here. The datatype
+with several inductive predicates as premises. By iter-                         datatype com = SKIP
+ated application of the translation rules shown above,                           | Assign nat aexp (- := - 60 )
+we can turn this formula into                                                    | Semi com com (-; - [60 , 60 ] 10 )
+   ¬∃y~1 . . . y~n . (x~1 , y~1 ) ∈ I1 ∧ · · · ∧ (x~n , y~n ) ∈ In ∧             | Cond bexp com com (IF - THEN - ELSE - 60 )
+                                           ¬P x~1 . . . x~n y~1 . . . y~n        | Par com com (- k - [8 , 7 ] 7 )
+                                                                                 | Choice com com (- ++ - [6 , 5 ] 5 )
+6. Case studies                                                                 of commands consists of the SKIP command that does
+   In this section, we demonstrate the applicability of                         nothing, as well as the usual operators := and ; for as-
+our testing framework by two case studies: The formal-                          signment and sequential composition. To simplify mat-
+ization of a small programming language and red-black                           ters, we take IF - THEN - ELSE - as the only control
+trees.                                                                          structure and omit WHILE to avoid non-termination
+                                                                                issues. The most important ingredients are the op-
+                                                                                erators k and ++ for parallel composition and non-
+6.1. A programming language with paral-
+                                                                                deterministic choice. Fig. 3 shows the inductive defini-
+     lelism and nondeterminism
+                                                                                1   It might seem more abstract to encode states as functions from
+   While the behaviour of sequential programs is of-                                addresses to values, but this would render equality between
+ten relatively easy to grasp, it is quite hard to de-                               states undecidable.
+
+
+
+
+                                                                            6
+inductive evalc1
+ intros
+ Skip: hSKIP , si −→1 hsi
+ Assign: hx := a, si −→1 hs[x :=evala s a]i
+
+ Semi1 : hc0 ,si −→1 hs 0i =⇒ hc0 ;c1 ,si −→1 hc1 ,s 0i
+ Semi2 : hc0 ,si −→1 hc0 0,s 0i =⇒ hc0 ;c1 ,si −→1 hc0 0;c1 ,s 0i
+
+ Par1 : hc0 , si −→1 hc0 0, s 0i =⇒ hc0 k c1 , si −→1 hc0 0 k c1 , s 0i
+ Par1 0: hc0 , si −→1 hs 0i =⇒ hc0 k c1 , si −→1 hc1 , s 0i
+ Par2 : hc1 , si −→1 hc1 0, s 0i =⇒ hc0 k c1 , si −→1 hc0 k c1 0, s 0i
+ Par2 0: hc1 , si −→1 hs 0i =⇒ hc0 k c1 , si −→1 hc0 , s 0i
+
+ Choice1 : hc0 ++ c1 , si −→1 hc0 , si
+ Choice2 : hc0 ++ c1 , si −→1 hc1 , si
+
+ IfTrue: evalb s b =⇒ hIF b THEN c1 ELSE c2 ,si −→1 hc1 ,si
+ IfFalse: ¬ evalb s b =⇒ hIF b THEN c1 ELSE c2 ,si −→1 hc2 ,si
+
+inductive evalc1-tr
+intros
+ tr1 : (c, s) −→1 ∗ (c, s)
+ tr2 : (c, s) −→1 (c 0, s 0) =⇒ (c 0, s 0) −→1 ∗ (c 00, s 00) =⇒ (c, s) −→1 ∗ (c 00, s 00)
+
+                                       Figure 3: Inductive definition of operational semantics
+
+tion of the small-step semantics for the above program-                       most any command c that assigns a value to the vari-
+ming language, consisting of a single-step execution re-                      able 0 will make the statement wrong. In contrast, the
+lation −→1 as well as its transitive closure −→1 ∗ . The                      other direction
+execution relation operates on a configuration that is ei-
+                                                                              theorem h0 := V 0 ⊕ C 2 k c, si −→1 ∗ hs 0i =⇒
+ther a pair hc, si consisting of a residual command c
+                                                                               h(0 := V 0 ⊕ C 1 ; 0 := V 0 ⊕ C 1 ) k c, si −→1 ∗ hs 0i
+and a state s, if the execution is not fully completed,
+or just a (final) state hsi reached after complete execu-                     is correct, and quickcheck does not find a counterex-
+tion of a command.                                                            ample. As a more complex example, we try to prove
+   As a first “theorem”, one might try to prove that the                      that parallel composition can be simulated by nonde-
+behaviour of the parallel composition of a program c                          terministic choice:
+with a program incrementing the variable 0 twice by 1
+                                                                              theorem hc1 k c2 , si −→1 ∗ hs 0i =⇒
+can be simulated by the parallel composition of c with
+                                                                               h(c1 ; c2 ) ++ (c2 ; c1 ), si −→1 ∗ hs 0i
+a program incrementing the variable 0 by two in one
+step:                                                                         This time, finding a counterexample directly by gener-
+                                                                              ating random values for all free variables is hopeless:
+theorem
+ h(0 := V 0 ⊕ C 1 ; 0 := V 0 ⊕ C 1 ) k c, si −→1 ∗ hs 0i =⇒                   There are too many degrees of freedom. We therefore
+ h0 := V 0 ⊕ C 2 k c, si −→1 ∗ hs 0i                                          apply the transformation technique from §5.3 and in-
+ quickcheck                                                                   troduce the following auxiliary predicate:
+
+This is obviously wrong, and quickcheck easily finds the                      consts test :: (com × com × state) set
+                                                                              inductive test
+following counterexample of size 1 :
+                                                                              intros
+ c = 0 := C 0                                                                  hc1 k c2 , si −→1 ∗ hs 0i =⇒
+ s = [Suc 0 ]                                                                  ¬ h(c1 ; c2 ) ++ (c2 ; c1 ), si −→1 ∗ hs 0i =⇒ (c1 , c2 , s) ∈ test
+ s 0 = [Suc 0 ]
+                                                                              Using test, we can reformulate our goal as follows2 :
+Even though this is a formula with a precondition,
+the counterexample can be found without applying the                          2   It should be noted that this transformation need not be done
+transformation described in §5.3. There are only few                              manually by the user, but is performed by the system behind
+states with at most one address and values ≤ 1, and al-                           the scenes. It is only shown here for illustration.
+
+
+
+
+                                                                          7
+theorem ¬ (c1 , c2 , s) ∈ test                                   theorem isord t ∧ isin x t ∧ redinv t ∧ blackinv t −→
+ quickcheck                                                       redinv (delete x t) ∧ blackinv (delete x t)
+
+For this goal, quickcheck can find the following coun-               More informally, given an ordered tree t that sat-
+terexample:                                                      isfies the red and black invariants, and an element x
+                                                                 that is contained in t, the tree obtained after deletion
+ c1    =    IF C 0  V 0
+                                                                 of the element must again satisfy the red and black in-
+            THEN 0 := C (Suc 0 ) ELSE SKIP
+                                                                 variants. This is not always the case, as the following
+ c2    =    0 := C 0
+                                                                 counterexample found by quickcheck shows:
+ s     =    [Suc 0 ]
+                                                                     t = T B (T B E −1 E ) 0 (T B E 1 E )
+To see why this is a counterexample, consider the fol-
+                                                                     x =0
+lowing execution sequence for c1 k c2 : First, the con-
+dition C 0  V 0 of the IF statement in c1 is evalu-             Deleting the element at the root of t yields the tree
+ated. Since the value of V 0 is currently Suc 0, the first       T B (T B E −1 E ) 1 E
+branch 0 := C (Suc 0 ) of the IF statement is chosen.
+However, before its execution, control is handed over            that violates the black invariant, since one path from
+to c2, which sets variable 0 to 0. Now control switches          the root to the leaves contains two black nodes, while
+back to c1 again, and the branch of the IF statement             the other contains just one. However, when deleting a
+is executed, which resets variable 0 to Suc 0. This be-          different element, everything works as expected. For ex-
+haviour cannot be simulated by (c1 ; c2 ) ++ (c2 ; c1 ).         ample, deleting the element 1 yields
+When executing (c1 ; c2 ), variable 0 is left unchanged          T B (T R E −1 E ) 0 E
+by c1 and then set to 0 by c2. In contrast, when exe-
+cuting (c2 ; c1 ) variable 0 is set to 0 by c2 and again         which satisfies the black invariant, since the node con-
+left unchanged by c1.                                            taining −1 has changed its colour to red.
+
+
+6.2. Red-Black trees                                             7. Evaluation
+                                                                    This section is concerned with an assessment of the
+   As a second case study, we reconsider a formaliza-            quality of the testing strategy described in the previ-
+tion of a functional implementation of red-black trees in        ous sections. In particular, we examine how the perfor-
+Isabelle/HOL done by the software engineering group              mance of the testing strategy is influenced by its pa-
+at the University of Freiburg [9]. The formalization was         rameters, namely the size of the test data and the num-
+based on the library that is part of the Standard ML of          ber of iterations, i.e. the number of times a test is run
+New Jersey distribution.                                         with a particular test data size. A technique for ana-
+   Red-black trees are binary trees, whose nodes have            lyzing test case generators, which is frequently used in
+an extra colour attribute, which can be either red or            software engineering, is mutation testing [4, 2]. From a
+black. Assuming that the data items to be stored in              valid theorem, such as3
+the tree are integers, we can define the datatype of
+                                                                 (ys @ xs = zs @ xs) = (ys = zs)
+red-black trees as follows:
+datatype colour = R | B
+                                                                 which is taken from the database of the theorem
+datatype tree = E | T colour tree int tree
+                                                                 prover, several variants (so-called mutants) are gen-
+                                                                 erated by applying certain syntactic transformations
+   Red-black trees must satisfy two important invari-            (so-called mutation strategies) on the term represent-
+ants. The red invariant says that the two children of            ing the proposition of the theorem. These mutants are
+a red node must be black, whereas the black invariant            then analyzed by the testing tool. Some of these mu-
+says that the number of black nodes must be the same             tated propositions may still be true, but many of them
+for all paths from the root of the tree to the leaves.           are likely to be false. The number of mutants that are
+During the formalization, it turned out that the imple-          detected to be false can be taken as a measure for the
+mentation of the delete function in the Standard ML li-          quality of the testing strategy. In this section, we fo-
+brary contained an error, which led to the violation of          cus on the following two mutation strategies:
+one of the above invariants. Interestingly, quickcheck
+can find a relatively small counterexample that exhibits         3    Note that we use = to denote equality on both lists and booleans
+this error. The specification that the delete function is             (i.e. “if and only if”). Also, like in Standard ML, @ is the oper-
+supposed to satisfy can be expressed as follows:                      ator for appending two lists.
+
+
+
+
+                                                             8
+                 iterations
+                 aa
+                 size aa                     10         20     30     40       50         60           70          80         90     100
+                        1                  1509       1291   1251   1201     1178       1168         1159        1149       1145    1138
+                        2                  1149        998    947    895      874        858          854         839        829     839
+                        3                  1063        930    901    862      845        822          814         806        803     799
+                        4                  1011        908    877    829      825        820          805         792        788     795
+                        5                  1015        894    865    835      824        805          804         793        794     773
+                        6                   986        905    867    835      819        795          793         800        791     786
+                        7                   971        898    851    824      818        820          796         793        786     780
+                        8                   982        885    842    834      823        806          798         791        791     783
+                        9                   972        875    855    838      814        809          789         795        797     792
+                       10                   960        890    851    818      816        813          802         798        794     786
+
+                                          1600
+                                                                                                              size=1
+                                                                                                              size=2
+                                          1500                                                                size=3
+                                                                                                              size=4
+                                                                                                             size=10
+                                          1400
+
+
+                                          1300
+                       accepted mutants
+
+
+
+
+                                          1200
+
+
+                                          1100
+
+
+                                          1000
+
+
+                                           900
+
+
+                                           800
+
+
+                                           700
+                                                 10    20    30     40      50         60       70          80         90     100
+                                                                         number of iterations
+
+
+
+     Figure 4: Dependency of number of accepted mutants on size of test data and number of iterations
+
+1. Two subterms of a term having the same type are                                  2. A constant occurring in a term is replaced by a con-
+   exchanged with each other. Since we want to gen-                                    stant of the same type taken from a given signa-
+   erate as many false mutants as possible, we ex-                                     ture. Using this strategy, we can produce the fol-
+   clude mutants that are obtained by just exchang-                                    lowing mutants from the above theorem:
+   ing the two arguments of a commutative opera-
+                                                                                         (ys @ xs = zs @ xs) ∧ (ys = zs)
+   tor such as =. A way to achieve this is to canon-                                     (ys @ xs = zs @ xs) −→ (ys = zs)
+   ize the mutated terms by putting the arguments t                                      (ys @ xs = zs @ xs) ∨ (ys = zs)
+   and u of a commutative operator into a canoni-
+   cal order wrt. a term ordering ≺, i.e. rewrite t u                                    Of these 3 mutants, the second one is true. Since
+   to u t if u ≺ t. From the above theorem, 16 dif-                                      the signature contains no other functions of type
+                                                                                         0
+   ferent mutants can be obtained by exchanging two                                       a list ⇒ 0a list ⇒ 0a list, the only possible mutation
+   subterms. For example, the canonical form of the                                      is to replace = by other boolean operators.
+   first 4 mutants is                                                             We have applied a combination of these two mutation
+                                                                                  strategies to all theorems from the theory of lists, which
+  (ys = zs) = (xs @ zs = ys @ xs)
+  (ys = zs) = (xs = zs @ ys @ xs)                                                 is part of Isabelle/HOL, and used the testing frame-
+  (ys = zs) = (xs = ys @ zs @ xs)                                                 work to detect false mutants. The result of this experi-
+  (ys = ys @ xs) = (zs = zs @ xs)                                                 ment is shown in Fig. 4. The x axis of the diagram de-
+                                                                                  notes the number of iterations (i.e. test runs), while
+  The first 3 of these mutants are false, whereas the                             the y axis denotes the number of accepted mutants.
+  last one is true.                                                               Each curve in the diagram visualizes the dependency
+
+
+                                                                             9
+of the number of accepted mutants on the number of it-                   Engineering Conference (ASE2000), Grenoble, France
+erations for a specific maximum size of the generated                    (September 2000), pages 81–88. IEEE Computer Soci-
+test data. The curves converge to the number of mu-                      ety, 2000.
+tants for which no counterexample of the given size ex-              [3] K. Claessen and J. Hughes. QuickCheck: a lightweight
+ists. The number of accepted mutants stabilizes after                    tool for random testing of Haskell programs. In Proceed-
+approximately 100 iterations. Assuming a number of                       ings of the Fifth ACM SIGPLAN International Confer-
+                                                                         ence on Functional Programming (ICFP ’00), volume 9
+100 iterations, the influence of the test data size on the
+                                                                         of SIGPLAN Notices, pages 268–279. ACM, September
+number of accepted mutants is as follows: With a max-                    2000.
+imum test data size of 1, a lot of false mutants remain              [4] R. A. DeMillo, R. J. Lipton, and F. G. Sayward. Hints on
+undetected, since increasing the test data size to 2 re-                 test data selection: help for the practicing programmer.
+duces the number of accepted mutants by about 300.                       Computer, 11(4):34–41, Apr. 1978.
+When increasing the size to 4, another 40 mutants are                [5] P. Dybjer, Q. Haiyan, and M. Takeyama. Combin-
+excluded. A further increase in the size of the test data                ing testing and proving in dependent type theory. In
+does not seem to lead to a substantial improvement.                      D. Basin and B. Wolff, editors, 16th International Con-
+For most practical applications a maximum data size                      ference on Theorem Proving in Higher Order Logics
+of 10 seems to be reasonable. In order to obtain coun-                   (TPHOLs 2003), Rome, Italy, volume 2758 of Lecture
+terexamples that are as small as possible, our testing                   Notes in Computer Science, pages 188–203. Springer-
+tool gradually increases the size limit for the test data,               Verlag, 2003.
+until either a counterexample is found or the size limit             [6] M. Hanus. The integration of functions into logic pro-
+exceeds a specified value.                                               gramming: From theory to practice. J. Logic Program-
+                                                                         ming, 19&20:583–628, 1994.
+                                                                     [7] D. Jackson. Automating first-order relational logic. In
+8. Conclusion                                                            Proc. 8th ACM SIGSOFT Int. Symp. Foundations of
+                                                                         software engineering, pages 130–139. ACM Press, 2000.
+   We have described what appears to be the first au-                [8] J. Jeuring and P. Jansson. Polytypic programming. In
+tomatic testing framework for a higher-order theorem                     J. Launchbury, E. Meijer, and T. Sheard, editors, Ad-
+prover covering both recursive functions and inductive                   vanced Functional Programming, Second International
+predicates. The difficulties of estimating or measuring                  School, volume 1129 of Lecture Notes in Computer Sci-
+the effectiveness of testing in practice are well known.                 ence, pages 68–114. Springer-Verlag, 1996.
+Currently we can only cite the positive experience with              [9] A. Kimming. Red-black trees of SmlNJ. Studienarbeit,
+Haskell’s QuickCheck [3] and our personal experience.                    Universität Freiburg, January 2004.
+The latter has been very favourable in the early stages             [10] C. Paulin-Mohring. Inductive Definitions in the Sys-
+of a development when one has not yet built up a clear                   tem Coq - Rules and Properties. In M. Bezem and J.-
+mental model and is likely to try and prove many non-                    F. Groote, editors, Proceedings of the conference Typed
+theorems.                                                                Lambda Calculi and Applications, number 664 in Lec-
+                                                                         ture Notes in Computer Science, 1993. LIP research re-
+   Our next aim is to realize an idea of Larry Paul-
+                                                                         port 92-49.
+son’s (personal communication) and make testing an
+                                                                    [11] J. Slaney. FINDER, finite domain enumerator. In
+invisible part of any interactive proof attempt: mod-
+                                                                         A. Bundy, editor, Automated Deduction (CADE-12),
+ern hardware has enough spare cycles to devote some                      volume 814 of Lecture Notes in Computer Science, pages
+of them to finding counterexamples (by any means pos-                    798–801. Springer-Verlag, 1994.
+sible). This should be particularly helpful for novices.            [12] K. Slind and J. Hurd. Applications of Polytypism in
+We believe that testing conjectures will occupy a much                   Theorem Proving. In D. Basin and B. Wolff, editors,
+more prominent position in the theorem proving area                      16th International Conference on Theorem Proving in
+in the future and could even lead to a shift from prov-                  Higher Order Logics (TPHOLs 2003), Rome, Italy, vol-
+ing to refuting.                                                         ume 2758 of Lecture Notes in Computer Science, pages
+                                                                         103–119. Springer-Verlag, 2003.
+References                                                          [13] T. Weber. Bounded model generation for Isabelle/HOL.
+                                                                         In 2nd Int. Joint Conf. Automated Reasoning (IJCAR
+ [1] S. Berghofer and T. Nipkow. Executing higher order                  2004), Workshop on Disproving – Non-Theorems, Non-
+     logic. In P. Callaghan, Z. Luo, J. McKinna, and R. Pol-             Validity, Non-Provability, 2004.
+     lack, editors, Types for Proofs and Programs (TYPES            [14] J. Zhang and H. Zhang. SEM: a system for enumerat-
+     2000), volume 2277 of Lecture Notes in Computer Sci-                ing models. In Proc. Int. Joint Conf. on Artificial Intel-
+     ence, pages 24–40. Springer-Verlag, 2002.                           ligence (IJCAI95), pages 298–303, 1995.
+ [2] P. E. Black, V. Okun, and Y. Yesha. Mutation Oper-
+     ators for Specifications. In 15th Automated Software
+
+
+
+                                                               10
+

@@ -1,0 +1,769 @@
+                       Relational Analysis of Algebraic Datatypes
+
+                                  Viktor Kuncak                                                       Daniel Jackson
+           Computer Science and Artificial Intelligence Lab                          Computer Science and Artificial Intelligence Lab
+              Massachusetts Institute of Technology                                     Massachusetts Institute of Technology
+                      Cambridge, MA 02139                                                       Cambridge, MA 02139
+                               vkuncak@mit.edu                                                          dnj@mit.edu
+
+
+ABSTRACT                                                                              interest in applying it to software. Most model checkers,
+We present a technique that enables the use of finite model                           though, offer only rudimentary support for data structures,
+finding to check the satisfiability of certain formulas whose                         so applications of model checking to software until now have
+intended models are infinite. Such formulas arise when using                          focused on control properties, and data has either been ig-
+the language of sets and relations to reason about structured                         nored or abstracted away.
+values such as algebraic datatypes. The key idea of our tech-                            To handle data structures effectively within this context,
+nique is to identify a natural syntactic class of formulas in                         a reduction to small cases is needed. With such a reduction,
+relational logic for which reasoning about infinite structures                        no special abstractions for data would be needed, and the
+can be reduced to reasoning about finite structures. As a                             same bounding mechanism used for trace length, for exam-
+result, when a formula belongs to this class, we can use exist-                       ple, could be applied to the size of data structures.
+ing finite model finding tools to check whether the formula                              How should data structures be represented in such an
+holds in the desired infinite model.                                                  analysis? A relational representation is very attractive, be-
+                                                                                      cause it fits both the analyses that are widely used at the
+                                                                                      low level, and the object-oriented view of a program at the
+Categories and Subject Descriptors                                                    high level. Symbolic model checkers [20] already represent
+                                                                                      the state as a bit vector; the adjacency matrix represen-
+D.2.4 [Software Engineering]:             Software/Program
+                                                                                      tation of a relation is therefore easily integrated. In the
+Verification—model checking, formal methods; F.3.1
+                                                                                      object-oriented view of program state, the heap is a graph,
+[Logics and Meanings of Programs]: Specifying
+                                                                                      with objects as nodes and fields of objects as edges between
+and Verifying and Reasoning about Programs—logics of
+                                                                                      objects—in other words, a collection of relations, one per
+programs, mechanical verification, specification techniques
+                                                                                      field [18]. This view is common in object-oriented develop-
+                                                                                      ment [39], because it helps postpone the allocation of state
+General Terms                                                                         (in the form of relations) to classes (in the form of fields),
+                                                                                      and is attractive in program analysis because it’s simple and
+Design, Reliability, Theory, Verification                                             easily accounts for sharing (a shared object simply being in
+                                                                                      the range of two relations).
+Keywords                                                                                 An important question to ask, therefore, is whether this
+                                                                                      relational viewpoint can accommodate a general theory of
+model checking, model finding, algebraic datatypes, con-                              data structures. Can arbitrary structural properties be nat-
+straint solving, transitive closure logic                                             urally expressed and analyzed by the small case approach?
+                                                                                      This question is not only of theoretical interest. It has arisen
+1.     INTRODUCTION                                                                   repeatedly amongst advanced users of one tool, the Alloy
+                                                                                      language and its associated analyzer [1], as they have dis-
+   A new kind of analysis has become popular in the last
+                                                                                      covered occasional scenarios in which Alloy’s relational en-
+decade in which a system is examined by considering all
+                                                                                      coding does not seem to capture their intuitions about data
+small cases within some bound. The rationale is that flaws
+                                                                                      structures.
+are revealed more readily by this method than by conven-
+                                                                                         This question has implications not only for Alloy, but
+tional testing: exhausting a huge space of small cases works
+                                                                                      more generally for any tool that relies on small case anal-
+better than considering a much smaller suite of cases, even
+                                                                                      ysis of a relational encoding. This includes not only model
+if it includes larger ones.
+                                                                                      checkers (such as SMV [20] and NuSMV [6]), but also specifi-
+   Model checking is the preeminent example of this ap-
+                                                                                      cation analysis tools based on constraints (such as ProB [26]
+proach, and bounds the set of reachable states and some-
+                                                                                      and the Bremen USE tool [10]), and indeed potentially to
+times also the length of execution traces. The success of
+                                                                                      any tool that encodes data relationally.
+model checking in hardware verification has generated great
+                                                                                         To frame the problem rigorously, a characterization of
+                                                                                      data structures independent of the relational viewpoint is
+                                                                                      needed. For this purpose, we use the theory of algebraic
+                                                                                      datatypes, which corresponds to the way programmers think
+Permission to make digital or hard copies of all or part of this work for             about structured values, and is the basis for their definition
+personal or classroom use is granted without fee provided that copies are             in several programming languages.
+not made or distributed for profit or commercial advantage and that copies               We start by explaining the standard encoding of algebraic
+bear this notice and the full citation on the first page. To copy otherwise, to       datatypes using relations in first order logic. This encoding
+republish, to post on servers or to redistribute to lists, requires prior specific    is faithful, but it suffers from a major drawback: it includes
+permission and/or a fee.
+                                                                                      an axiom that requires all models of a formula to be infi-
+ESEC-FSE’05, September 5–9, 2005, Lisbon, Portugal.
+Copyright 2005 ACM 1-59593-014-0/05/0009 ...$5.00.
+                                                                                      nite. Consequently, an analysis based on finite cases cannot
+be applied. To remedy this, we remove the offending axiom.        assert ElementIsArg {
+Surprisingly, most analyses performed in its absence are still      all e: Element, l: List, c: Cons |
+sound, although some analyses will produce spurious coun-             cons(e, l, c) => e = c.elt
+terexamples.                                                      }
+   The principal contribution of this paper is a simple syntac-
+tic criterion that guarantees that a formula being analyzed       This holds trivially—the consequent being contained in the
+will not suffer from spurious counterexamples. The criterion      hypothesis. When checked by the Alloy Analyzer, it yields
+is easy to understand, and could be applied automatically by      no counterexamples. In contrast, suppose we check the as-
+a tool, warning the user when an analysis on the relational       sertion that cons is deterministic:
+encoding might produce results that do not correspond to          assert ConsDeterministic {
+the full theory of algebraic datatypes.                             all e: Element, l: List, c, c’: Cons |
+                                                                      (cons (e, l, c) and cons(e, l, c’)) => c = c’
+2.   AN EXAMPLE                                                   }
+   In this section, we motivate the problem with an exam-         This is invalid, and the Alloy Analyzer will give a counterex-
+ple of a relational encoding of a simple algebraic datatype.      ample such as:
+We show how the omission of a generator axiom can cause
+spurious counterexamples, but its inclusion results in incon-     List = {L0, L1, L2}; Cons = {L1, L2}; Nil = {L0};
+sistency, making the encoding useless. The challenge is to        Element = {E0};
+determine under what conditions the axiom can be omitted          elt = {(L1, E0), (L2, E0)};
+while remaining faithful to the theory of algebraic datatypes.    rest = {(L1, L0), (L2, L0)};
+   The example will be given in Alloy [19], a modelling lan-      e = {E0}; l = {L0};
+guage based on a simple first-order logic with relational op-     c = {L1}; c’ = {L2}
+erators. Although our work was motivated by Alloy, our re-        in which the two applications of cons produce distinct lists
+sults apply more broadly, and the rest of the paper presents      L1 and L2 that are structurally identical.
+our theory in a transitive closure logic that has no Alloy-         This might be acceptable for some applications, but if
+specific features.                                                we wanted to model the kind of list used in languages
+   A datatype for lists would be declared in a language such      such as ML, in which equality is structural (and identity of
+as ML [34] like this:                                             cells therefore cannot be observed), we could add an axiom
+                                                                  (called a fact in Alloy):
+datatype List = Nil | Cons of Element * List
+                                                                  fact Canonical {
+where List is the datatype being declared, Element is the           all l, l’: List |
+type corresponding to the elements, and Nil and Cons are              l.elt = l’.elt and l.rest = l’.rest => l = l’
+constructors, with no arguments and two arguments respec-         }
+tively.
+   In Alloy, List and Element might be represented as top-        requiring that structurally identical lists have the same iden-
+level sets (called signatures in Alloy):                          tity, ensuring that the assertion ConsDeterministic is now
+                                                                  valid.
+sig Element {}                                                       Continuing with our exploration, we might notice that in
+sig List {}                                                       some cases Alloy generates cyclic lists as counterexamples
+                                                                  of properties. To rule these out we might introduce another
+Nil is a singleton set – the set containing the empty list:       fact
+one sig Nil extends List {}                                       fact Acyclic {
+                                                                    no l : List | l in l.^rest
+Cons is represented by a set Cons and two selectors, elt and      }
+rest:
+                                                                  ensuring that rest is an acyclic relation.
+sig Cons extends List {                                             So far, so good. Consider, however, an assertion claiming
+    elt: Element,                                                 that cons is total:
+    rest: List
+}                                                                 assert ConsTotal {
+                                                                    all l: List, e: Element | some c: Cons |
+The extends syntax makes Cons a subset of List, disjoint              cons(e, l, c)
+from Nil. The selectors are semantically just relations from      }
+the set Cons to the sets Element and List respectively, im-       Given our intuition about algebraic datatypes, we expect
+plicitly constrained to be total functions by Alloy’s declara-    this assertion to be valid. But in the relational setting, given
+tion syntax.                                                      the facts stated so far, the assertion ConsTotal is actually
+   The function cons that appends an element to the front         invalid. The Alloy Analyzer will generate a counterexample
+of a list can be written as an Alloy predicate:                   such as:
+pred cons(e: Element, l: List, c: Cons) {                         List = {L0}; Cons = {}; Nil = {L0};
+   c.elt = e and c.rest = l                                       Element = {E0};
+}                                                                 elt = {};
+                                                                  rest = {};
+which associates with an element e and a list l any object        e = {E0}; l = {L0}
+c in Cons such that e and l are the element and rest com-
+ponents of c.                                                     The problem, roughly speaking, is that the Analyzer is free
+   Let’s consider checking some putative theorems, called as-     to construct a counterexample in which there aren’t enough
+sertions in Alloy. This assertion says that the first element     lists; in this case, only the empty list is available.
+of a list resulting from an application of cons is the same          Suppose, following our previous strategy, we attempt to
+element that was presented as an argument:                        add a fact to rule out counterexamples of this form:
+fact Generator {                                                   Note that the datatype Tree has an infinite set of values,
+  all l: List, e: Element | some c: Cons |                         because there is no bound on the size of a tree. On the
+      c.elt = e and c.rest = l                                     other hand, we assume that we have already finitized the
+}                                                                  set Object.
+                                                                      Algebraic datatypes have proven to be useful not only in
+The Generator axiom ensures that the selector relations are        programming languages, but also in model theory, where
+complete: for any combination of list and element, it re-          they correspond to term algebras [29, Chapter 23], [14, Sec-
+quires the existence of list for which they are components.        tion 1.3]. Term algebras are algebras in which values are
+This will indeed rule out the counterexample above; in this        interpreted syntactically: given a term t without free vari-
+trivial example, the assertion ConsTotal is barely different       ables (a ground term), the interpretation of t is t itself. The
+from Generator itself. Unfortunately, however, adding this         term algebras corresponding to the Tree datatype are gen-
+axiom rules out all (nonempty) counterexamples, even to a          erated by:
+manifestly false assertion. For example, the assertion
+                                                                      1) a constant Nil of sort Tree, and
+assert NoDistinctElements {                                           2) a ternary constructor Node of type
+  all e, e’: Element | e = e’
+}                                                                                      Tree × Object × Tree → Tree
+will be valid, and will have no counterexamples. The prob-
+lem is that the generator axiom has no finite models, and is       A logic with transitive closure. We consider a frag-
+therefore inconsistent in a setting in which only finite mod-      ment of first-order logic with transitive closure. The syntax
+els are considered.                                                of our logic is in Figure 1: the nonterminal S denotes set-
+   The key idea of this paper is that a finite checker cannot      valued expressions, R denotes relation-valued expressions,
+incorporate this axiom, but must nevertheless be able to           A denotes atomic formulas, B denotes quantifier-free formu-
+handle algebraic datatypes. The question then is what class        las, and F denotes general (potentially quantified) formulas.
+of formulas have the same models whether or not this axiom         The non-terminal SV denotes sets (corresponding to one-
+is included. The contribution of this paper is a characteri-       place predicates), whereas the non-terminal RV denotes bi-
+zation of a class of such formulas that is both expressive and     nary relations (corresponding to two-place predicates). The
+easily checked syntactically.                                      term br denotes the transitive closure of the binary relation
+   Assertion ConsTotal—and, not surprisingly, Generator,           r, whereas ∗r denotes the reflexive transitive closure of r.
+the generator axiom itself—will not be in this class. The          (Among the expressions that we intentionally omit are the
+culprit is the innermost quantification. The nesting of quan-      universal set, relational transpose, and complement. These
+tifiers is not in itself problematic; rather, the problem is       constructs make it difficult to ensure certain locality prop-
+that the quantification is not bounded. If, instead, it were       erties of the expressions that are useful for the formulation
+bounded by an expression in terms of variables bound in            of our result.) We use the shorthand ∃1 x.F for the formula
+an outer quantifier, no spurious counterexample would be           ∃x.F (x) ∧ (∀x, y. F (x) ∧ F (y) ⇒ x = y).
+generated, even in the absence of the generator axiom. For            We interpret formulas in our logic over two-sorted struc-
+example, the assertion                                             tures M = (T, O, ι) where T is the domain of the sort Tree, O
+                                                                   is the domain of the sort Object, and ι with domain SV ∪RV
+assert Deconstruct {                                               interprets the built-in sets and relations of the structure M ,
+  all c: Cons | some l: c.*rest, e: Element |                      so that ι(s) ⊆ T or ι(s) ⊆ O if s is a built-in set, and
+    cons(e, l, c)                                                  ι(r) ⊆ T 2 , ι(r) ⊆ O2 , ι(r) ⊆ T × O, or ι(r) ⊆ O × T if r is
+}                                                                  a built-in relation.
+saying that each list is the result of an application of cons         The standard model-theoretic semantics of our logic is in
+to some sublist (and in which c.*rest is the application of        Figure 2. The function α : Vars → T ∪ O is a valuation
+the reflexive transitive closure of rest to c, giving the set of   that maps each free scalar variable to its value. If ϕ is a
+c’s sublists), is valid, as expected.                              sentence (a formula with no free variables) then [[ϕ]]M,α does
+                                                                   not depend on α, so when ϕ is a sentence and [[ϕ]]M,α = true,
+                                                                   we say that M is a model of the sentence ϕ. A structure M
+3.   LOGIC AND ALGEBRAIC DATATYPES                                 is a model of a set of sentences iff M is a model of each of
+   This section introduces our two formalisms: term alge-          the sentences in the set.
+bras, a theory of algebraic datatypes, and a first-order logic        Note that, although we use set-theoretic notation such as
+with transitive closure. We show how a term algebra can be         x ∈ S and (x, y) ∈ R, our logic does not allow quantifica-
+straightforwardly translated into first-order logic, using four    tion over sets, and is no stronger than first-order logic with
+axioms. One of these is a generator axiom that causes all          transitive closure. Recall, however, that first-order logic is
+models to be infinite. In the following section, we establish      very expressive. Indeed, first-order logic has been used as a
+our main result about when this axiom can be omitted.              foundation for set theory and all of mathematics [33].
+   Throughout the paper, we use binary trees as the canoni-
+cal example of algebraic datatypes. Being simple and famil-        Axiomatizing term algebras in first order logic. Term
+iar, trees serve well as a pedagogical example. In addition,       algebras can be described using constructor relations, such
+because trees can represent all other algebraic datatypes,         as Node, or using selector relations, which are the inverse
+there is no loss of generality.                                    of the constructors [14, Section 2.6]. For our purpose, it
+                                                                   is more convenient to use selectors. Because we consider
+Algebraic datatypes and term algebras.                We con-      a binary tree, we use the selectors left, content, and right,
+sider structures that contain two kinds of values, or sorts:       where left and right denote the children of a node in the tree,
+1) a Tree sort, corresponding to the values of the algebraic       and content denotes the Object value associated with a tree
+datatype, and 2) an Object sort, corresponding to all remain-      node. We represent selectors as binary relations that are
+ing values. In a programming language such as ML [34], we          partial functions defined on non-Nil terms. We define the
+would define this algebraic datatype using a declaration such      relation node as the following shorthand:
+as:
+                                                                                          def
+datatype Tree = Nil | Node of Tree * Object * Tree                  (t, t1 , o, t2 ) ∈ node ⇐⇒ (t, t1 ) ∈ left ∧ (t, o) ∈ content ∧
+datatype Object = Obj1 | Obj2 | ... | ObjN                                                     (t, t2 ) ∈ right ∧ t 6= Nil
+                                                                                   We also use the subterm relation, defined using transitive
+                                                                                   closure:
+      F     ::=     B | ∀x :: sort.F | ∃x :: sort.F | F1 ∧ F2 | ¬F1                                                  def
+                                                                                                          subterm = b(left ∪ right)
+      B     ::=     A | B1 ∧ B2 | ¬B1
+                                                                                   The term model. We are interested in checking the satis-
+      A ::=         (x1 , x2 ) ∈ R | x ∈ S | S1 ⊆ S2 | R1 ⊆ R2 |                   fiability of formulas over the term model MT = (TT , O, ιT )
+                                                                                   given as follows:
+                    S1 = S2 | R1 = R2 | x1 = x2
+      S     ::=     SV | S1 setOp S2 | S.R | {x1 , . . . , xn }                          • TT is the set of ground terms generated by the constant
+                                                                                           Nil and the constructor Node; in other words, T is the
+      R     ::=     RV | R1 setOp R2 | R1 .R2 | ∆ | bR | ∗R                                least set such that
+ setOp ::=          ∪|∩|\                                                                    1. Nil ∈ TT , and
+   sort     ::=     Tree | Object                                                            2. if t1 , t2 ∈ TT and o ∈ O, then Node(t1 , o, t2 ) ∈ TT .
+                                                                                         • O is a finite set;
+Figure 1: Syntax for a Logic with Transitive Closure                                     • ιT is defined as follows:
+                                                                                            ιT (Nil) = Nil
+M = (T, O, ι),             α : Vars → T ∪ O
+                                                       0                                    ιT (left) = {(Node(t1 , o, t2 ), t1 ) | t1 , t2 ∈ TT , o ∈ O}
+   [[∀x :: Tree.F ]]M,α = ∀t ∈ T. [[F ]]M,α ,                 α0 = α[x := t]
+                                                        0
+                                                                                            ιT (content) = {(Node(t1 , o, t2 ), o) | t1 , t2 ∈ TT , o ∈ O}
+[[∀x :: Object.F ]]M,α = ∀o ∈ O. [[F ]]M,α ,                      α0 = α[x := o]
+                                                                                            ιT (right) = {(Node(t1 , o, t2 ), t2 ) | t1 , t2 ∈ TT , o ∈ O}
+                                                       0
+   [[∃x :: Tree.F ]]M,α = ∃t ∈ T. [[F ]]M,α ,                 α0 = α[x := t]
+                                                        0
+                                                                                   Figure 3 sketches one part of the structure MT .
+[[∃x :: Object.F ]]M,α = ∃o ∈ O. [[F ]]M,α ,                      α0 = α[x := o]   Axioms for term algebras.           We adopt the following
+                                                                                   axioms to describe the properties of term algebras.
+          [[B1 ∧ B2 ]]M,α = [[B1 ]]M,α ∧ [[B2 ]]M,α                                  Selectors: The binary relations left, content, and right are
+               [[¬B]]M,α = ¬[[B]]M,α                                               total functions on the non-Nil elements of the sort Tree, and
+                                                                                   are undefined on Nil:
+                                                                                    1.    ∀t :: Tree. t 6= Nil ⇒ (∃1 t1 :: Tree. (t, t1 ) ∈ left) ∧
+  [[(x1 , x2 ) ∈ R]]M,α = (α(x1 ), α(x2 )) ∈ [[R]]M,α
+                                                                                                                    (∃1 o :: Object. (t, o) ∈ content) ∧
+            [[x ∈ S]]M,α = α(x) ∈ [[S]]M,α
+                                                                                                                    (∃1 t2 :: Tree. (t, t2 ) ∈ right)
+                       M,α            M,α                   M,α
+          [[S1 ⊆ S2 ]]       = ([[S1 ]]         ⊆ [[S2 ]]         )
+                                                                                    2.    ∀t :: Tree. ∀o :: Object. (Nil, t) ∈
+                                                                                                                             / left ∧
+                       M,α                M,α               M,α
+       [[R1 ⊆ R2 ]]          = ([[R1 ]]         ⊆ [[R2 ]]         )                                                 (Nil, o) ∈
+                                                                                                                             / content ∧
+          [[S1 = S2 ]]M,α = ([[S1 ]]M,α = [[S2 ]]M,α )                                                              (Nil, t) ∈
+                                                                                                                             / right
+       [[R1 = R2 ]]M,α = ([[R1 ]]M,α = [[R2 ]]M,α )                                We assume that a simple type system of our two-sorted lan-
+                       M,α
+                                                                                   guage rules out the application of relations to elements of
+          [[x1 = x2 ]]       = (α(x1 ) = α(x2 ))                                   inappropriate sort; for example, if t :: Tree and o :: Object,
+                                                                                   then (t, o) ∈ left is not a well-formed formula.
+                                                                                      Uniqueness: The defined relation node has the properties
+  [[S1 setOp S2 ]]M,α = [[S1 ]]M,α setOp [[S2 ]]M,α                                of a partial function:
+               [[S.R]]M,α = {y | ∃x ∈ [[S]]M,α . (x, y) ∈ [[R]]M,α }                     ∀t, t0 , t1 , t2 :: Tree.∀o :: Object.
+                       M,α
+  [[{x1 , . . . , xn }]]     = {α(x1 ), . . . , α(xn )}                                         (t, t1 , o, t2 ) ∈ node ∧ (t0 , t1 , o, t2 ) ∈ node ⇒ t = t0
+
+  [[R1 setOp R2 ]]     M,α
+                             = [[R1 ]]M,α setOp [[R2 ]]M,α                            Generator : The defined relation node has the properties
+                                                                                   of a total function:
+            [[R1 .R2 ]]M,α = [[R1 ]]M,α ◦ [[R2 ]]M,α
+                                                                                     ∀t1 , t2 :: Tree.∀o :: Object. ∃t :: Tree. (t, t1 , o, t2 ) ∈ node
+                           = {(x, z) | ∃y. (x, y) ∈ [[R1 ]]M,α ∧
+                                             (y, z) ∈ [[R2 ]]M,α }                 This axiom holds in MT , but we will consider the conse-
+                  [[∆]]M,α
+                           = {(x, x) | x ∈ T }                                     quences of omitting it from the axiomatization.
+                                                                                     Acyclicity: A term is never a proper subterm of itself;
+                [[bR]]M,α = {(x
+                             Vn0 , xn ) | ∃n ≥ 1.∃x1M,α    , . . . , xn−1 ∈ T.     that is, the subterm relation is acyclic:
+                                    (x i−1 , x i ) ∈ [[R]]        }
+                               i=1                                                                        ∀t :: Tree. (t, t) ∈
+                                                                                                                             / subterm
+                [[∗R]]M,α = [[∆]]M,α ∪ [[bR]]M,α                                     We denote by SUGA the conjunction of the axioms above
+                [[SV ]]M,α = ι(SV )                                                (taking the first letter of the name of each axiom).
+                                                                                     Note that the SUGA axioms have no finite models.
+                [[RV ]]M,α = ι(RV )                                                Namely, although not all models of SUGA are isomorphic,
+                                                                                   they all contain an infinite chain of elements t0 , t1 , t2 , . . .
+                                                                                   where t0 = Nil and (ti+1 , ti , o, Nil) ∈ node. These elements
+      Figure 2: Semantics for Logic of Figure 1                                    exist by the Generator axiom; the Acyclicity axiom guaran-
+                                                                                   tees that they are all distinct because they are ordered by
+                                                                                   the subterm relation.
+                                                                       Appendix.
+
+                                                                       Theorem 1 (Axiomatization of Finite Substructures)
+                                                                       Let M = (T, O, ι) be a finite two-sorted structure with lan-
+                                                                       guage hNil, left, content, righti. Then M is a model of SUA iff
+                                                                       M is isomorphic to some subterm-closed finite substructure
+                                                                       M0 of MT .
+                                                                         Having identified that the SUA axioms enforce that a fi-
+                                                                       nite structure “looks like” a term algebra MT , we turn to
+                                                                       the question of when checking a property in finite models is
+                                        t2                             sufficient to ensure that the property holds in the full, infi-
+                                                                       nite model MT . We first look at sentences that contain only
+                                                                       existential quantifiers.
+                                                                         An existential sentence ϕ is a formula of the form
+                                 t1          Nil
+                                                                                        ∃t1 :: Tree. . . . ∃tn :: Tree. ψ
+                                                                       where ψ is quantifier-free and the free variables of ψ are
+                                                                       t1 , . . . , tn . The following is a fundamental property of struc-
+                          Nil         Nil
+                                                                       tures (dual to the property that if a universal sentence holds
+                                                                       in a structure then it also holds in its substructure).
+
+Figure 3: Sketch of the infinite structure MT and                      Fact 1 Let M0 be a substructure of M and ϕ an existential
+an example of one of its finite subterm-closed sub-                    sentence. If ϕ holds in M0 , then ϕ also holds in M .
+structures M0 = (T0 , {o}, ι0 ) where T0 = {Nil, t1 , t2 } for
+t1 = Node(Nil, o, Nil) and t2 = Node(t1 , o, Nil). The edges           Informally, the property holds because the same existential
+corresponding to the content relation are omitted for                  witnesses from the smaller structure can be used in the larger
+clarity.                                                               structure.
+                                                                          An important consequence of Theorem 1 and Fact 1 is the
+                                                                       following: if ϕ is an existential sentence and the conjunction
+                                                                       SUA ∧ ϕ holds in a finite two-sorted model M1 , then ϕ holds
+4.   FINITE SATISFIABILITY RESULT                                      in the full term model MT . Indeed, if SUA ∧ ϕ holds in M1 ,
+   This section presents the main results of our paper, which          because SUA holds in ϕ, by Theorem 1, M1 is isomorphic
+enable the checking of properties of algebraic datatypes us-           to some subterm-closed finite substructure M0 , so ϕ holds
+ing finite models. The basic idea of our approach is the               in M0 as well. By Fact 1, ϕ holds in MT as well. We
+following: to prevent all models from being infinite, we drop          thus obtain a method to check whether a formula ϕ holds in
+the Generator axiom. Denote by SUA the conjunction of                  MT : check ϕ in each finite subterm-closed model of MT . In
+the remaining axioms (Selectors, Uniqueness, Acyclicity). It           the rest of this section, we generalize this result by allowing
+turns out that, among the finite structures, SUA charac-               arbitrary quantification in ϕ, as long as it is bounded by
+terizes precisely the substructures of the term model that             previously introduced values. The intuitive reason why this
+are subterm-closed (if t is in the structure, then so is each          generalization is possible is that we are checking formulas on
+subterm of t). Having established this, we identify a class            subterm-closed structures, which means that the bounded
+of sentences whose validity in a finite model implies their            quantification has the same semantics in the substructure
+validity in the full infinite model MT .                               M0 and in the full infinite structure MT .
+   We next define the notion of a subterm-closed finite sub-              Let S be a set-valued term, denoted S in Figure 1, that
+structure of MT , illustrated in Figure 3. Intuitively, a finite       does not contain variable t. A bounded universal term quan-
+substructure M0 = (T0 , O, ι) of MT is a structure obtained            tifier
+from MT by selecting a finite set T0 of terms and preserving
+all the relations between the terms in T0 . A structure is                                       ∀S t :: Tree. F
+subterm-closed if every subterm of a term in T0 is also in             is a shorthand for the formula ∀t :: Tree. t ∈ S ⇒ F . Dually,
+T0 .                                                                   a bounded existential term quantifier
+   More precisely, let MT = (TT , O, ιT ) be the term model.
+A substructure of MT is a structure M0 = (T0 , O, ι0 ) where                                     ∃S t :: Tree. F
+T0 ⊆ TT and the relations given by ι0 are restrictions of
+the corresponding relations given by ιT , that is, ι0 (left) =         is a shorthand for the formula ∃t :: Tree. t ∈ S ∧ F .
+ιT (left) ∩ T02 , ι0 (right) = ιT (right) ∩ T02 , and ι0 (content) =      Hence, bounded quantifiers are expressible in terms of
+ιT (content) ∩ T0 × O. (We have for simplicity assumed that            the ordinary quantifiers, but are more restrictive. An
+substructures have the same domain O of values of the sort             existential—bounded-universal sentence requires each uni-
+Object.) A subterm-closed finite substructure of MT is a               versal quantifier to be bounded by some set expression S.
+finite substructure M0 of MT whose domain of terms T0                  More precisely, we have the following definition:
+satisfies the property
+                                                                       Definition 1 An existential—bounded-universal sentence
+         t ∈ T0 ∧ (t, t1 ) ∈ [[subterm]]MT ,α ⇒ t1 ∈ T0                (an EBU sentence) is a formula of the form
+for all t, t1 ∈ T .                                                                     Q1 v1 :: s1 . . . . Qn vn :: sn . ψ
+   We then have the following completeness theorem that                where ψ is a quantifier-free formula (denoted B in Figure 1)
+explains why the SUA axioms are adequate. This theorem                 and each Qi vi :: si is a quantifier or a bounded quantifier of
+allows us to ensure that any model of SUA axioms has pre-              one of the following forms:
+cisely the properties of a subterm-closed finite substructure
+of the term model MT . The proof of Theorem 1 is in the                   • An existential term quantifier ∃vk :: Tree;
+ procedure TermSat                                                   • we know that the existence of the returned finite model
+ input: ϕ: an EBU sentence                                             M1 implies that ϕ holds in MT , thanks to the sound-
+ output: if ϕ is true in the term model MT :                           ness (⇐=) direction of Theorem 2;
+             a finite substructure M0 of MT where ϕ holds
+           if ϕ is false in the term model MT :                      • we know that if ϕ holds in model MT , then the algo-
+             no result (infinite loop)                                 rithm will find a finite model M1 which proves this fact,
+ begin                                                                 thanks to the completeness (=⇒) direction of Theo-
+   k := 1;                                                             rem 2.
+   while (true) do
+    for each model M1 = (T, O, ι) with |T | + |O| = k do          Closure under boolean operations. Having identified
+      if (SUA ∧ ϕ) holds in M1 then return M1 ; fi                EBU sentences as a useful class of formulas for which the
+    end                                                           algorithm in Figure 4 is applicable, we examine the follow-
+    k := k + 1;                                                   ing question. If ϕ1 , ϕ2 ∈ EBU, is there an effectively con-
+   end                                                            structible sentence ϕ ∈ EBU such that the following equiva-
+ end TermSat.                                                     lences hold in MT ?
+
+Figure 4: A semidecision procedure for checking sat-                 • ϕ ⇐⇒ (ϕ1 ∧ ϕ2 )
+isfiability of EBU sentences in the term model MT .                  • ϕ ⇐⇒ (ϕ1 ∨ ϕ2 )
+                                                                     • ϕ ⇐⇒ (¬ϕ1 )
+                                                                     • ϕ ⇐⇒ (ϕ1 ⇒ ϕ2 )
+     • A bounded universal term quantifier ∀S vk :: Tree where
+       the free variables of the set-valued term S are among      It turns out that the answer to first two questions is “yes”,
+       the previously quantified variables v1 , . . . , vk−1 ;    whereas the answer to the last two questions is “no”. In
+                                                                  other words, EBU sentences are closed only under positive
+     • A universal object quantifier ∀vk :: Object;
+                                                                  boolean combinations, but are not closed under negation or
+     • An existential object quantifier ∃vk :: Object.            implication. We make this claim precise in three proposi-
+                                                                  tions that follow.
+We write ϕ ∈ EBU to denote that ϕ is an EBU sentence.
+
+Note the ways in which EBU sentences generalize purely            Proposition 1 Let ϕ1 ≡ BQ1 .F1 and ϕ2 ≡ BQ2 .F2 be
+existential sentences: not only is it possible to have arbi-      EBU sentences where BQ1 and BQ2 denote sequences of
+trary bounded quantifiers, it is also possible to introduce       quantifiers and bounded quantifiers and where F1 , F2 are
+new unrestricted existential quantifiers, even after bounded      quantifier-free formulas. Let BQ02 .F20 be the result of renam-
+universal quantifiers.                                            ing the variables in ϕ2 so that they are all distinct from the
+   We are now ready to state our main theorem. The proof          variables in ϕ1 . Then
+of Theorem 2 is in the Appendix.
+                                                                                ϕ1 ∧ ϕ2 ⇐⇒ BQ1 .BQ02 . F1 ∧ F20
+                                                                                                                             (1)
+                                                                                ϕ1 ∨ ϕ2 ⇐⇒ BQ1 .BQ02 . F1 ∨ F20
+Theorem 2 (Finite Satisfiability Theorem) Let ϕ be
+an EBU sentence and MT a term model. Then ϕ holds in              Moreover, BQ1 .BQ02 .F1 ∧ F20 and BQ1 .BQ02 .F1 ∨ F20 are EBU
+MT iff it holds in some subterm-closed finite substructure        sentences.
+M0 of MT .
+                                                                  The condition (1) follows from the basic monotonicity prop-
+5.    CONSEQUENCES                                                erty of quantifiers and operations ∧, ∨. The fact that the
+                                                                  concatenation of disjoint EBU sequences of quantifiers is
+   Given the results of the previous section, we can now an-      again an EBU sequence of quantifiers follows from the defi-
+swer the question we posed in Section 2. An analysis of an        nition of EBU sentences.
+Alloy model in which algebraic datatypes are encoded re-            We next turn to the absence of the closure under negation
+lationally will yield sound counterexamples so long as the        and implication. We first note that the entire class of EBU
+formula being checked is in EBU. A syntactic check for            sentences is undecidable.
+membership in EBU based on Definition 1 is easy to imple-
+ment. The result extends to bounded model checkers (such
+as NuSMV [6]) whose analysis consists of finding a model of       Fact 2 The problem of determining, given an EBU sentence
+a formula. The language of formulas for such model checkers       ϕ, whether ϕ holds in MT , is undecidable.
+could be soundly extended to EBU sentences over algebraic
+datatypes.                                                        Fact 2 follows from the undecidability result in [42, Section
+Analysis procedure. The analysis procedure suggested              4], which shows a reduction from the Post correspondence
+by our result is shown in Figure 4: to check whether an EBU       problem to the satisfiability of term algebra sentences with
+sentence ϕ holds in MT , search for increasingly large finite     subterm relation, existential quantifiers, and bounded uni-
+models of SUA∧ϕ. The procedure captures the spirit of anal-       versal quantifiers.
+yses such as that performed by the Alloy Analyzer [1,17]; in         Fact 2 has two main consequences for this paper. The first
+practice, the search for models would employ pruning and          consequence is that, from the viewpoint of computability,
+heuristics and would not require an exhaustive enumeration.       the semidecision procedure in Figure 4 is as good as we can
+The correctness and completeness of the procedure follows         hope for. The second consequence is the absence of closure
+from the results of this section and is the main result of this   under negation and implication, as given by the following
+paper:                                                            propositions.
+     • we can check the condition that a structure is a
+       subterm-closed submodel of MT by simply conjoining         Proposition 2 There is no algorithm that, given a sentence
+       axioms SUA to ϕ, thanks to Theorem 1;                      ϕ ∈ EBU, constructs an EBU sentence equivalent to ¬ϕ.
+                                                                                • How do we generalize the notion of subterm-bounded
+Proof. The proof is by contradiction. Suppose that there                          substructures of MT to the case of substructures of
+is such an algorithm. Consider any EBU sentence ϕ. Let ϕ̄                         some other infinite structure M∞ of interest? (The
+be the EBU sentence computed by the algorithm, so that ϕ̄                         generalization of Theorem 2.)
+is equivalent to ¬ϕ. Then either ϕ or ϕ̄ holds in MT , so if                      Suppose that we are interested in checking constraints
+we run two copies of the procedure in Figure 4 in parallel,                       over an infinite structure M∞ with relation symbols
+one with the input ϕ and the other one with the input ϕ̄,                         r1 , . . . , rn . It turns out that the only essential require-
+then one of the algorithms will eventually terminate and we                       ment on the structure M∞ is that, for some term vari-
+will conclude that ϕ is either true or false. This implies that                   able t, the set [[{t}.∗(r1 ∪ . . . ∪ rn )]]M∞ ,α is finite for
+the class of EBU formulas is decidable, contradicting Fact 2.                     each valuation α. In other words, as long as the set
+                                                                                  of elements “below” each element of M∞ is finite, we
+  Because ¬φ is equivalent to (φ ⇒ false), we obtain the ab-                      can use bounded quantification to reduce the truth
+sence of closure under negation as well.                                          value of EBU sentences in M∞ to the satisfiability in
+                                                                                  finite substructures closed under the “below” relation.
+                                                                                  In particular, the technique applies to structures that
+Proposition 3 There is no algorithm that, given sentences                         contain shared elements and cycles.
+ϕ and ψ constructs an EBU sentence equivalent to ϕ ⇒ ψ.
+                                                                                • How do we axiomatize a class of finite structures of
+Arbitrary algebraic datatypes.               We have presented                    interest? (The generalization of Theorem 1.)
+our result for binary trees, but it applies to all algebraic                      From an algorithmic point of view, this question ad-
+datatypes, and, more generally, to any structured data. In-                       mits a wider spectrum of solutions than just the use of
+deed, it is clearly possible in relational logic to reason about                  axioms in first-order logic with transitive closure (al-
+records and tuples that have an a priori bounded number                           though the use of axioms may have an advantage in
+of components: just introduce a new variable for each com-                        the context of constraint-solving tools). Indeed, given
+ponent. What the results of this paper imply is that it                           a family of finite structures of interest (in particular,
+is also possible to reason about structures, such as binary                       given a family of finite subterm-closed substructures of
+trees, that do not have an a priori bound on their size. It                       M∞ ) we can use any language of computable functions
+is not difficult to generalize the proofs of Theorem 1 and                        to define an executable test predicate that determines
+Theorem 2 to the case of any finite number of mutually re-                        whether a finite structure is isomorphic to one of the
+cursive algebraic datatypes. Alternatively, we can encode                         finite structures of interest. In other words, we can
+any number of datatypes using binary trees. (Indeed, the                          use an algorithm specialized for a given problem to fil-
+experience with programming languages such as LISP [31]                           ter the finite structures of interest. This idea of using
+is convincing evidence that data structures can be repre-                         “executable predicates” appears in the form of run-
+sented using LISP-like lists, which are binary trees.) The                        time assertions in many programming languages and
+idea of representing algebraic datatypes with trees is to re-                     has found applications in software testing [5, 30].
+place each constructor application Ck (t1 , . . . , tn , o1 , . . . , om )
+with an expression                                                           Because of these generalizations, we expect our result to be
+                                                                             applicable to a range of infinite structures.
+    Node(fk , o0 ,                                                              Despite our characterization of EBU, two practical prob-
+      Node(t1 , o1 , Node(t2 , o2 , . . . Node(tP , oP , Nil) . . .)))       lems remain for a modelling language such as Alloy. The
+                                                                             first, and simpler, problem is how the language might ex-
+where fk is a finite tree (of size O(log k)) that encodes the                ploit our result. The second is that some important mod-
+name of the constructor Ck , where P = max(n, m), ti = Nil                   elling constraints seem inexpressible in EBU.
+if i > n, and oi = o0 if i > m. Here o0 ∈ O is some arbi-                       By design, Alloy has no unbounded quantification, but
+trary fixed object from the set of uninterpreted objects. The                the use of a signature as the bounding expression gives the
+corresponding selector relations are similarly definable using               desired semantic effect. Not all signatures in a model—in
+quantifier-free formulas in terms of selectors left and right,               fact, very few in practice—represent algebraic datatypes, so
+and so is the subterm relation. Note that, when reasoning                    the generator axiom should not be implicit for all signatures.
+about arbitrary algebraic datatypes, we are interested not                   Perhaps a signature declaration could be labelled with a
+in all possible trees, but only in the substructure of MT                    special keyword thus:
+which is the image of the embedding. In other words, we
+would like to ensure that the binary trees that represent                    datatype sig List {...}
+the values of variables in formulas are consistent with the                  The analyzer would then identify non-EBU formulas in
+type system of the original algebraic datatypes. We can                      which a variable is universally quantified over such a sig-
+express this condition by quantifying only over the terms                    nature, and give an appropriate warning.
+whose every subterm respects the local structure given by                       In our experience, non-EBU formulas are rarely needed.
+the original type system; this condition is expressible using                They arise mainly for novices, who have not yet assimi-
+our logic with transitive closure. Therefore, it suffices to                 lated the relational idiom, and try to use an algebraic struc-
+restrict all quantified variables to the terms that satisfy this             ture when a simpler and cleaner relational structure would
+condition, and the resulting formula can be checked using                    suffice. More expert users have, however, encountered the
+the algorithm in Figure 4.                                                   problem when using sequences. A model of network routing,
+The scope of our result. After realizing that our tech-                      for example, had a node add a path to its routing table only
+nique applies to algebraic datatypes, a natural question to                  when shorter than the concatenation of other paths that
+ask is: does the technique fundamentally depend on the                       could be computed; this concatenation implicitly involved a
+properties of the structure of algebraic datatypes, such as                  non-EBU formula.
+the uniqueness of left and right relations (as given by the                     It is actually more common for the problem of an unde-
+Selectors axiom), the uniqueness of the parent relation node                 sirable generator axiom to arise for the degenerate case of a
+(as given by the Uniqueness axiom), or even the acyclic-                     non-recursive datatype. The states of a system, for example,
+ity (given by the Acyclicity axiom)? When examining this                     are usually described as a Cartesian product of components.
+question it is worthwhile to consider two separate questions:                When using an explicit element to represent each state, the
+generator axiom would require the existence of a state for         program data structures and has been used not only in Al-
+every combination of component values. Here, the problem           loy [19], but also in shape analysis tools such as TVLA [27]
+is not that the axiom would require an infinite model, but         and PALE [35]. Among the decidable fragments with transi-
+that it would require one too large to analyze in practice.        tive closure are monadic second-order logic [21,37] and some
+In the absence of this generator axiom on the states of the        subclasses of the existential monadic second-order logic of
+system, assertions about preconditions of operations, for ex-      graphs [16].
+ample, produce spurious counterexamples. The tractability
+of the constraint solving analysis depends on considering
+only those models with enough states to refute an assertion;       7. CONCLUSIONS
+for an assertion about invariant preservation, for example,           The language of sets and relations has proven to be a
+this means just two states: the pre- and post-states. But          powerful notation for modelling a range of structures aris-
+with the generator axiom, any model must include all pos-          ing in software design and analysis. Model finding tools have
+sible states. Whether these problems can be solved remains         made this approach accessible and practical. So far, model
+to be seen.                                                        finding tools have been restricted to arbitrarily large, but
+                                                                   finite models. However, some useful structures are inher-
+                                                                   ently infinite, in particular the algebraic datatypes such as
+6.   RELATED WORK                                                  lists and trees. When we try to apply existing tools to these
+                                                                   structures, we are faced, in general, with either ruling out
+Constraint-checking tools. Because of its full automa-             all models (which is sound, but entirely useless), or allowing
+tion, model checking approaches based on finitization of the       the possibility that the tool returns unsound, meaningless
+problem space are very attractive. These approaches have           models that do not apply to the desired infinite structures.
+had great success for control-intensive problems [6, 20] such         We have presented a useful and natural class of formulas
+as those arising in hardware verification. The complexity of       for which the existence of a finite model reveals the satis-
+software systems often comes from the data structures that         fiability of the formula in the infinite structure. For this
+they manipulate, and notations such as UML [38] have been          class of properties, we have proved that it is possible to par-
+used to describe such constraints. The Alloy notation [17,19]      tially axiomatize the desired structure in such a way that
+can also be used to describe such constraints; the Alloy An-       finite models are simply substructures of the desired infinite
+alyzer tool [1] can then search for the structures that satisfy    structure. In this way, concrete feedback from model finding
+these constraints. Our experience in using the Alloy no-           tools can be brought to a range of ubiquitous data structures
+tation and the analyzer to reason about structured values          that would otherwise remain out of their scope.
+was the immediate inspiration for this paper. Because it es-
+tablishes a general correspondence between satisfiability in
+finite and infinite models, our result is potentially applicable   8. REFERENCES
+not only to Alloy, but also to tools such as MACE [32], Para-       [1] The Alloy project. http://alloy.mit.edu/.
+dox [7], USE [10], ProB [26], RACER [13], and FaCT [15].            [2] E. Astesiano, M. Bidoit, H. Kirchner, B. Krieg-Brückner, P. D.
+Algebraic datatypes. Our paper uses algebraic datatypes                 Mosses, D. Sannella, and A. Tarlecki. Casl: The Common
+                                                                        Algebraic Specification Language. Theoretical Computer
+as a well-studied example of unbounded structured values.               Science, 286(2):153–196, 2002.
+Algebraic datatypes are the basis of the algebraic approach         [3] R. Bird. Introduction to Functional Programming using
+to formal specification and verification [2, 4, 11, 12]. The use        Haskell. Prentice-Hall, Inc., 2nd edition, 1998.
+of the list algebraic datatype was pioneered by LISP [31].          [4] A. Bouhoula, J.-P. Jouannaud, and J. Meseguer. Specification
+                                                                        and proof in membership equational logic. Theoretical
+User-defined algebraic datatypes go back to ML [34] and                 Computer Science, 236(1-2):35–132, 2000.
+are used in Objective Caml [25] and Haskell [3].                    [5] C. Boyapati, S. Khurshid, and D. Marinov. Korat: Automated
+Term algebras without transitive closure. The first-                    testing based on Java predicates. In Proc. International
+                                                                        Symposium on Software Testing and Analysis, pages 123–133,
+order theory of term algebras is decidable [28, 29, 40]. Be-            July 2002.
+cause the interpretation of Object is a finite set, omitting        [6] A. Cimatti, E. Clarke, F. Giunchiglia, and M. Roveri. NuSMV:
+the transitive closure from our logic makes formulas decid-             a new Symbolic Model Verifier. In N. Halbwachs and D. Peled,
+                                                                        editors, Proceedings Eleventh Conference on Computer-Aided
+able even with arbitrary (not only bounded) quantifiers.                Verification (CAV’99), number 1633 in LNCS, pages 495–499,
+The complexity of the resulting decision problem is non-                Trento, Italy, July 1999. Springer.
+elementary [8, 9] with the height of the tower of exponen-          [7] K. Claessen and N. Sörensson. New techniques that improve
+tials linear in the number of quantifier alternations in the            MACE-style model finding. In Model Computation, 2003.
+                                                                    [8] K. J. Compton and C. W. Henson. A uniform method for
+formula [44]. More tractable classes of term algebras include           proving lower bounds on the computational complexity of
+the class of quantifier-free formulas [36]. Several extensions          logical theories. Annals of Pure and Applied Logic, 48(1):1–79,
+of term algebras have been proved decidable [23, 24, 41, 43],           July 1990.
+mostly using quantifier elimination techniques.                     [9] J. Ferrante and C. W. Rackoff. The Computational Complexity
+                                                                        of Logical Theories, volume 718 of Lecture Notes in
+Term algebras with a subterm relation. Adding a                         Mathematics. Springer-Verlag, 1979.
+subterm relation to the first-order language of term algebras      [10] M. Gogolla, J. Bohling, and M. Richters. Validating UML and
+makes the problem substantially more difficult. Indeed, [42]            OCL models in USE by automatic snapshot generation.
+                                                                        Journal on Software and System Modeling, 2005. to appear.
+shows that even the satisfiability of formulas with bounded        [11] J. V. Guttag. Abstract data types, then and now. In Software
+universal quantifiers is undecidable (although the satisfiabil-         Pioneers: Contributions to Software Engineering, pages
+ity of the purely existential fragment with a subterm relation          442–452. Springer, 2002.
+is still decidable). As we noted in Section 5, the undecid-        [12] J. V. Guttag, E. Horowitz, and D. R. Musser. Abstract data
+                                                                        types and software validation. Communications of the ACM,
+ability result for term algebras with subterms applies to our           21(12):1048–1064, 1978.
+logic as well, because the subterm relation is expressible us-     [13] V. Haarslev and R. Möller. RACER system description. In
+ing transitive closure. A search for counterexamples is use-            International Joint Conference on Automated Reasoning,
+ful even for an undecidable logic (and is, in fact, at least            2001.
+                                                                   [14] W. Hodges. Model Theory, volume 42 of Encyclopedia of
+as important as the search for counterexamples in decidable             Mathematics and its Applications. Cambridge University
+logics), and the results of this paper show how to perform              Press, 1993.
+such search for a useful class of formulas.                        [15] I. Horrocks. Using an expressive description logic: FaCT or
+                                                                        fiction? In International Conference on Principles of
+First-order logic with transitive closure. First-order                  Knowledge Representation and Reasoning, pages 636–647,
+logic with transitive closure is useful for reasoning about             1998.
+[16] N. Immerman, A. M. Rabinovich, T. W. Reps, S. Sagiv, and         APPENDIX
+     G. Yorsh. The boundary between decidability and
+     undecidability for transitive-closure logics. In Computer
+     Science Logic (CSL), pages 160–174, 2004.
+                                                                      Proofs of Theorems
+[17] D. Jackson. Automating first-order relational logic. In Proc.
+     ACM SIGSOFT Conf. Foundations of Software Engineering,           Theorem 1 (Axiomatization of Finite Substructures)
+     2000.                                                            Let M = (T, O, ι) be a finite two-sorted structure with lan-
+[18] D. Jackson. Object models as heap invariants. In A. McIver and   guage hNil, left, content, righti. Then M is a model of SUA iff
+     C. Morgan, editors, Collected Papers of IFIP Working Group
+     2.3 on Programming Methodology. Springer-Verlag, 2001.           M is isomorphic to some subterm-closed finite substructure
+[19] D. Jackson, I. Shlyakhter, and M. Sridharan. A                   M0 of MT .
+     micromodularity mechanism. In Proc. ACM SIGSOFT Conf.
+     Foundations of Software Engineering / European Software          Proof. We prove both directions of the equivalence.
+     Engineering Conference (FSE/ESEC ’01), 2001.                        ⇐=): Suppose that a structure M is isomorphic to a
+[20] J.R. Burch, E.M. Clarke, K.L. McMillan, D.L. Dill, and L.J.      subterm-closed model M0 of MT . Then M satisfies the same
+     Hwang. Symbolic Model Checking: 1020 States and Beyond. In       formulas as M0 . Therefore, it suffices to verify that M0 sat-
+     Proceedings of the Fifth Annual IEEE Symposium on Logic          isfies the SUA axioms Selectors, Uniqueness, Acyclicity. Ax-
+     in Computer Science, pages 1–33, Washington, D.C., 1990.
+     IEEE Computer Society Press.                                     ioms Uniqueness and Acyclicity hold in MT , so they hold
+[21] N. Klarlund, A. Møller, and M. I. Schwartzbach. MONA             in M0 as well. Indeed, taking the contrapositive, a relation
+     implementation secrets. In Proc. 5th International Conference    that has two values in a substructure M0 also has two val-
+     on Implementation and Application of Automata. LNCS,
+     2000.                                                            ues in the larger structure MT ; and a cycle in M0 is also a
+[22] V. Kuncak and D. Jackson. On relational analysis of algebraic    cycle in MT . Axiom Selectors holds because M0 is subterm-
+     datatypes. Technical Report 985, MIT, April 2005.                closed: the components of every non-Nil term t in T0 are
+[23] V. Kuncak and M. Rinard. On the theory of structural             also in T0 .
+     subtyping. Technical Report 879, Laboratory for Computer
+     Science, Massachusetts Institute of Technology, 2003.               =⇒): Suppose that a finite two-sorted structure M =
+[24] V. Kuncak and M. Rinard. Structural subtyping of                 (T, O, ι) satisfies the SUA axioms. We identify a subterm-
+     non-recursive types is decidable. In Eighteenth Annual IEEE      closed finite structure M0 = (T0 , O, ι0 ) isomorphic to M , by
+     Symposium on Logic in Computer Science, 2003.                    establishing a relation f ⊆ T × TT between the T elements
+[25] X. Leroy. The Objective Caml system, release 3.08, July 2004.
+                                                                      that we hope to behave as terms (because they satisfy the
+[26] M. Leuschel and M. J. Butler. ProB: A model checker for B. In
+     Formal Methods Europe, pages 855–874, 2003.                      SUA axioms), and the elements TT of the term model MT .
+[27] T. Lev-Ami and M. Sagiv. TVLA: A system for implementing         We then let g = f ∪ ∆O where ∆O is the identity relation
+     static analyses. In Proc. 7th International Static Analysis      on O, and show that g is a partial isomorphism. We also
+     Symposium, 2000.                                                 show that the domain of g is the entire domain T ∪ O of M .
+[28] M. J. Maher. Complete axiomatizations of the algebras of the
+     finite, rational, and infinite trees. IEEE Symposium on Logic    Therefore, M is isomorphic to the finite substructure M0 of
+     in Computer Science, 1988.                                       MT induced by the range of g.
+[29] A. I. Mal’cev. The Metamathematics of Algebraic Systems,            To define f , we start by mapping ι(Nil) to the element Nil
+     volume 66 of Studies in Logic and The Foundations of             from TT , and extend f by following the parent relation in
+     Mathematics. North Holland, 1971.
+[30] D. Marinov. Automatic Testing of Software with Structurally      both M and M0 . Formally, we define f using a least fixpoint
+     Complex Inputs. PhD thesis, MIT, 2005.                           construction. Let f0 = {(ι(Nil), Nil)} and let
+[31] J. McCarthy. Recursive functions of symbolic expressions and
+     their computation by machine, part 1. Comm. A.C.M.,                   fi+1 = fi ∪ {(t0 , Node(t1 , o, t2 )) ∈ f | ∃t01 , t02 .
+     3:184–195, 1960.
+[32] W. McCune. MACE 2.0 Reference Manual and Guide. ArXiv                                       (t0 , t01 ) ∈ ι(left), (t0 , t02 ) ∈ ι(right),
+     Computer Science e-prints, June 2001.
+[33] E. Mendelson. Introduction to Mathematical Logic. Chapman                                   (t0 , o) ∈ ι(content),
+     & Hall, London, 4th edition, 1997.
+[34] R. Milner, M. Tofte, R. Harper, and D. MacQueen. The
+                                                                                                 (t01 , t1 ), (t02 , t2 ) ∈ fi }
+     Definition of Standard ML (Revised). The MIT Press,
+     Cambridge, Mass., 1997.                                          Define f = ∪i≥0 fi . We show by induction that f is a partial
+[35] A. Møller and M. I. Schwartzbach. The Pointer Assertion Logic    isomorphism whose domain is T . To make sure that we have
+     Engine. In Programming Language Design and                       taken into account all elements of T , we define a measure
+     Implementation, 2001.
+[36] D. C. Oppen. Reasoning about recursively defined data
+                                                                      d on the elements of structures M and MT . Consider first
+     structures. Journal of the ACM, 27(3), 1980.                     an element t ∈ T of structure M and consider a sequence of
+[37] M. Rabin. Decidability of second-order theories and automata     elements t0 , t1 , . . . such that t0 = t and (ti , ti+1 ) ∈ ι(left) ∪
+     on infinite trees. Trans. Amer. Math. Soc., 141:1–35, 1969.      ι(right). Because M satisfies Acyclicity and T is finite, each
+[38] J. Rumbaugh, I. Jacobson, and G. Booch. The Unified              such sequence is finite, and there is a finite number of such
+     Modelling Language Reference Manual. Addison-Wesley,
+     Reading, Mass., 1999.                                            sequences. For each element t, let d(t) be the maximum of
+[39] J. R. Rumbaugh, M. R. Blaha, W. Lorensen, F. Eddy, and           the lengths of all such sequences. We analogously define d(t)
+     W. Premerlani. Object-Oriented Modeling and Design.              for t ∈ TT .
+     Prentice Hall, Englewood Cliffs, New Jersey 07632, USA, 1991.
+                                                                         Given this setup, we can easily prove by induction on i
+[40] T. Sturm and V. Weispfenning. Quantifier elimination in term
+     algebras: The case of finite languages. In V. G. Ganzha, E. W.   the conjunction of the following properties:
+     Mayr, and E. V. Vorozhtsov, editors, Computer Algebra in
+     Scientific Computing (CASC), TUM Muenchen, 2002.                 P1) dom(fi ) = {t0 ∈ T | d(t0 ) ≤ i}
+[41] R. Treinen. Feature trees over arbitrary structures. In          P2) each relation gi = fi ∪ ∆O is a partial isomorphism,
+     P. Blackburn and M. de Rijke, editors, Specifying Syntactic
+     Structures, chapter 7, pages 185–211. CSLI Publications and          that is, that gi is an isomorphism between structures
+     FoLLI, 1997.                                                         induced by the domain of gi (denoted dom(gi )) and the
+[42] K. N. Venkataraman. Decidability of the purely existential           range of gi (denoted ran(gi ));
+     fragment of the theory of term algebras. Journal of the ACM
+     (JACM), 34(2):492–510, 1987.                                     The details of the inductive proof are given in the accompa-
+[43] T. Zhang, H. B. Sipma, and Z. Manna. Decision procedures for     nying technical report [22].
+     recursive data structures with integer constraints. In
+     International Joint Conference on Automated Reasoning,              Given that these properties hold for all i, let n =
+     volume 3097 of LNCS, pages 157–167, 2004.                        max{d(t0 ) | t0 ∈ T }. Then dom(fn ) = T and gf +1 = fn ,
+[44] T. Zhang, H. B. Sipma, and Z. Manna. Term algebras with          so g = gn . Let M0 = (T0 , O, ι0 ) where T0 = ran(fn ) and
+     length function and bounded quantifier alternation. In           ι0 (content) = {(t, o) | ∃t0 ∈ T. (t0 , o) ∈ ι(content)}. Then
+     Theorem Proving in Higher-Order Logics, volume 3223 of
+     LNCS, pages 321–336, 2004.                                       g is a bijection T ∪ O → T0 ∪ O, it preserves left and right
+                                                                      because fn does, and it preserves content by construction.
+Therefore, M0 is the desired finite substructure of MT , and                 • The cases F1 ≡ ∃vo :: Object. F and F1 ≡ ∀vo ::
+g is the desired isomorphism between M and M0 , which                           Object. F are straightforward because the quantifiers
+proves our claim.                                                               are monotonic and the structures MT and M0 have the
+Theorem 2 (Finite Satisfiability Theorem) Let ϕ be an                           same domain of uninterpreted objects O.
+EBU sentence and MT a term model. Then ϕ holds in MT                      This completes the proof of the claim, and the proof of (⇐=)
+iff it holds in some subterm-closed finite substructure M0 of             direction of our statement. Note that we have not relied on
+MT .                                                                      the fact that MT is full term model. In fact, this direction
+                                                                          still holds for M0 and M1 where M0 is a substructure of
+Proof. We prove both directions of the equivalence.
+                                                                          M1 and M1 is a substructure of MT : if the EBU sentence
+   Soundness (⇐=): Suppose that ϕ holds in a subterm-
+                                                                          holds in M0 , then it also holds in the larger substructure M1 .
+closed finite substructure M0 = (T0 , O, ι0 ) of MT =
+                                                                          We will use this generalization in the proof of the converse
+(TT , O, ιT ). When evaluating ϕ in MT , for any witness for
+                                                                          direction.
+an existential quantifier we can pick the same witness in MT
+                                                                             Completeness (=⇒): Let ϕ be EBU sentence. We prove
+as in M0 , because T0 ⊆ TT . Moreover, regardless of whether
+                                                                          by induction that for all subformulas F of ϕ the following:
+they are interpreted in M0 or MT , the universal quantifiers
+range only over elements of T0 , so they still hold in M0 . We
+next make this argument more precise.                                     Claim 2 For each α : Vars → TT , if [[F ]]MT ,α , then there
+   Observe the following properties of set-valued and                     exists a finite subterm-closed model M0 and a valuation α0
+relation-valued terms in our language, for every structure                of M0 such that α0 (xi ) = α(xi ) for each variable xi free in
+M and every valuation α:                                                  F , and such that [[F ]]M0 ,α0 .
+    • if R is a relation-valued expression, then                          The proof of this claim is by induction on the number of
+                    [[R]]M,α ⊆ [[∗(left ∪ right)]]M,α               (2)   quantifiers in F .
+                                                                             For the base case, assume that F is quantifier-free, and
+   • if S is a set-valued term with free variables x1 , . . . , xn        let x1 , . . . , xn be the variables of F . Then let T0 =
+     on which α is defined, then                                          [[{x1 , . . . , xn }.∗(left ∪ right)]]MT ,α and let M0 be the sub-
+                                                                          structure of MT induced by T0 . Let α0 (xi ) = α(xi ) for
+             [[S]]M,α ⊆ [[{x1 , . . . , xn }.∗(left ∪ right)]]M,α   (3)   1 ≤ i ≤ n and let α0 (v) = α(x1 ) for v ∈       / {x1 , . . . , xn }. Then
+These properties follow by induction on the size of the ex-               α0 : Vars → T0 ∪ O, so by (5) we have [[F ]]M0 ,α0 ; we have
+pressions R and S.                                                        thus identified the desired M0 and α0 .
+  Note also that M0 is a substructure of MT , so by induction                For the inductive step, assume that claim holds for for-
+on the size of R and S we have                                            mula F , we prove that it holds for F1 which is the result of
+                                                                          quantifying F . Suppose that [[F1 ]]MT ,α holds. We consider
+                    [[R]]M0 ,α = [[R]]MT ,α ∩ T02                         several cases.
+                                                                    (4)
+                    [[S]]M0 ,α = [[S]]MT ,α ∩ T02                             • F1 ≡ ∃vt :: Tree. F . Then there exists t ∈ TT such
+                                                                                                    0
+for α : Vars → T0 ∪ O.                                                           that [[F ]]MT ,α where α0 = α[vt := t]. By the induction
+   We next show that the truth-value of a quantifier-free for-                   hypothesis, there exists α0 that agrees with α0 on the
+mula F is the same in M0 and MT when the free variables                          free variables of F and a finite subterm-closed model
+of F are interpreted in T0 . We show by induction on the                         M0 such that [[F ]]M0 ,α0 . This means that [[F1 ]]M0 ,α0 ,
+structure of formula F that:                                                     and α0 certainly agrees with α on the variables free in
+   For all α : Vars → T0 ∪ O,                                                    F1 .
+                                                                              • F1 ≡ ∀S vt :: Tree. F . Let S̄ = [[S]]MT ,α . Assume first
+                       [[F ]]M0 ,α = [[F ]]MT ,α .                  (5)
+                                                                                 S̄ 6= ∅. Then for each t ∈ S̄, if α(t) = α[vt := t], then
+Indeed, (5) holds for atomic formulas by condition (4) and                       [[F ]]MT ,α(t) , so by induction hypothesis there exists a
+the assumption that α(x) ∈ T0 ∪ O. Moreover, this property                       model M0 (t) = (T0 (t), O, ι0 (t)) and a valuation α0 (t)
+is preserved by propositional combinations, so it holds for all                  such that [[F ]]M0 (t),α0 (t) , and α0 (t) agrees with
+boolean combinations. Given an EBU sentence ϕ, we have:                                                                                  S α(t) on
+                                                                                 the free variables of F . Then let T00 = S̄ ∪ t∈S̄ T0 (t).
+Claim 1 For each quantified subformula F of ϕ, for all val-                      Let T0 be the subterm-closure of T00 , given by T0 = T0 ∪
+uations α : Vars → T0 ∪ O, if [[F ]]M0 ,α then [[F ]]MT ,α .                     {t | ∃t0 ∈ T00 . (t0 , t) ∈ [[subterm]]MT ,α }. The union T00 is
+                                                                                 finite because S̄ is finite, and each T0 (t) is finite. There-
+The base case corresponds to the previously proved case                          fore, the subterm-closure T0 is finite, so there exists a
+of quantifier-free formulas. We show that the condition is                       finite subterm-closed structure M0 = (T0 , O, ι0 ). By
+preserved under existential quantifiers, bounded universal                       the generalized version of the (=⇒) direction, because
+quantifiers, and quantifiers over the finite set O. So suppose                   M0 (t) is a substructure of M0 , we have that [[F ]]M0 ,α0 (t)
+that [[F ]]M0 ,α implies [[F ]]MT ,α for all α : Vars → T0 ∪ O and               for each t ∈ S̄. Because we have [[S]]M0 ,α = S̄ we con-
+suppose that α : Vars → T0 ∪ O and [[F1 ]]M0 ,α .                                clude [[F1 ]]M0 ,α0 (t1 ) where t1 ∈ S̄ is arbitrary.
+   • Let F1 ≡ ∃vt :: Tree. F . Then there exists t ∈ T0 such                     Next, consider the special case S̄ = ∅. Let
+                        0
+     that [[F ]]M0 ,α where α = α0 [vt := t]. By induction
+                                0                                                        T0 = [[{x1 , . . . , xn }.∗(left ∪ right)]]MT ,α ,
+     hypothesis [[F ]]MT ,α , so [[F1 ]]MT ,α .
+   • Let F1 ≡ ∀S vt :: Tree. F for some set expression S.                      where x1 , . . . , xn are the free variables of S, and con-
+                                                                               sider the corresponding model M0 = (T0 , O, ι0 ). Then
+     Then [[F ]]M0 ,α[vt :=t] for each t ∈ [[S]]M0 ,α . From (3), (4),
+     α : Vars → T0 ∪ O, and the fact that M0 is subterm-                       [[S]]M0 ,α = ∅, so [[F1 ]]M0 ,α .
+     closed, we conclude [[S]]MT ,α = [[S]]M0 ,α ⊆ T0 . Con-                 • F1 ≡ ∃vo :: Object. F . This case is analogous to the
+     sider arbitrary t ∈ [[S]]MT ,α . Then t ∈ [[S]]M0 ,α , so                 case F1 ≡ ∃vt :: Tree.F .
+     [[F ]]M0 ,α[vt :=t] . Because t ∈ T0 , by induction hypothe-            • F1 ≡ ∀vo :: Object. F . This case is similar to the case
+                                                                               F1 ≡ ∀S vt :: Tree.F , but slightly simpler.
+     sis [[F ]]MT ,α[vt :=t] . This proves [[F1 ]]MT ,α .
+

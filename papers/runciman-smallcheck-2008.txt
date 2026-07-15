@@ -1,0 +1,837 @@
+                                            SmallCheck and Lazy SmallCheck
+                                            automatic exhaustive testing for small values
+
+                   Colin Runciman                  Matthew Naylor                                               Fredrik Lindblad
+                                University of York, UK                                                  Chalmers University of Technology /
+                              {colin,mfn}@cs.york.ac.uk                                                  University of Gothenburg, Sweden
+                                                                                                          fredrik.lindblad@cs.chalmers.se
+
+
+
+
+Abstract                                                                                    1.1   Motivation
+This paper describes two Haskell libraries for property-based test-                         Although QuickCheck is widely used by Haskell developers, and is
+ing. Following the lead of QuickCheck (Claessen and Hughes                                  often very effective, it has drawbacks. The definition of appropriate
+2000), these testing libraries SmallCheck and Lazy SmallCheck                               test generators for user-defined types is a necessary prerequisite
+also use type-based generators to obtain test-sets of finite values                         for testing, and it can be tricky to define them so as to obtain a
+for which properties are checked, and report any counter-examples                           suitable distribution of values. However they are defined, if failing
+found. But instead of using a sample of randomly generated values                           cases are rare, none may be tested even though some of them are
+they test properties for all values up to some limiting depth, pro-                         very simple; this seems to be an inevitable consequence of using
+gressively increasing this limit. The paper explains the design and                         randomly selected tests.
+implementation of both libraries and evaluates them in comparison                               We have therefore developed variations inspired by QuickCheck
+with each other and with QuickCheck.                                                        but using a different approach to the generation of test-data. Instead
+                                                                                            of random testing, we test properties for all the finitely many values
+Categories and Subject Descriptors D.1.1 [Applicative (Func-                                up to some depth, progressively increasing the depth used. For data
+tional) Programming]; D.2.5 [Software Engineering]: Testing and                             values, depth means depth of construction. For functional values,
+Debugging                                                                                   it is a measure combining the depth to which arguments may be
+General Terms Languages, Verification                                                       evaluated and the depth of possible results.
+                                                                                                The principal motivation for this approach can be summarised
+Keywords Embedded Language, Property-based Testing, Ex-                                     in the following observations, akin to the small scope hypothesis
+haustive Search, Lazy Evaluation, Type Classes                                              behind model-checking tools such as Alloy (Jackson 2006). (1) If
+                                                                                            a program fails to meet its specification in some cases, it almost
+1.     Introduction                                                                         always fails in some simple case. Or in contrapositive form: (2) If
+                                                                                            a program does not fail in any simple case, it hardly ever fails in
+In their ICFP’00 paper Claessen and Hughes propose an attractive                            any case. A successful test-run using our tools can give exactly this
+approach to property-based testing of Haskell programs, as imple-                           assurance: specified properties do not fail in any simple case. There
+mented in their QuickCheck library. Properties relating the com-                            is also a clear demarcation between tested and untested cases. Other
+ponent functions of a program are specified in Haskell itself. The                          advantages include a simple standard pattern for generators of user-
+simplest properties are just Boolean-valued functions, in which the                         defined types.
+body is interpreted as a predicate universally quantified over the ar-
+gument variables, and a small library of operators provides for vari-                       1.2   Contributions
+ations such as properties that are conditionally true. QuickCheck                           Our main contributions are:
+exploits Haskell’s type classes to check properties using test-sets
+of randomly generated values for the universally-quantified argu-                           1. the design of SmallCheck, a library for property-based testing
+ments. If a failing case is discovered, testing stops with a report                            by exhaustive enumeration of small values, including support
+showing the counter-example.                                                                   for existential quantification;
+    Specifying properties in QuickCheck forces programmers to                               2. the design of Lazy SmallCheck, an alternative which tests prop-
+think hard about what makes their programs correct, and to record                              erties for partially-defined values, using the results to prune
+their conclusions in a precise form. Even this preliminary outcome                             test spaces automatically and parallel conjunction to enable fur-
+of exact documentation has value. But the big reward for specifying                            ther pruning (currently only first-order properties with universal
+properties is that they can be tested automatically, perhaps reveal-                           quantifiers are supported);
+ing bugs.
+                                                                                            3. a comparative evaluation of these tools and QuickCheck applied
+                                                                                               to a range of example properties.
+                                                                                            1.3   Road-map
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed       The rest of this paper is arranged as follows. Section 2 reviews
+for profit or commercial advantage and that copies bear this notice and the full citation   QuickCheck. Section 3 describes SmallCheck. Section 4 describes
+on the first page. To copy otherwise, to republish, to post on servers or to redistribute   Lazy SmallCheck. Section 5 is a comparative evaluation. Section 6
+to lists, requires prior specific permission and/or a fee.                                  discusses related work. Section 7 suggests avenues for future work
+Haskell Symposium ’08 25 September 2008, Victoria BC                                        and concludes.
+Copyright c 2008 ACM 978-1-60558-064-7/08/09. . . $5.00
+2.    QuickCheck: a Review                                                The sized function applies its argument to a random integer. The
+2.1   Arbitrary Types and Testable Properties                             frequency function also abstracts over a random source, choosing
+                                                                          one of several weighted alternatives: in the example, the probability
+QuickCheck defines a class of Arbitrary types for which there             of a Var construction is 1/7.                                      2
+are random value generators. There are predefined instances of this           As this example shows, defining generators for recursive types
+class for most Prelude types. It also defines a class of Testable         requires careful use of controlling numeric parameters.
+property types for which there is a method mapping properties to
+test computations. The Testable instances include:                        2.3   Conditional Properties
+instance Testable Bool                                                    Often the body of a property takes the form of an implication, as it
+instance (Arbitrary a, Show a, Testable b)                                is only expected to hold under some condition. If implication were
+  => Testable (a -> b)                                                    defined simply as a Boolean operator, then cases where the con-
+                                                                          dition evaluates to False would count as successful tests. Instead
+Any Testable property can be tested automatically for some pre-           QuickCheck defines an implication operator ==> with the signature
+assigned number of random values using
+                                                                          (==>) :: Testable a => Bool -> a -> Property
+quickCheck :: Testable a => a -> IO ()
+                                                                          where Property is a new Testable type. Test cases where the
+a class-polymorphic test-driver. It reports either success in all cases   condition fails do not count.
+tested, or else a counterexample for which the property fails.
+                                                                          Example 3 Suppose that an abstract data type for sets is to be
+Example 1     Suppose the program being tested includes a function        implemented. One possible representation is an ordered list. Of
+isPrefix :: Eq a => [a] -> [a] -> Bool                                    course, sets are unordered collections, but an ordered list permits
+                                                                          the uniqueness of the elements to be preserved more efficiently by
+that checks whether its first argument is a prefix of its second. One     the various set operations.
+expected property of isPrefix can be specified as follows.
+                                                                          type Set a = [a]
+prop_isPrefix :: [Int] -> [Int] -> Bool
+prop_isPrefix xs xs’ = isPrefix xs (xs++xs’)                                  Each set operation may assume that the lists representing the
+                                                                          input sets are ordered, and must ensure that the same is true of any
+The argument variables xs and xs’ are understood to be univer-            output sets. For example, the operation to insert an element into a
+sally quantified: the result of prop_isPrefix should be True for          set, of type
+all (finite, fully defined) xs and xs’. As prop_isPrefix has a
+Testable type — its explicitly declared monomorphic type en-              insert :: Ord a => a -> Set a -> Set a
+ables appropriate instances to be determined — it can now be
+tested.                                                                   should preserve the familiar ordered predicate on lists.
+                                                                          prop_insertSet :: Char -> Set Char -> Property
+Main> quickCheck prop_isPrefix
+                                                                          prop_insertSet c s =
+OK, passed 100 tests.
+                                                                            ordered s ==> ordered (insert c s)
+Alternatively, if isPrefix actually interprets its arguments the          If we apply quickCheck to prop_insertSet, few of the cases
+other way round, the output from quickCheck might be                      generated satisfy the condition, but a larger test-set is used to
+Falsifiable, after 1 tests:                                               compensate.                                                         2
+[1]                                                                           This example illustrates a difficulty with conditional properties
+[2]                                                                       that often arises in practice: what if a condition is rarely satisfied
+                                                                          by randomly generated values of the appropriate type? QuickCheck
+as the property then fails for xs=[1], xs’=[2].                     2     has to limit the total number of cases generated, whether or not they
+                                                                          satisfy the condition, so few if any valid tests are performed. The
+2.2   Generators for User-defined Types
+                                                                          recommended solution is to define custom generators, designed to
+For properties over user-defined types, appropriate Arbitrary in-         give only values that satisfy the desired condition. There are three
+stances must be written to generate random values of these types.         main drawbacks of this: (1) writing good custom generators can
+QuickCheck provides various functions that are useful in this task.       be hard; (2) the property that all and only required values can
+                                                                          be generated may be hard to verify; (3) properties showing that
+Example 2 Consider the following data-type for logical proposi-           some invariant condition is preserved (a common pattern) must
+tions. To shorten the example, we restrict connectives to negation        express the pre-condition in a generator, but the post-condition in a
+and disjunction.                                                          predicate.
+data Prop = Var Name | Not Prop | Or Prop Prop
+                                                                          2.4   Higher-order Properties
+Assuming that an Arbitrary Name instance is defined elsewhere,
+                                                                          Higher-order functions are important components in many Haskell
+here’s how a QuickCheck user might define an Arbitrary Prop
+                                                                          programs, and they too have properties that should be tested. One
+instance.
+                                                                          of the nice surprises in QuickCheck is that even functional values
+instance Arbitrary Prop where                                             can be generated at random. The details of how this is done are
+  arbitrary = sized arbProp                                               quite subtle, but the key is an auxiliary method coarbitrary that
+    where arbProp 0 = liftM Var arbitrary                                 transforms a generator for the result type in a way that depends on
+          arbProp n = frequency                                           a given value of the argument type.
+            [ (1,liftM Var arbitrary)                                         Functional test values do have the disadvantage that when a test
+            , (2,liftM Not (arbProp (n-1)))                               fails QuickCheck is not able to show the functional values involved
+            , (4,liftM2 Or (arbProp (n ‘div‘ 2))                          in the counter-example. They are displayed only by a <<fun>>
+                           (arbProp (n ‘div‘ 2))) ]                       place-holder.
+2.5   Test Coverage                                                      Small Functions
+In the opinion of its authors “The major limitation of QuickCheck        Functions generated as test cases should give totally defined re-
+is that there is no measurement of test coverage.” (Claessen and         sults (given totally defined arguments) so that they do not cause
+Hughes 2000). Users who want to assess coverage of the input             undefined test computations. There is a natural link between this
+domain can define functions that compute attributes of test data;        requirement and depth-bounded recursion which allows any func-
+QuickCheck provides helper functions to report the distribution of       tion of a data-type argument to be represented non-recursively by
+the attribute values for each randomly generated test-set. But this      formulating its body as nested case expressions. The depth of a
+arrangement is quite ad hoc, and it requires extra work. A few           function represented in this way is defined as the maximum, for
+years on, a coverage tool such as Hpc (Gill and Runciman 2007)           any argument-result pair, of the depth of nested case analysis of
+can provide fine-grained source-coverage information not only for        the argument plus the depth of the result 1 . This rule is consistent
+the program under test, but also for test-case generators and the        with the principle of appealing to an algebraic-term representation:
+tested properties. Yet even with 100% coverage of all these sources,     we are treating each case like a constructor with the bodies of its
+simple failing cases may never be tested.                                alternatives as components.
+2.6   Counter Examples                                                   Example 5 The Bool -> Bool functions of depth zero are:
+A small counter-example is in general easier to analyse than a large     \b -> True
+one. QuickCheck, although beginning each series of tests with a          \b -> False
+small size parameter and gradually increasing it, is in many cases       And those of depth one are:
+unlikely to find a simplest counter-example. To compensate for
+this, QuickCheck users may write type-specific shrinking func-           \b -> case b of {True           -> True ; False -> True }
+tions. However, writing shrinking functions requires extra work          \b -> case b of {True           -> True ; False -> False}
+and the mechanism still does not guarantee that a reported counter-      \b -> case b of {True           -> False ; False -> True }
+example is minimal.                                                      \b -> case b of {True           -> False ; False -> False}
+                                                                         As True and False have no sub-components for deeper analysis,
+3.    SmallCheck                                                         there are no Bool -> Bool functions of depth two or more.  2
+3.1   Small Values
+                                                                         3.2   Serial Types
+SmallCheck re-uses many of the property-based testing ideas in
+                                                                         Instead of a class Arbitrary of types with a random value gener-
+QuickCheck. It too tests whether properties hold for finite total val-
+                                                                         ator, SmallCheck defines a class Serial of types that can be enu-
+ues, using type-driven generators of test cases, and reports counter-
+                                                                         merated up to a given depth.
+examples. But instead of generating test cases at random, it enu-
+merates all small test cases exhaustively. Almost all other changes      Serial Data
+follow as a result of this one. The principle SmallCheck uses to
+define small values is to bound their depth by some small natural        For all the Prelude data types, Serial instances are predefined.
+number.                                                                  Writing a new Serial instance for an algebraic datatype is very
+                                                                         straightforward. It can be concisely expressed using a family of
+Small Data Structures                                                    combinators cons<N>, generic across any combination of Serial
+                                                                         component types, where <N> is constructor arity.
+Depth is most easily defined for the values of algebraic data types.
+As usual for algebraic terms, the depth of a zero-arity construction     Example 2 (revisited) The Prop datatype has constructors Var
+is zero, and the depth of a positive-arity construction is one greater   and Not of arity one, and Or of arity two. A Serial instance for it
+than the maximum depth of a component argument.                          can be defined by
+Example 2 (revisited) Recalling the data-type Prop of logical            instance Serial Prop where
+propositions, suppose the Name type is defined by:                         series = cons1 Var \/ cons1 Not \/ cons2 Or
+data Name = P | Q | R                                                    assuming a similar Serial instance for the Name type.               2
+                                                                            A series is just a function from depth to finite lists
+Then all Name values have depth 0, and the Prop value-construction
+Or (Not (Var P)) (Var Q) has depth 3.                           2          type Series a = Int -> [a]
+Small Tuples                                                             and sum and product over two series are defined by
+The rule for tuples is a little different. The depth of the zero-        (\/) :: Series a -> Series a -> Series a
+arity tuple is zero, but the depth of a positive-arity tuple is just     s1 \/ s2 = \d -> s1 d ++ s2 d
+the maximum component depth. Values are still bounded as tuples
+cannot have recursive components of the same type.                       (><) :: Series a -> Series b -> Series (a, b)
+                                                                         s1 >< s2 = \d -> [(x,y) | x <- s1 d, y <- s2 d]
+Small Numeric Values
+                                                                            The cons<N> family of combinators is defined in terms of ><,
+For primitive numeric types the definition of depth is with reference    decreasing and checking the depth appropriately. For instance:
+to an imaginary representation as a data structure. So the depth
+of an integer i is its absolute value, as if it was constructed al-      cons0 c = \d -> [c]
+gebraically as Succi Zero. The depth of a floating point number          cons1 c = \d -> [c a   | d > 0, a <- series (d-1)]
+s × 2e is the depth of the integer pair (s,e).                           cons2 c = \d -> [c a b | d > 0,
+                                                                                         (a,b) <- (series >< series) (d-1)]
+Example 4 The small floating point numbers, of depth no more
+than 2, are -4.0, -2.0, -1.0, -0.5, -0.25, 0.0, 0.25, 0.5, 1.0,          1 The current implementation by default generates strict functions, and
+2.0 and 4.0.                                                 2           counts only nested case occurrences when determining depth.
+Serial Functions                                                         3.4   Properties & the Pragmatics of Implication
+To generate functions of type a->r requires, in addition to a            The language of testable properties in SmallCheck is deliberately
+Serial instance for result type r, an auxiliary method coseries          very close to that in QuickCheck. (It omits operators for gather-
+for argument type a, analogous to QuickCheck’s coarbitrary.              ing statistics about attributes as their main use in QuickCheck is to
+Again predefined combinators support a standard pattern of defini-       obtain information about the actual distribution of randomly gen-
+tion: this time the alts<N> family to generate case alternatives.        erated tests.) As in QuickCheck, the ==> operator can be used to
+Example 2 (Revisited) Here is a coseries definition for the              express a restricting condition under which a property is expected
+Prop datatype of propositions, using the standard pattern.               to hold. Again separate counts are maintained of tests that satisfy
+                                                                         the condition and tests that do not, but the operational semantics
+coseries rs d = [ \p -> case p of                                        of ==> are different. Regardless of the counts, the full (finite) set
+                        Var n    -> var n                                of tests is applied exhaustively, unless a failing counter-example
+                        Not p1   -> not p1                               brings testing to a halt. The following example illustrates an impor-
+                        Or p1 p2 -> or p1 p2                             tant pragmatic rule for property writers.
+                | var <- alts1 rs d ,
+                  not <- alts1 rs d ,                                    Example 2 (revisited) Recall again the type Prop of logical
+                  or <- alts2 rs d ]                                     propositions. Suppose there are functions
+    Explicit fresh variable names are needed (1) in the case alter-      eval :: Prop -> Env -> Bool
+natives of the lambda body, (2) in the function-list generators, and     tautology :: Prop -> Bool
+(3) to pass on the result series and the bounding depth. So the pat-     where eval evaluates the truth of a proposition in a given envi-
+tern of definition here, though still straightforward, is more verbose   ronment, and tautology is some procedure to decide whether a
+than for series.                                                    2    proposition is true in every environment. We expect the following
+    The first few members of the alts<N> family are defined by:          property to hold.
+alts0 as d = as d                                                        prop_tautEval :: Prop -> Env -> Property
+alts1 bs d = if d > 0                                                    prop_tautEval p e = tautology p ==> eval p e
+             then coseries bs (d-1)
+             else [\_ -> x | x <- bs d]                                  However, if the property is so-defined, SmallCheck may test all
+alts2 cs d = if d > 0                                                    possible combinations of values for p and e. We are using an
+             then coseries (coseries cs) (d-1)                           embedded property language and there is no reflective facility by
+             else [\_ _ -> x | x <- cs d]                                which SmallCheck can itself discover that the condition depends
+                                                                         only on p. The following alternative formulation avoids the prob-
+    For programs with many or large datatype definitions, mechan-
+                                                                         lem.
+ical derivation of Serial instances is preferable. The standard pat-
+terns are sufficiently regular that they can be inferred by the Derive   prop_tautEval’ p = tautology p ==> \e -> eval p e
+tool (Mitchell and O’Rear 2007), for example.
+                                                                         Now SmallCheck only tests cases involving the minority of proper-
+3.3   Testing                                                            ties p for which tautology p holds. Although the difference be-
+                                                                         tween the two formulations is of no consequence in QuickCheck,
+Just as QuickCheck has a top-level function quickCheck so Small-
+                                                                         as for each test it generates a single random pair of values p and e,
+Check has smallCheck d.
+                                                                         in SmallCheck the second is clearly to be preferred.               2
+smallCheck      :: Testable a => Int -> a -> IO ()
+                                                                         3.5   Existential Properties
+It runs series of tests using depth bounds 0..d, stopping if any test
+fails, and prints a summary report. An interactive variant               SmallCheck extends the property language to permit existential
+                                                                         quantifiers. Testing a random sample of values as in QuickCheck
+smallCheckI :: Testable a => a -> IO ()                                  would rarely give useful information about an existential property:
+invites the user to decide after each completed round of tests, and      often there is a unique witness and it is most unlikely to be selected
+after any failure, whether to continue.                                  at random. But SmallCheck can exhaustively search for a small
+Example 6 Consider testing the (ill-conceived) property that all         witness. There are several existential variants, but the basic one has
+Boolean operations are associative.                                      the following signature.
+
+prop_assoc op = \x y z ->                                                exists :: (Show a, Serial a, Testable b) =>
+   (x ‘op‘ y) ‘op‘ z == x ‘op‘ (y ‘op‘ z)                                  (a -> b) -> Property
+ where typeInfo = op :: Bool -> Bool -> Bool                             The interpretation of exists f is that for some argument x testing
+Testing soon uncovers a failing case:                                    the result f x succeeds. To illustrate the application of existentials,
+                                                                         and some issues with their use, we begin with a reappraisal of
+Main> smallCheckI prop_assoc                                             previous examples.
+Depth 0:
+  Failed test no. 22. Test values follow.                                Example 1 (revisited)     The only property of isPrefix specified
+  {True->{True->True;False->True};                                       so far is:
+   False->{True->False;False->True}}                                     prop_isPrefix xs xs’ = isPrefix xs (xs++xs’)
+  False
+  True                                                                   This property is necessary but not sufficient for a correct isPrefix.
+  False                                                                  For example, it holds for the erroneous definition
+Being able to generate a series of all (depth-bounded) values of         isPrefix []     ys     = True
+an argument type, SmallCheck can give at least partial information       isPrefix (x:xs) []     = False
+about the extension of a function.                              2        isPrefix (x:xs) (y:ys) = x==y || isPrefix xs ys
+or even for an isPrefix that always returns True! In terms of the        large enough. So when testing properties involving existentials it
+following full specification for isPrefix                                can make sense to continue with deeper testing after a shallow
+                                                                         failure.
+    ∀xs∀ys(isPrefix xs ys ⇐⇒ ∃xs’(xs++xs’ = ys))
+                                                                             Sometimes the default same-depth-bound interpretation of ex-
+the partial specification prop_isPrefix captures only the ⇐= di-         istential properties can make testing of a valid property fail at all
+rection — re-expressing the existential implicitly by the introduc-      depths. SmallCheck provides customising existential quantifiers for
+tion of xs’ rather than ys as the second variable in the property.       use in such circumstances. They take as an additional argument an
+Viewing isPrefix as a decision procedure, prop_isPrefix as-              Int->Int function that transforms the depth-bound for testing.
+sures its completeness but ignores its soundness.
+    Using SmallCheck, we can test for soundness too. The =⇒              Example 7 The property
+direction of the specification can be expressed like this:               prop_apex :: [Bool] -> [Bool] -> Property
+prop_isPrefixSound xs ys =                                               prop_apex xs ys = exists $ \zs -> zs == xs++ys
+  isPrefix xs ys ==>                                                     inevitably fails at all depths greater than zero, but the variant
+    exists $ \xs’ -> xs++xs’ == ys
+                                                                         prop_apex’ xs ys =
+   Testing prop_isPrefixSound for the erroneous definition of              existsDeeperBy (*2) $ \zs -> zs == xs++ys
+isPrefix gives:
+                                                                         succeeds at all depths.                                             2
+Main> smallCheckI prop_isPrefixSound
+···                                                                      3.6   Dealing with Large Test Spaces
+Depth 2:                                                                 Using the standard generic scheme to define series of test values, it
+  Failed test no. 11. Test values follow.                                often turns out that at some small depth d the 10,000–100,000 tests
+  [-1]                                                                   are quickly checked, but at depth d+1 it is infeasible to complete
+  [0]                                                                    the billions of tests. This combinatorial explosion is an inevitable
+  non-existence                                                          consequence of relentlessly increasing a uniform depth-limit for
+  Continue?                                                              exhaustive testing. We need ways to reduce some dimensions of
+    The nearest a QuickCheck user can get to the soundness prop-         the search space so that in other dimensions it can be tested more
+erty is a constructive variant introducing a Skolem function, e.g.       deeply.
+prop_isPrefixSound’ xs ys =                                              Small Base Types
+    isPrefix xs ys ==> xs ++ skolem xs ys == ys
+                                                                         Although numbers may seem an obvious choice for basic test val-
+  where skolem = drop . length
+                                                                         ues, the test-spaces for compound types (and particularly functional
+A Skolemised formulation of this kind demands extra information          types) with numeric bases grow very rapidly as depth increases. For
+compared to the existential original, making the property harder         many properties, Bool or even () is a perfectly sensible choice of
+to read. A more significant drawback is that a suitable Skolem           type for some variables, greatly reducing the test-space to be cov-
+function has to be invented and correctly defined. In this example       ered.
+it is both simple and unique, but that is often not so.         2
+                                                                         Depth-Adjustment and Filtering
+Example 2 (revisited) For a decision procedure such as
+                                                                         As in QuickCheck customisation can be achieved by using spe-
+satisfiable :: Prop -> Bool                                              cialised test-data generators to redefine the scope of some or all
+we can similarly define a soundness property.                            quantified properties. Instead of defining completely fresh genera-
+                                                                         tors by ad hoc means, there are two natural techniques for adapting
+prop_satSound p =                                                        the standard machinery. A series generator for type t is just a
+  satisfiable p ==> exists $ \e -> eval p e                              function of type Int -> [t]. It can be composed to the left of a
+But this time there is no unique Skolem function (p may be true          depth adjustment function of type Int -> Int, or to the right of
+in many different environments e), nor is there a simple choice of       a filtering function of type [t] -> [t], or both. So although each
+such a function that can be defined as a one-liner.             2        constructor-layer in an algebraic data value normally adds one to
+                                                                         the depth, this default is easily over-ridden: we can assign any pre-
+Unique Existentials                                                      ferred non-negative integer depth to a constructor by composing
+For some existential properties it is important that there is a unique   cons<N> and alts<N> applications in Serial methods with ap-
+witness. A formulation based on the equivalence                          plications of a depth function. And if in some context it is appro-
+                                                                         priate to restrict values to a subseries, a tool-box of list-trimming
+          ∃!x(P x) ⇐⇒ ∃x(P x ∧ ∀y(P y ⇒ y = x))                          functions is readily available.
+would be cumbersome to write, inefficient to test and cannot be          Example 2 (revisited) Both techniques can be illustrated using
+used for types outside the Eq class, such as functions. So Small-        the Prop data-type. Here is a series generator adapted so that
+Check defines the variant exists1. When unique existential prop-         Or constructors have a depth cost of two, and propositions are
+erties are tested, any failure reports conclude with “non-existence”     restricted to two variables only.
+or “non-uniqueness” followed by two witnesses.
+                                                                         instance Serial Prop where
+Depth of Existential Searches                                              series = take 2 . cons1 Var
+                                                                                 \/          cons1 Not
+The default testing of existentials is bounded by the same limiting
+                                                                                 \/          cons2 Or . depth 2
+depth as for universals. This rule has important consequences. A
+universal property may be satisfied when the depth-bound on test         By adapting a series definition in this way, rather than arbitrarily
+values is shallow but fail when it is deeper. Dually, an existential     reprogramming it, we can still see easily which Props are included
+property may only succeed if the depth-bound on test-values is           in the test set. Table 1 shows the effect on the number of tests. 2
+        Depth                Adjustments made                                            d       Number of tests at depth
+                    None        2-Var     Or-2         Both                                   1..5 6..10 11..15 16..20
+           1           3            2        3            2                              3     13      1         0        0
+           2          15            8        6            4                              4     25     38         0        0
+           3         243           74       18           10                              5     30   212         82        0
+           4       59295         5552       57           28                              6     30   511      1132       452
+           5          —      30830258      384          130
+           6          —            —      3636          916
+                                                                         Table 2. The distribution of standard depths for ordered lists gen-
+           7          —            — 151095           17818
+                                                                         erated using a bijection from lists of naturals at depth d.
+
+Table 1. The numbers of Prop test cases for depth limits from 1 to
+7: the standard default, with at most 2 variables, with Or adjusted      Example 3 (revisited) As a more typical example, consider a
+to depth 2, and with both adjustments.                                   newtype for ordered lists of naturals.
+                                                                         newtype OrdNats = OrdNats [Nat]
+Constrained Newtypes and Bijective Representations
+                                                                         We can exploit a bijection between ordered and unordered lists:
+Frequently, there are restrictions such as data invariants on the
+appropriate domain of test-cases. As we have seen, such restrictions     instance Serial OrdNats where
+can often be expressed in antecedent conditions of properties, but         series = map (OrdNats . scanl1 plus) . series
+that solution does not prevent the generation of useless tests. A            where plus (N a) (N b) = N (a+b)
+natural alternative in a type-driven framework, and one familiar to      Given that scanl1 plus really is a bijection, the number of lists
+QuickCheck users, is to define a distinct newtype, of tagged values      generated at each depth must, of course, be exactly the same as for
+satisfying a restriction, and a custom generator for those values.       the default series method. But now every one of them is an ordered
+Example 8 Perhaps the most frequently occurring simple exam-             list. In place of un-ordered lists, most test cases are now ordered
+ple is that integers must often be limited to the natural numbers.       lists that only occur at much greater depth in the default series,
+Rather than defining a conditional property such as                      beyond feasible reach using brute enumeration. See Table 2.      2
+                                                                             For some kinds of properties, testing by brute-enumeration of
+prop_takeLength :: Int -> [()] -> Property                               values using SmallCheck is only feasible with a shallow depth-
+prop_takeLength i xs =                                                   limit. We have illustrated some customisation techniques that can
+ i >= 0 ==> length (take i xs) == min i (length xs)                      enable deeper testing, but for a more powerful remedy across the
+assuming a suitable Serial instance for a Nat type                       general class of data-driven tests we now turn to Lazy SmallCheck.
+newtype Integral a => N a = N a
+type Nat = N Int                                                         4.    Lazy SmallCheck
+we can instead define:                                                   A consequence of lazy evaluation in Haskell is that functions can
+                                                                         return results when applied to partially-defined inputs. To illustrate,
+prop_takeLength’ :: Nat -> [()] -> Property
+                                                                         consider the following Haskell function ordered.
+prop_takeLength’ (N n) xs =
+ length (take n xs) == min n (length xs)                                 ordered [] = True
+Note the appropriate use of unit list elements.                    2     ordered [x] = True
+    Section 2.3 pointed out drawbacks of custom generators, such         ordered (x:y:zs) = x <= y && ordered (y:zs)
+as the difficulty of ensuring correspondence with a restricting pred-
+icate. In SmallCheck there is also the requirement for a consistent      When applied to 1:0:⊥, where ⊥ is is a call to Haskell’s error
+view of depth. One way to address these issues is to find an auxil-      function, ordered returns False. Indeed, ordered (1:0:xs)
+iary representation type from which there is a bijective mapping to      is False for every xs. Thus, by applying a function to a single
+the restricted values. Values of this representation type are gener-     partially-defined input, one can observe its result over many fully-
+ated in the standard way, and used to measure depth. The required        defined ones.
+correspondence can be expressed as testable properties.                      This ability to see the result of a function on many inputs in
+                                                                         one go is very attractive to property-based testing: if a property
+Example 8 (revisited) The Nat example is so simple that it hardly        holds for a partially-defined input then it will also hold for all fully-
+needs this technique, but let it serve as a simple first illustration,   defined refinements of that input. The aim of Lazy SmallCheck is
+using a bijection between the natural numbers and unit lists.            to avoid generating such fruitless refinements.
+instance Integral a => Serial (N a) where                                    Lazy SmallCheck is a compatible subset of SmallCheck, cur-
+  series = map (N . genericLength)                                       rently only capable of checking first-order properties with universal
+         . (series :: Series [()])                                       quantifiers. It requires no extensions to standard Haskell other than
+                                                                         the ability to detect evaluation of error, and this facility is already
+We verify that generated Nats uniquely represent all and only the        supported by the main Haskell implementations through imprecise
+non-negative Ints by testing the properties                              exceptions (Peyton Jones et al. 1999).
+prop_natSound :: Nat -> Bool
+prop_natSound (N i) = i >= 0                                             4.1   Implication
+
+prop_natComp1 :: Int -> Property                                         In SmallCheck and QuickCheck the ==> operator returns a value
+prop_natComp1 i =                                                        of type Property, allowing tests falsifying the antecedent to be
+  i >= 0 ==> exists1 $ \(N n) -> i == n                                  observed. This facility is less useful in Lazy SmallCheck which
+                                                                         tends not to generate many tests falsifying the antecedent, so ==>
+                                                                    2    simply has the type Bool -> Bool -> Bool.
+Example 3 (revisited) The property prop_insertSet states that        4.3   Parallel Conjunction
+insert should preserve the ordered invariant defined above.          When a property is composed of several sub constraints, like
+prop_insertSet c s =                                                 isSet, putting the most restrictive one first helps Lazy Small-
+  ordered s ==> ordered (insert (c :: Char) s)                       Check reduce the number of tests. But it is not always clear what
+                                                                     the order should be. In fact, the best order may differ depending on
+    Using SmallCheck, the property can be tested for all inputs up   the depth at which the property is checked.
+to a given depth using the depthCheck function.                          Lazy SmallCheck provides the user with an alternative to nor-
+                                                                     mal conjunction called parallel conjunction and represented by
+Main> depthCheck 7 prop_insertSet                                    *&*. A parallel conjunction is falsified if any of its conjuncts are.
+Depth 7:                                                             This is in contrast to a standard conjunction which returns ⊥ if its
+  Completed 109600 test(s) without failure.                          first argument is ⊥, even if its second is falsified. Replacing && with
+  But 108576 did not meet ==> condition.                             *&* can reduce the need to place the conjuncts in a particular order,
+                                                                     and can decrease the number of required tests.
+    Passing the property to Lazy SmallCheck’s depthCheck func-           The function *&* is defined in a datatype called Property,
+tion instead yields                                                  extending Bool to allow the distinction between sequential and
+                                                                     parallel conjunction. Boolean values must be explicitly lifted to
+Main> depthCheck 7 prop_insertSet                                    properties. After switching to *&* the example property becomes
+OK, required 1716 tests at depth 7
+                                                                     isSet :: Ord a => Set a -> Property
+                                                              2      isSet s = lift (ordered s) *&* lift (allDiff s)
+Both testing libraries use the same definition of depth, so the
+input-space checked by each is identical. The difference is that     prop_insertSet :: Char -> Set Char -> Property
+by generating partially-defined inputs, Lazy SmallCheck is able      prop_insertSet c s =
+to perform the check with fewer tests. To see why, observe that        isSet s *=>* isSet (insert c s)
+prop_insertSet applied to the partially-defined inputs ⊥ and
+’b’:’a’:⊥ is True. Replacing each ⊥ with more-defined values         (Property implication in Lazy SmallCheck is denoted *=>*.)
+is unnecessary because prop_insertSet will not look them.               The parallel variant of isSet reduces the number of tests com-
+    Example 3 will be used throughout the next three sections to     pared to either of the non-parallel ones.
+illustrate further points about Lazy SmallCheck.                     Main> depthCheck 7 prop_insertSet
+                                                                     OK, required 653 tests at depth 7
+4.2   Laziness is Delicate
+The set invariant in the example can be strengthened. Not only       This is because some lists falsify ordered but not allDiff, e.g.
+should the list representing a set be ordered, but it should also    1:0:⊥, and vice-versa, some falsify allDiff but not ordered,
+contain no duplicates, as expressed by the function allDiff.         e.g. 0:0:⊥.
+                                                                         Now suppose again that the conjuncts are reversed.
+allDiff [] = True
+allDiff (x:xs) = x ‘notElem‘ xs && allDiff xs                        isSet s = lift (allDiff s) *&* lift (ordered s)
+                                                                     This time the number of tests does not change, highlighting that
+The stronger invariant is
+                                                                     parallel conjunction is not as sensitive to the order of the conjuncts.
+isSet s = ordered s && allDiff s                                     Main> depthCheck 7 prop_insertSet
+                                                                     OK, required 653 tests at depth 7
+and prop_insertSet can be modified to use it.
+                                                                        Despite the advantages of parallel conjunction, it must be intro-
+prop_insertSet c s = isSet s ==> isSet (insert c s)                  duced manually, with care. An automatic rewrite is not possible,
+   The isSet invariant reduces the number of tests generated by      since switching to *&* may expose intended partiality in the sec-
+Lazy SmallCheck.                                                     ond conjunct. The first conjunct of && can be used as a guard which
+                                                                     assures that the input has a certain property before evaluating the
+Main> depthCheck 7 prop_insertSet                                    second one. With *&* such guards disappear and the property may
+OK, required 964 tests at depth 7                                    crash unfairly.
+                                                                        Having to lift Booleans to properties does introduce an unfor-
+This is because some lists satisfy ordered but not allDiff, so       tunate notational burden. Overloaded Booleans (Augustsson 2007)
+there is increased scope for falsifying the condition without de-    would be really helpful here.
+manding the value of element being inserted.
+   However, now suppose that the conjuncts of isSet are reversed.    4.4   Strict Properties
+                                                                     Not all properties are as lazy as prop_insertSet. To illustrate,
+isSet s = allDiff s && ordered s                                     consider the following function that turns a list into a set, throwing
+                                                                     away duplicates.
+Checking prop_insertSet now requires some twenty times more
+tests than the version with the original conjunct ordering.          set :: Ord a => [a] -> Set a
+                                                                     set = foldr insert []
+Main> depthCheck 7 prop_insertSet
+OK, required 20408 tests at depth 7                                  We might like to verify that set always returns valid sets.
+The problem is that && evaluates its left-hand argument first, and   prop_set :: [Char] -> Bool
+allDiff is less restrictive than ordered in this case.               prop_set cs = isSet (set cs)
+   To return True, prop_set demands the entire input, so there is         Primitive Types
+no scope for the property to be satisfied by a partially-defined input.   Like in SmallCheck, a series can be defined as a finite list of
+Checking with SmallCheck yields                                           finite fully-defined candidate values. This is achieved using the
+Main> depthCheck 6 prop_set                                               drawnFrom combinator.
+Depth 6:
+  Completed 1957 test(s) without failure.                                 drawnFrom :: [a] -> Cons a
+                                                                          drawnFrom xs = foldr (\/) empty (map cons xs) 0
+and with Lazy SmallCheck:
+                                                                          The depth parameter 0 is irrelevant in the above definition, as it is
+Main> depthCheck 6 prop_set                                               not inspected by any of the combinators used.
+OK, required 2378 tests at depth 6
+                                                                          Example 10 Here is the Serial instance for Int.
+Not only is Lazy SmallCheck of no benefit in this case, but it
+is worse than SmallCheck because it fruitlessly generates some            instance Serial Int where
+partially-defined inputs as well as all the totally-defined ones.           series d = drawnFrom [-d..d]
+4.5   Serial Types                                                        Using drawnFrom, primitive values of type Integer, Char, Float
+Lazy SmallCheck also provides a Serial class with a series                and Double are generated just as they are in SmallCheck.     2
+method. But now a series has the type
+                                                                          4.6   Implementation
+type Series a = Int -> Cons a                                             This section presents the Lazy SmallCheck implementation. Only
+    From the users perspective, Cons a is an abstract type storing        code for parallel conjunction, the Testable class, and for display-
+instructions on how to construct values of type a. It has the follow-     ing counter-examples and counting tests is omitted.
+ing operations.
+                                                                          Partially-defined Inputs
+cons :: a -> Series a                                                     The central idea of Lazy SmallCheck is to generate partially-
+empty :: Series a                                                         defined inputs, that is, inputs containing some calls to error. An
+(\/) :: Series a -> Series a -> Series a                                  example of a partially-defined input of type Prop is
+(><) :: Series (a -> b) -> Series a -> Series b
+                                                                          Or (Or (Var Q) (Not (error "_|_"))) (error "_|_")
+    Unlike in SmallCheck, the >< operator represents application
+rather than cross product. To illustrate, SmallCheck’s cons<N>                Using imprecise exceptions (Peyton Jones et al. 1999), one can
+family of operators is defined in Lazy SmallCheck in the following        apply a property to the above term and observe whether it evaluates
+fashion.                                                                  to True, False, or error "_|_". However, since the input con-
+cons0 f = cons f                                                          tains several calls to error "_|_", it cannot be determined which
+cons1 f = cons f >< series                                                one was demanded by the program. This is the motivation for tag-
+cons2 f = cons f >< series >< series                                      ging each error with its position in the tree-shaped term. A posi-
+                                                                          tion is a list of integers, uniquely describing the path from the root
+So SmallCheck Serial instances defined using the standard pat-            of the term to a particular sub-term.
+tern are written identically in Lazy SmallCheck.
+                                                                          type Pos = [Int]
+Depth Customisation
+                                                                             For example, the position [1,0] refers to the 0th child of
+The left-associative >< combinator implicitly takes a depth d, and
+                                                                          the root constructor’s 1st child. Lazy SmallCheck encodes such
+passes d to its left argument and d-1 to its right argument. The
+                                                                          positions in the string passed to error. Using the helper function
+result is that each child of a constructor is given depth d-1, like in
+SmallCheck. If the depth argument to >< is zero, then no values can       hole :: Pos -> a
+be constructed.                                                           hole p = error (sentinel : map toEnum p)
+Example 9     Suppose a generator for rose trees (Bird 1998) is to
+be written.                                                               the above example term of type Prop is now represented as follows.
+
+data Rose a = Node a [Rose a]                                             Or (Or (Var Q) (Not (hole [0,1,0]))) (hole [1])
+
+The standard list generator might be deemed inappropriate to gen-         Each argument to error is prefixed with a sentinel character,
+erate the children of a node, because each child would be generated       allowing holes to be distinguished from possible calls to error
+to a different depth. Instead, the programmer might write                 occurring in the property.
+instance Serial a => Serial (Rose a) where                                sentinel :: Char
+  series = cons Node >< series >< children                                sentinel = ’\0’
+where children generates a list of values, each of which is               Answers
+bounded by the same depth parameter.
+                                                                          The data type Answer is used to represent the result of a property
+children d = list d                                                       applied to a partially-defined input.
+  where
+    list = cons []                                                        data Answer = Known Bool | Unknown Pos
+        \/ cons (:) >< const (series (d-1)) >< list
+                                                                          Using imprecise exceptions, the following function turns a Bool
+                                                                    2     into an Answer.
+answer :: Bool -> IO Answer                                             cons :: a -> Series a
+answer a =                                                              cons a d = SumOfProd [[]] :*: [const a]
+  do res <- try (evaluate a)
+     case res of                                                        empty :: Series a
+       Right b -> return (Known b)                                      empty d = SumOfProd [] :*: []
+       Left (ErrorCall (c:cs)) | c==sentinel ->
+         return (Unknown (map fromEnum cs))                             (\/) :: Series a -> Series a -> Series a
+       Left e -> throw e                                                (a \/ b) d = SumOfProd (psa ++ psb) :*: (ca ++ cb)
+                                                                          where SumOfProd psa :*: ca = a d
+The functions try, evaluate, and throw are all exported by                      SumOfProd psb :*: cb = b d
+Haskell’s Control.Exception library: evaluate forces evalua-
+tion of the Boolean value passed to it, before returning it in an IO    (><) :: Series (a -> b) -> Series a -> Series b
+action, and try runs the given IO action, and returns a Right con-      (f >< a) d =
+structor containing the action’s result if no exception was raised,         SumOfProd [ta:p | notTooDeep, p <- ps] :*: cs
+otherwise it returns a Left constructor containing the exception.         where SumOfProd ps :*: cfs = f d
+If the exception represents a hole, then the position of demand is              ta :*: cas = a (d-1)
+extracted and returned. Otherwise the exception is re-thrown.                   cs = [ \(x:xs) -> cf xs (conv cas x)
+    When a property applied to a term yields Unknown pos, Lazy                       | notTooDeep, cf <- cfs ]
+SmallCheck refines the term by defining it at position pos.                     notTooDeep = d > 0 && nonEmpty ta
+Refinement                                                              nonEmpty :: Type -> Bool
+Looking under the hood, the Cons data type is a little more com-        nonEmpty (SumOfProd ps) = not (null ps)
+plicated than the simple list it replaces in SmallCheck. Lazy Small-
+Check must not only generate inputs but also take an existing input     conv :: [[Term] -> a] -> Term -> a
+and refine it at a particular position.                                 conv cs (Hole p _) = hole p
+                                                                        conv cs (Ctr i xs) = (cs !! i) xs
+data Cons a = Type :*: [[Term] -> a]
+This data type can be read as follows: to construct a value of type            Figure 1. Lazy SmallCheck’s Series combinators.
+a, one must have a sum-of-products representation of the type,
+                                                                        Refutation Algorithm
+data Type = SumOfProd [[Type]]
+                                                                        The algorithm to refute a property takes two parameters, the prop-
+and a list of conversion functions (one for each constructor) from      erty to refute and an input term, and behaves as follows.
+a list of universal terms (representing the arguments to the con-
+structor) to an actual value of type a. A universal term is either      refute :: (Term -> Bool) -> Term -> IO ()
+a constructor with an identifier and a list of arguments, or a hole     refute p x = do
+representing an undefined part of the input.                              ans <- answer (p x)
+                                                                          case ans of
+data Term = Ctr Int [Term] | Hole Pos Type                                  Known True -> return ()
+                                                                            Known False -> putStrLn "Counter example found"
+   Working with universal terms, the refinement operation can be                        >> exitWith ExitSuccess
+defined generically, once and for all: it walks down a term following       Unknown pos -> mapM_ (refute p) (refine x pos)
+the route specified by the position of demand,
+                                                                           A simple variant of Lazy SmallCheck’s depthCheck function
+refine :: Term -> Pos -> [Term]                                         can be now be defined.
+refine (Ctr c xs) (i:is) =
+    map (Ctr c) [ls ++ y:rs | y <- refine x is]                         check :: Serial a => Int -> (a -> Bool) -> IO ()
+  where (ls, x:rs) = splitAt i xs                                       check d p = refute (p . conv cs) (Hole [] t)
+refine (Hole p (SumOfProd sop)) [] = new p sop                            where t :*: cs = series d
+and when it reaches the desired position, a list of constructors of        For simplicity of presentation, these two definitions do not at-
+the right type is inserted, each of which is applied to undefined       tempt to print counter examples, count the number of tests per-
+arguments.                                                              formed, or support checking of multi-argument properties.
+
+new :: Pos -> [[Type]] -> [Term]                                        Parallel Conjunction
+new p sop =                                                             Parallel conjunction is a straightforward extension to the refutation
+  [ Ctr c (zipWith (\i -> Hole (p++[i])) [0..] ts)                      algorithm. The main difference is that answers contain values of
+  | (c, ts) <- zip [0..] sop ]                                          type Property rather than Bool. Internally, a Property is just a
+                                                                        representation of a logical formula. To evaluate a Property of the
+Series Combinators                                                      form p *&* q, p is evaluated first and if it is unknown, then q is
+The Series combinators cons, empty, \/ and >< are defined in            also evaluated, without refining the input as demanded by p. If p
+Figure 1, along with two auxiliary functions. The conv auxiliary        or q evaluates to False then the value of the whole conjunction is
+allows a conversion function of type Term -> a to be obtained           taken to be False. If both p and q are unknown, then the input is
+from the second component of a Cons a value. The nonEmpty               refined at the position demanded by p. This means that the number
+auxiliary is used to ensure that a partially-defined value is not       of tests generated can decrease when switching from && to *&*, but
+generated when there is no fully-defined refinement of that value       never increase. There is however an evaluation overhead when p is
+within the depth limit.                                                 unknown, because *&* will evaluate q in this case and && will not.
+Variations                                                               Property                                Depth
+Two alternative implementations of Lazy SmallCheck have been                                    3        4        5           6        7
+                                                                                                      ?
+explored, both avoiding repeated conversion of universal terms to        RedBlack        L    0.03      0.15
+Haskell values of a particular type. One uses Data.Generics and                          S    0.20         ×
+only works in GHC, while the other requires an extra method in           Turner          L    0.01      0.47         ×
+the Serial class so that refinement can be defined on a per-type                         S    0.01      0.07         ×
+basis. These variants are more efficient, but by no more than a          SumPuz          L    0.05      3.68    421.80         ×
+factor of three in our experience. The implementation presented                          S    0.05      4.48    682.86         ×
+here has the advantage of giving depth and generation control to         Huffman2        L        0        0       0.63      22.9          ×
+the programmer in a simple manner that is largely compatible with                        S        0     0.01       7.65        ×
+the core SmallCheck subset.                                              Countdown1      L    0.01      0.14       2.27      39.3     800.4
+                                                                                         S    0.05    17.43          ×
+                                                                         Countdown2      L    0.01      1.23    666.95         ×
+5.    Comparative Evaluation                                                             S    0.01      1.44    737.10         ×
+Previous sections have included some in-principle comparisons            Circuits2       L        0     0.01       0.01      0.03      0.06
+between the three libraries. This section presents some quantitative                     S        0     0.01       0.52     63.80        ×
+results. Table 3 shows the runtimes of several example properties        Circuits3       L    0.06    13.28          ×
+tested to varying depths with SmallCheck and Lazy SmallCheck.                            S    0.02      5.08         ×
+QuickCheck is not represented in this table because it does not          Catch           L    0.07      6.22    830.02            ×
+have the same notion of a depth bound. However, the time taken                           S    0.02    88.23          ×
+by QuickCheck to refute an invalid property can be meaningfully                                                 ?
+                                                                         Mate            L        0     0.37      29.87
+compared with that taken by SmallCheck and Lazy SmallCheck;                              S    0.06         ×
+such timings are noted in the discussion.                                                                        Depth
+    All the example properties are first-order and universally-                                 7       8         9      10            11
+quantified. All test generators are written using the simple standard    ListSet         L    0.01     0.02       0.03   0.06          0.13
+pattern, with no customisation. The following paragraphs discuss                         S    0.05     0.39       4.06 694.10            ×
+the results, focusing on some of the more interesting examples.          Huffman1        L    0.27     2.76      27.57 315.81            ×
+                                                                                         S    0.08     0.73       7.69  90.38            ×
+RedBlack The RedBlack program is an implementation of sets
+                                                                         Circuits1       L    0.06     0.29       1.62  10.06         70.44
+using ordered Red-Black trees, taken from (Okasaki 1999). A fault
+                                                                                         S    0.04     0.20       1.21   8.38         65.88
+was fabricated in the rebalancing function by swapping two sub-
+trees. This is where most of the complexity in the implementation
+lies and is a likely source of a programming mistake. Okasaki’s tree     Key:      ?   Counter example found       L      Lazy SmallCheck
+representation is as follows.                                                      ×   Longer than 20 minutes      S      SmallCheck
+
+data Colour = R | B                                                     Table 3. Times to check benchmark properties using SmallCheck
+data Tree a = E | T Colour (Tree a) a (Tree a)                          and Lazy SmallCheck at various depths.
+    A predicate defining ordered Red-Black trees was added, cap-
+turing three things: that trees are ordered (the ord invariant), that
+                                                                        from the root to any symbol describes the unique, variable-length
+no red node has a red parent (the red invariant), and that every path
+                                                                        sequence of zeros and ones representing that symbol.
+from the root to an empty node contains the same number of black
+                                                                           Two properties were added to Bird’s program. The first states
+nodes (the black invariant).
+                                                                        that the decompresser (decode) is the inverse of the compressor
+redBlack t = ord t && black t && red t                                  (encode).
+
+     The following property was also added.                             prop_decEnc cs =
+                                                                            length ft > 1 ==> decode t (encode t cs) == cs
+prop_insertRB :: Int -> Tree Int -> Bool                                  where ft = collate cs
+prop_insertRB x t =                                                             t = mkHuff ft
+  redBlack t ==> redBlack (insert x t)
+                                                                        Here, collate builds a frequency table (ft) for an input string,
+   No counter example was found within 20 minutes of testing            and mkHuff builds a Huffman tree from a frequency table.
+at depth 4 using SmallCheck. QuickCheck, with simple random                 The second property asserts that mkHuff produces optimal
+generation of trees, did not find a counter example after 100,000       Huffman trees, that is, for all binary trees t, if t is a Huffman
+batches of 1000 tests (amounting to 32 minutes of testing). Testing     tree then it has a cost no less than that produced by mkHuff. A
+with Lazy SmallCheck revealed the fault in a fraction of a second at    binary tree is only a Huffman tree (as determined by isHuff) if it
+depth 4, and with the fault removed, verified the property at depth     contains every symbol in the source text exactly once. The cost of
+4 within 7 seconds.                                                     a Huffman tree is defined as the sum of each symbol’s frequency
+   The number of tests is a few times lower when using parallel         multiplied by its depth in the Huffman tree.
+conjunction inside the redBlack invariant. However, in this case
+the evaluation overhead of using *&* is substantial and cancels the     prop_optimal cs t =
+benefit of fewer tests.                                                    isHuff t cs ==> cost ft t >= cost ft (mkHuff ft)
+                                                                          where ft = collate cs
+Huffman The Huffman program is taken from (Bird 1998). It
+contains functions for both compression and decompression of               In checking the first property, SmallCheck was more efficient
+strings, along with a function for building Huffman trees. A Huff-      than Lazy SmallCheck by a constant factor of 3. This property is
+man tree is a binary tree with symbols at its leaves, and the path      hyper-strict for most inputs. On the second property, due to the
+condition that input trees must be Huffman trees, Lazy SmallCheck          Summary of Results In two of the thirteen example properties,
+allowed testing to one level deeper within the 20 minute cut-off.          Lazy SmallCheck found a counter example in good time, and
+                                                                           SmallCheck and QuickCheck did not. In five, Lazy SmallCheck
+Turner The Turner program is a compiler from lambda expres-
+                                                                           permitted deeper checking than SmallCheck, and in five others,
+sions to Turner’s combinators, as defined in (Peyton Jones 1987).
+                                                                           SmallCheck had a constant factor advantage over Lazy Small-
+In particular, it provides a function (abstr) to abstract a free vari-
+                                                                           Check, ranging from a small 1.04 factor to a more significant 7.
+able from an expression by introducing combinators from a known,
+                                                                               Five of the example properties have an implication where the
+fixed set. The property of interest is Turner’s law of abstraction
+                                                                           condition is composed of several conjuncts, and could potentially
+(Turner 1979), stating that if a variable is abstracted from an ex-
+                                                                           be improved by using parallel conjunction. In two of these, parallel
+pression, and the resulting expression is applied to that variable,
+                                                                           conjunction had no impact on the number of tests, but neither did it
+then one ends up with the original expression again.
+                                                                           introduce a significant evaluation overhead. In another, the number
+prop_abstr v e = reduce (abstr v e :@ V v) == e                            of tests was reduced, but this was cancelled out by the evaluation
+                                                                           overhead. And in another, parallel conjunction reduced the runtime
+Here, :@ is function application and reduce applies combinator re-         by up to a factor of three for some conjunct orderings, but had
+duction rules to a given expression. This property can only return         no effect on others. In the remaining example, the use of parallel
+True after demanding the whole input so, due to strictness, Small-         conjunction eliminated the need to put a long series of conjuncts in
+Check has an advantage, this time by a factor of 7 at depth 4.             a particular order for a counter example to be found.
+Mate The Mate program solves mate-in-N chess problems. It
+represents a chess board as two lists, the first containing white’s        6.   Related work
+piece-position pairs and second containing black’s.                        Needed Narrowing Lazy SmallCheck’s refutation algorithm is
+data Board  = Board [(Kind,Square)] [(Kind,Square)]                        closely related to needed narrowing (Antoy et al. 1994), an eval-
+data Kind   = King   | Queen | Rook                                        uation strategy used by some functional-logic languages, including
+            | Bishop | Knight | Pawn                                       Curry (Hanus), and some Haskell analysis tools (Lindblad 2008)
+type Square = (Int,Int)                                                    (Naylor and Runciman 2007). Like Lazy SmallCheck, needed nar-
+data Colour = Black | White                                                rowing allows functions to be applied to partially-defined inputs,
+                                                                           but this is achieved using logical variables rather than calls to error.
+    It includes a function checkmate returning whether or not a            As needed narrowing is designed for functional-logic programs, it
+given colour is checkmated on a given board. A property was added          also deals with non-deterministic functions.
+stating that for all chess boards b, if b is a valid board and white has       A typical implementation of needed narrowing stores the par-
+only a king and a pawn, then black cannot be in checkmate.                 tially evaluated result after each test, and resumes the evaluation af-
+                                                                           ter refining the input. Lazy SmallCheck instead evaluates the prop-
+prop_checkmate b@(Board ws bs) =
+                                                                           erty from scratch every time an undefined part of the input is de-
+   ( length ws == 2
+                                                                           manded. This means that needed narrowing is more efficient. For
+  && Pawn ‘elem‘ map fst ws
+                                                                           small inputs, it would be interesting to explore just how big (or
+  && validBoard b
+                                                                           small) this benefit is.
+   ) ==> not (checkmate Black b)
+                                                                           Residuation Parallel conjunction is related to residuation, an-
+   A valid board is one satisfying a number of healthiness criteria,
+                                                                           other evaluation strategy used by some functional-logic languages
+such as each side has exactly one king, kings cannot be placed on
+                                                                           including Curry (Hanus) and Escher (Lloyd 1999). Under residua-
+touching squares, and no two pieces can occur on the same square.
+                                                                           tion, if the value of a logical variable is demanded by some logical
+   Neither SmallCheck at depth 4 after 20 minutes, nor QuickCheck
+                                                                           conjunct in the system, then that conjunct suspends on the variable,
+with a 100,000 batches of 1000 random tests after 18 minutes, re-
+                                                                           and another conjunct is evaluated. If evaluation of this second con-
+vealed a counter example. Lazy SmallCheck within 30 seconds at
+                                                                           junct happens to instantiate the variable suspended on by the first,
+depth 5 produces
+                                                                           then the first conjunct is resumed.
+Counter example found:                                                         In parallel conjunction, when evaluation of the first conjunct
+Board [(King,(3,2)),(Pawn,(2,1))]                                          calls error, the second conjunct is immediately evaluated on the
+      [(Queen,(1,3)),(King,(1,2)),(Bishop,(1,1))]                          same input. If the second conjunct also calls error then the input
+                                                                           is refined. Therefore, a parallel conjunction of the form p *&* q
+   The order of conjuncts in the property has a significant impact         is similar to evaluating p by residuation and q by narrowing. The
+on performance, and a lot of experimentation was required to find          end result in both cases is that if either conjunct is falsified, then
+the best order. The time taken to find a counterexample was more           so is the whole conjunction. There is no need for resumption and
+than 20 minutes if the order was unfortunately chosen. However,            suspension mechanisms in Lazy SmallCheck because it evaluates
+using parallel conjunction, no ordering required more than 22 sec-         the conjunction from scratch every time a refinement is made.
+onds to find a counter example.
+                                                                           Gast Gast (Koopman et al. 2002) is a library for property-based
+Other Examples The remaining examples follow a similar pat-                testing in Clean. It exploits Clean’s generic programming features
+tern. SmallCheck is more effective on strict properties and Lazy           to offer a default test-generator for all user-defined types. Like
+SmallCheck wins for lazy ones. Of these examples, ListSet is the           SmallCheck, it generates fully-defined and finite values. Unlike
+set implementation using ordered lists (along with the insertion           SmallCheck, it employs a blend of random and systematic genera-
+property) given earlier, Countdown is a solver for a popular num-          tion. Constructors of an algebraic data type are selected at random,
+bers game (along with a lemma and a refinement theorem) taken              and duplicate tests are avoided by keeping a record of which in-
+from (Hutton 2002), SumPuz is a cryptarithmetic solver (with a             puts have been tried already. The authors also mention testing of
+soundness property) from (Claessen et al. 2002), Circuits is part          existential properties, but without giving details.
+of a library from the Reduceron (Naylor and Runciman 2008), and
+Catch is a specification (with a soundness property) for part of the
+Catch tool (Mitchell and Runciman 2007).
+EasyCheck EasyCheck (Christiansen and Fischer 2008) is an-                Availability
+other testing library, written in Curry. Like Lazy SmallCheck it          SmallCheck and Lazy SmallCheck are freely available from http:
+employs narrowing to achieve property driven generation of data.          //hackage.haskell.org/.
+The library makes use of the data refinement and narrowing mecha-
+nisms built into Curry. It provides a number of combinators for ex-
+pressing properties about non-deterministic functions. Apart from         Acknowledgments
+this, the main difference is that EasyCheck uses level diagonalisa-       We thank the reviewers for their helpful feedback. Colin Runciman
+tion, which has the advantage that it allows systematic generation of     wrote the SmallCheck prototype during a visit to Galois in 2006.
+deep and shallow inputs in a fair order. There are also some disad-       Matthew Naylor was supported by an EPSRC studentship.
+vantages of level diagonalisation: any counter examples produced
+are not necessarily minimal, and it is not clear to the programmer        References
+which inputs have been tested and which have not.
+                                                                          Sergio Antoy, Rachid Echahed, and Michael Hanus. A needed narrowing
+                                                                             strategy. In POPL’94, pages 268–279, 1994.
+7.   Future Work and Conclusions
+                                                                          Lennart Augustsson. Overloaded Booleans.
+Future Work It would be interesting to investigate higher-order             http://augustss.blogspot.com/, 2007.
+properties and existential quantifiers in the context of Lazy Small-      Richard S. Bird. Introduction to Functional Programming Using Haskell.
+Check. It would also be interesting to compare Lazy SmallCheck               Prentice-Hall, 1998.
+with a full-strength narrowing implementation, such as the Münster
+Curry Compiler (Lux 2003). This would help establish whether it           Jan Christiansen and Sebastian Fischer. Easycheck – test data for free. In
+                                                                             FLOPS’08, pages 322–336. LNCS 4989, 2008.
+is worth adding narrowing to an existing Haskell compiler to aid
+property-based testing, or whether lazy evaluation and imprecise          K. Claessen, C. Runciman, O. Chitil, R. J. M. Hughes, and M. Wallace.
+exceptions already provide most of the benefit. Another avenue for           Testing and tracing lazy functional programs using QuickCheck and Hat.
+investigation would be the ability to import QuickCheck, Small-              In AFP’02 , pages 59–99. Springer LNCS 2638, 2002.
+Check, and Lazy SmallCheck in a program and test the same prop-           Koen Claessen and John Hughes. QuickCheck: A lightweight tool for
+erties using any tool.                                                      random testing of Haskell programs. In ICFP’00, pages 268–279. ACM
+                                                                            SIGPLAN, 2000.
+Conclusions If a property is refuted by SmallCheck then a sim-            Andy Gill and Colin Runciman. Haskell program coverage. In Haskell’07,
+plest counter example is reported, and such a counter example is            pages 1–12. ACM, 2007.
+usually the easiest to investigate. Alternatively, if a property is not
+refuted then a clearly-defined portion of the input space on which        Michael Hanus. Curry: An Integrated Functional Logic Language. Lan-
+                                                                            guage report (March 2006), available online at
+it holds is reported, and this knowledge is valuable in judging the         http://www.informatik.uni-kiel.de/~curry,/report.html.
+effectiveness of testing. In each case the SmallCheck user learns
+something useful that the QuickCheck user would not. Further-             Graham Hutton. The countdown problem. Journal of Functional Program-
+more, the SmallCheck user can (1) write data generators easily us-          ming, 12(6):609–616, November 2002.
+ing a simple standard pattern; (2) view counter examples of higher-       Daniel Jackson. Software abstractions: logic, language and analysis. The
+order properties; and (3) enjoy a richer specification language sup-        MIT Press, 2006.
+porting (unique) existential quantification.                              Pieter W. M. Koopman, Artem Alimarine, Jan Tretmans, and Marinus J.
+    Using Lazy SmallCheck, the programmer can specify condi-                 Plasmeijer. Gast: Generic automated software testing. In IFL’02, pages
+tional properties as simple logical implications and typically have a        84–100. LNCS 2670, 2002.
+plentiful supply of condition-satisfying inputs generated automati-       Fredrik Lindblad. Property directed generation of first-order test data. In
+cally. This is thanks not just to Haskell’s lazy evaluation strategy,        TFP’07, volume 8, pages 105–123. Intellect, 2008.
+which can compute well-defined outputs for partially-defined in-          John W. Lloyd. Programming in an integrated functional and logic lan-
+puts, but also to parallel conjunction. Parallel conjunction reduces         guage. Journal of Functional and Logic Programming, 1999(3), 1999.
+the need for programmers to tweak conjunct orderings in proper-
+ties in order to obtain the maximum benefit of Lazy SmallCheck.           Wolfgang Lux. The Münster Curry Compiler.
+                                                                            http://danae.uni-muenster.de/~lux/curry/, 2003.
+Of course, it is very difficult to say how often conditional properties
+occur in general, but they arose quite readily in our thirteen bench-     Neil Mitchell and Stefan O’Rear. Derive - project home page.
+mark properties, the majority of which were taken from existing             http://www.cs.york.ac.uk/~ndm/derive/, March 2007.
+programs described in the literature. In seven of the thirteen prop-      Neil Mitchell and Colin Runciman. A static checker for safe pattern
+erties, Lazy SmallCheck allowed deeper testing than SmallCheck,             matching in Haskell. In TFP’05, volume 6, pages 15–30. Intellect, 2007.
+and in two of these, counter examples were revealed that were sim-        Matthew Naylor and Colin Runciman. The Reduceron: Widening the von
+ply infeasible to find using QuickCheck and SmallCheck, at least            Neumann bottleneck for graph reduction using an FPGA. In IFL’07,
+without writing a custom generator.                                         page to appear. LNCS, 2008.
+    Although SmallCheck and Lazy SmallCheck are sometimes                 Matthew Naylor and Colin Runciman. Finding inputs that reach a target
+more effective than QuickCheck, the reverse is also true. For ex-           expression. In SCAM’07, pages 133–142. IEEE Computer Society, 2007.
+ample, as part of his ICFP’07 invited talk, Hughes tested an SMS
+                                                                          Chris Okasaki. Red-black trees in a functional setting. Journal of Func-
+message-packing program using QuickCheck. QuickCheck uncov-                 tional Programming, 9(4):471–477, 1999.
+ered a bug when packing messages of multiple-of-eight length.
+Such large, strictly-demanded messages would be outside the reach         Simon Peyton Jones. The Implementation of Functional Programming
+of SmallCheck and Lazy SmallCheck.                                           Languages. Computer Science. Prentice-Hall, 1987.
+    Put simply: SmallCheck, Lazy SmallCheck and QuickCheck                Simon Peyton Jones, Alastair Reid, Fergus Henderson, Tony Hoare, and
+are complementary approaches to property-based testing in Haskell.           Simon Marlow. A semantics for imprecise exceptions. In PLDI’99,
+                                                                             pages 25–36. ACM, 1999.
+                                                                          D. A. Turner. A new implementation technique for applicative languages.
+                                                                             Software – Practice and Experience, 9(1):31–49, 1979.
+
