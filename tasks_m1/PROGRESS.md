@@ -26,4 +26,4 @@
 Append exactly ONE line per task as it lands, e.g.
 `- TASK_NN done (YYYY-MM-DD): <one-clause summary>`.
 
-- TASK_01 done (2026-07-15): added the ParList first-success racing primitive.
+- TASK_01 done (2026-07-15): implemented and verified the ParList racer.
