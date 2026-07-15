@@ -5,7 +5,7 @@
 - TASK_01 ParList — done
 - TASK_02 Skeleton + build wiring — done
 - TASK_03 Support theory — done
-- TASK_04 Core types/config/registry — unblocked
+- TASK_04 Core types/config/registry — done
 - TASK_05 Genspec derivation — unblocked
 - TASK_06 Enumeration/cardinality/registries — blocked (05)
 - TASK_07 Preprocessing/monomorphization — blocked (03, 04, 06)
@@ -19,7 +19,7 @@
 
 ## Next unblocked task
 
-.agent-files/tasks_m1/TASK_04.md.
+.agent-files/tasks_m1/TASK_05.md.
 
 ## Completion log
 
@@ -29,3 +29,4 @@ Append exactly ONE line per task as it lands, e.g.
 - TASK_01 done (2026-07-15): implemented and verified the ParList racer.
 - TASK_02 done (2026-07-15): added the HolRefute skeleton and build wiring.
 - TASK_03 done (2026-07-15): added finite support enums and theorem sets.
+- TASK_04 done (2026-07-15): implemented core config, registry, tracing, and reporting.
