@@ -6,8 +6,8 @@
 - TASK_02 Skeleton + build wiring — done
 - TASK_03 Support theory — done
 - TASK_04 Core types/config/registry — done
-- TASK_05 Genspec derivation — unblocked
-- TASK_06 Enumeration/cardinality/registries — blocked (05)
+- TASK_05 Genspec derivation — done
+- TASK_06 Enumeration/cardinality/registries — unblocked
 - TASK_07 Preprocessing/monomorphization — blocked (03, 04, 06)
 - TASK_08 Plan compiler — blocked (04, 05, 06)
 - TASK_09 Interpreter + exhaustive — blocked (06, 07, 08)
@@ -19,7 +19,7 @@
 
 ## Next unblocked task
 
-.agent-files/tasks_m1/TASK_05.md.
+.agent-files/tasks_m1/TASK_06.md.
 
 ## Completion log
 
@@ -30,3 +30,4 @@ Append exactly ONE line per task as it lands, e.g.
 - TASK_02 done (2026-07-15): added the HolRefute skeleton and build wiring.
 - TASK_03 done (2026-07-15): added finite support enums and theorem sets.
 - TASK_04 done (2026-07-15): implemented core config, registry, tracing, and reporting.
+- TASK_05 done (2026-07-15): derived cached TypeBase generator specifications.
