@@ -10,16 +10,16 @@
 - TASK_06 Enumeration/cardinality/registries — done
 - TASK_07 Preprocessing/monomorphization — done
 - TASK_08 Plan compiler — done
-- TASK_09 Interpreter + exhaustive — unblocked (not started)
-- TASK_10 Random strategy — blocked (09)
-- TASK_11 Certification — blocked (09)
+- TASK_09 Interpreter + exhaustive — done
+- TASK_10 Random strategy — unblocked
+- TASK_11 Certification — unblocked
 - TASK_12 Orchestration + API — blocked (10, 11)
 - TASK_13 Selftest corpus — blocked (12)
 - TASK_14 Integration + exit checklist — blocked (13)
 
 ## Next unblocked task
 
-.agent-files/tasks_m1/TASK_09.md.
+.agent-files/tasks_m1/TASK_10.md.
 
 ## Completion log
 
@@ -34,3 +34,4 @@ Append exactly ONE line per task as it lands, e.g.
 - TASK_06 done (2026-07-15): added bounded enumeration, cardinalities, and generator registries.
 - TASK_07 done (2026-07-15): implemented preprocessing, monomorphization, and executability checks.
 - TASK_08 done (2026-07-15): implemented the smart-quantifier plan compiler and plan-shape selftests.
+- TASK_09 done (2026-07-15): implemented and verified the compute interpreter, exhaustive strategy, schedule, and substrate seam.
