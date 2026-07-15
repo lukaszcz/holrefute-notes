@@ -35,6 +35,12 @@ and option set covers both backends.
 
 ## 2. Research ground truth (what we are cloning)
 
+> **Full research reports**: the complete investigation reports this
+> section condenses are preserved in `.agent-files/research/` (see
+> `research/INDEX.md`): the Nitpick and Quickcheck implementation
+> maps, the Kodkod/try integration report, the two HOL4 surveys, and
+> the adversarially verified literature synthesis.
+>
 > **Stable reference copies**: all Isabelle sources cited in this
 > section are snapshotted (from Isabelle2025-2) in
 > `.agent-files/source/` — the complete `src/HOL/Tools/Nitpick/*.ML`,
