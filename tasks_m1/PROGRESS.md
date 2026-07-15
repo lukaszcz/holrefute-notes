@@ -3,9 +3,9 @@
 ## Task status
 
 - TASK_01 ParList — done
-- TASK_02 Skeleton + build wiring — unblocked (not started)
-- TASK_03 Support theory — blocked (02)
-- TASK_04 Core types/config/registry — blocked (02)
+- TASK_02 Skeleton + build wiring — done
+- TASK_03 Support theory — unblocked
+- TASK_04 Core types/config/registry — unblocked
 - TASK_05 Genspec derivation — blocked (02, 03)
 - TASK_06 Enumeration/cardinality/registries — blocked (05)
 - TASK_07 Preprocessing/monomorphization — blocked (03, 04, 06)
@@ -19,7 +19,7 @@
 
 ## Next unblocked task
 
-.agent-files/tasks_m1/TASK_02.md.
+.agent-files/tasks_m1/TASK_03.md.
 
 ## Completion log
 
@@ -27,3 +27,4 @@ Append exactly ONE line per task as it lands, e.g.
 `- TASK_NN done (YYYY-MM-DD): <one-clause summary>`.
 
 - TASK_01 done (2026-07-15): implemented and verified the ParList racer.
+- TASK_02 done (2026-07-15): added the HolRefute skeleton and build wiring.
