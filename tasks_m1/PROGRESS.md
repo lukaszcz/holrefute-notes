@@ -8,18 +8,18 @@
 - TASK_04 Core types/config/registry — done
 - TASK_05 Genspec derivation — done
 - TASK_06 Enumeration/cardinality/registries — done
-- TASK_07 Preprocessing/monomorphization — unblocked
+- TASK_07 Preprocessing/monomorphization — done
 - TASK_08 Plan compiler — unblocked
-- TASK_09 Interpreter + exhaustive — blocked (07, 08)
+- TASK_09 Interpreter + exhaustive — blocked (08)
 - TASK_10 Random strategy — blocked (09)
 - TASK_11 Certification — blocked (09)
-- TASK_12 Orchestration + API — blocked (07, 10, 11)
+- TASK_12 Orchestration + API — blocked (10, 11)
 - TASK_13 Selftest corpus — blocked (12)
 - TASK_14 Integration + exit checklist — blocked (13)
 
 ## Next unblocked task
 
-.agent-files/tasks_m1/TASK_07.md.
+.agent-files/tasks_m1/TASK_08.md.
 
 ## Completion log
 
@@ -32,3 +32,4 @@ Append exactly ONE line per task as it lands, e.g.
 - TASK_04 done (2026-07-15): implemented core config, registry, tracing, and reporting.
 - TASK_05 done (2026-07-15): derived cached TypeBase generator specifications.
 - TASK_06 done (2026-07-15): added bounded enumeration, cardinalities, and generator registries.
+- TASK_07 done (2026-07-15): implemented preprocessing, monomorphization, and executability checks.
