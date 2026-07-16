@@ -20,6 +20,22 @@ deliberate improvements: (1) counterexamples are **EVAL-certified into
 theorems** whenever executable, and (2) a single front-end, result type,
 and option set covers both backends.
 
+### 0.1 Hard invariant: theory hygiene (owner directive, 2026-07-16)
+
+> "Keeping around extra definitions created by REFUTE_TAC just to
+> generate counterexamples is ABSOLUTELY NOT ALLOWED. No spurious
+> definitions may ever enter a theory."
+
+This is absolute and unconditional — it binds every milestone, every
+substrate, and every failure path. Any Refute component that creates
+theory content at runtime (definitions, constants, theorem bindings —
+e.g. the cv substrate's translations and datatype encoders) must fully
+revert everything it created before returning, on success and on every
+exception/interrupt path alike. Performance is never a justification
+for leaking; if a revert path cannot be made safe, the component must
+refuse the goal (report it inapplicable) rather than leave residue.
+Enforced by `theory_tests` export-cleanliness regressions.
+
 ## 1. Owner decisions (settled 2026-07-14)
 
 | # | Decision | Choice |
@@ -41,6 +57,16 @@ and option set covers both backends.
 | M1-D2 | QC execution architecture | **Test-plan IR**: smart-quantifier transformation compiles goals to an ML plan datatype (`Gen`/`Bind`/`Split`/`Guard`/`Test`) carrying HOL terms; compute substrate interprets it with per-candidate EVAL; the plan is the substrate interface for M2 (native: plan→SML, cv: plan→HOL loop). Rejected: HOL-level test programs (runtime `tDefine` pollution, all-or-nothing stuck evaluation), naive whole-goal instantiation (no premise pruning) |
 | M1-D3 | Embedded quantifiers | Preprocessing expands ∀/∃ over finitely enumerable types (bool, enums, `rf1..rf6`, small words, finite compounds) into finite conjunctions/disjunctions; quantifiers over non-enumerable types ⇒ `Unknown` with reason (Isabelle parity). Bounded-num patterns deferred to M5 |
 | M1-D4 | Racing primitive | New `ParList` structure (Isabelle `Par_List.get_some` semantics) in `src/portableML/poly/concurrent/`, built on `Standard_Thread` + interrupt; not `Future` (honors `Multithreading.max_threads`, which is 1 interactively ⇒ silent serialization); sequential fallback included |
+
+### 1.2 M2 owner decisions (settled 2026-07-16; details in `PLAN_M2.md`)
+
+| # | Decision | Choice |
+|---|----------|--------|
+| M2-D1 | Substrate seam | Strategy-as-data: one substrate record, `compile : config -> strategy -> plan list -> compile_result` with `strategy = Exhaustive \| Random of {seed}`; both backends dispatch through the seam (fixes M1's random-bypasses-substrate defect); real priority-ordered registry consulted by `Auto` |
+| M2-D2 | cv architecture | Hybrid whole-loop: plan IR compiles to a fuel-bounded HOL loop with native generation (premise pruning preserved); LCG + generators for fixed common monomorphic types pre-translated at build time in a new `refute_cv` theory; per goal only goal-specific generators + loop + property are defined and translated. Rejected: batched candidates (loses generation-space premise pruning) |
+| M2-D3 | cv theory hygiene | Full revert per call: snapshot/delete_const/delete_binding/scrub (the kernel `try_theory_extension` pattern), including demand-derived from/to encoders; zero export footprint enforced by a `theory_tests` regression. Rejected: keeping encoders (silent export of testing artifacts), no cleanup. Amended 2026-07-16 after verification: requires a small `cv_memLib` fix — lookup-time `uptodate` filtering of the live ThmSetData lists (shipped with the M2 PR; verified end-to-end, diff in `research/m2-claim-verification.md` §D; the bare `uptodate_delta` one-liner is verified insufficient — it gates only the persistent delta store, not AncestryData's `global_value_ref`) — without it, deleted-encoder theorems go stale and re-translation fails. Owner constraint (absolute): no Refute-originated definition may ever remain in a user's theory; encoder-keeping is not a fallback — unsafe paths become cv-`Inapplicable` |
+| M2-D4 | PRNG | Unified spec: one LCG + normative consumption discipline defined in `refuteTheory`, implemented identically in the compute interpreter, native codegen, and cv translation — same seed ⇒ identical candidate streams on all substrates; conformance suite becomes strong differential testing. M1 random rewritten over it; portableML `Random` leaves the seam |
+| M2-D5 | Executability gate | Single EVAL gate kept: preprocess executability remains a precondition for all QC substrates (testable ⊆ certifiable); substrates change speed only, never result semantics. Testable/certifiable split and certification-via-cv recorded as compatible future refinements |
 
 ## 2. Research ground truth (what we are cloning)
 

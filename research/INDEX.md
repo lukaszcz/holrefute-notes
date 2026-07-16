@@ -25,6 +25,19 @@ M1-D1..D4 recorded in `../PLAN.md` §1.1).
 | `m1-hol4-infrastructure.md` | API-level verification for M1: Timeout/Standard_Thread/no-race-combinator finding, Random LCG, computeLib introspection caveats, testutils (no `test` fn), EnumType, ThmSetData, traces, HolSmt build precedent, `[poly]`/`ifdef POLY` gating, src/refute case-clash, TypeBase/word/quotient details | Direct reading of this repository |
 | `m1-papers-qc-semantics.md` | CPP 2012 / LPAR-18 / PhD 2013 / SEFM 2004: exhaustive/random semantics, the four layers of premise-directed transformation, genuine-vs-spurious treatment, throughput and default-value evidence, paper-vs-source discrepancies (size convention!) | Direct reading of `../papers/` texts |
 
+## M2 planning session (2026-07-16)
+
+Reports behind `../PLAN_M2.md` (owner decisions M2-D1..D5 recorded in
+`../PLAN.md` §1.2).
+
+| File | Subject | Method |
+|---|---|---|
+| `m2-m1-implementation-state.md` | Ground truth of the M1 implementation: plan IR / substrate seam / genspec / config / certification as actually frozen (with line refs), all deviations from PLAN_M1.md, the strategy-substrate conflation, M2 insertion points, performance profile, selftest internals | Full reads of `src/HolRefute/*` + ParList at git tip e5d70250a |
+| `m2-isabelle-qc-codegen.md` | Isabelle Quickcheck's compiled-execution path: one-compile-per-goal-set discipline, cookie/put_counterexample protocol, `(unit -> term)` reconstruction thunks, `catch_match` placement + genuine flag, seed threading, parametric cardinality dispatch, batch validators, what depends on the Isabelle code generator vs. what a HOL4 port keeps; snapshot gaps stated explicitly | Direct reading of `../source/` snapshots |
+| `m2-hol4-extraction-assets.md` | HOL→SML extraction assets: EmitML architecture + reusable pieces (num is ZERO/BIT1/BIT2, not Arbnum!), ConstMapML as a primitives checklist, the PolyML.compiler idiom (quse_string, global-ref channel; execompile.ML discrepancy flagged), DefnBase/compset introspection with pitfalls, type mappings (Arbnum=IntInf), Thm.compute finding, interrupt/timing facts, runtime-compilation precedents | Direct reading of this repository |
+| `m2-cv-substrate.md` | cv_transLib as a substrate: full API + persistent side effects of cv_trans (no temp mode), translatable fragment, the runtime-definition feasibility question answered (delete_const/scrub revert protocol, ThmSetData self-healing), Thm.compute evaluator mechanics + curried-evaluator reuse, PRNG feasibility, interruptibility, precedents (Keccak, bootstrap) | Direct reading of this repository |
+| `m2-claim-verification.md` | Empirical verification of every testable PLAN_M2 claim before implementation: cv translation latencies, datatype equality, revert protocol, LCG stream identity, Thm.compute + native interruptibility (allocation-point premise disproven), 17–21 M tests/sec native throughput, encoder-revert failure root cause (`cv_memLib` `uptodate_delta = K true`) and the adopted one-line fix (M2-D3 amendment) | Experiments via bin/hol + Holmake, run/audited by Opus subagents |
+
 Related directories:
 - `../source/` — snapshots of the Isabelle sources cited by the reports.
 - `../papers/` — the cited papers as PDF + extracted text (see `papers/INDEX.md`).
