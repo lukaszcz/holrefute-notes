@@ -4,7 +4,7 @@
 
 - TASK_01 Substrate seam refactor — done
 - TASK_02 Unified PRNG — done
-- TASK_03 Extraction: types + constants — unblocked (not started)
+- TASK_03 Extraction: types + constants — unblocked (in progress; mutual-definition extraction incomplete)
 - TASK_04 Extraction: generators + plans — blocked (03)
 - TASK_05 Native substrate harness — blocked (04)
 - TASK_06 cv_memLib stale-list fix — unblocked (not started)
@@ -18,7 +18,7 @@
 
 ## Next unblocked task
 
-TASK_03.md
+TASK_06.md
 
 ## Completion log
 
