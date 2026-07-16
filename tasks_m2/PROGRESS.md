@@ -4,8 +4,8 @@
 
 - TASK_01 Substrate seam refactor — done
 - TASK_02 Unified PRNG — done
-- TASK_03 Extraction: types + constants — unblocked (in progress; mutual-definition extraction incomplete)
-- TASK_04 Extraction: generators + plans — blocked (03)
+- TASK_03 Extraction: types + constants — done
+- TASK_04 Extraction: generators + plans — unblocked (not started)
 - TASK_05 Native substrate harness — blocked (04)
 - TASK_06 cv_memLib stale-list fix — done
 - TASK_07 Build-time cv theory + wiring — done
@@ -18,7 +18,7 @@
 
 ## Next unblocked task
 
-TASK_03.md
+TASK_04.md
 
 ## Completion log
 
@@ -28,3 +28,4 @@ TASK_03.md
 - TASK_07 completed: build-time cv generators translated with build wiring.
 - TASK_08 completed: added the residue-free cv bracket and cached per-goal generator synthesis.
 - TASK_09 completed: added cv loop synthesis, reusable evaluation, and seam wiring.
+- TASK_03 completed: added HOL-to-SML type and constant extraction with golden checks.
