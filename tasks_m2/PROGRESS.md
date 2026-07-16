@@ -8,8 +8,8 @@
 - TASK_04 Extraction: generators + plans — blocked (03)
 - TASK_05 Native substrate harness — blocked (04)
 - TASK_06 cv_memLib stale-list fix — done
-- TASK_07 Build-time cv theory + wiring — unblocked (not started)
-- TASK_08 cv bracket + generator synthesis — blocked (07)
+- TASK_07 Build-time cv theory + wiring — done
+- TASK_08 cv bracket + generator synthesis — unblocked (not started)
 - TASK_09 cv loop, evaluation, wiring — blocked (08)
 - TASK_10 cv regressions + theory_tests — blocked (09)
 - TASK_11 Auto selection + reporting — blocked (05, 09)
@@ -18,10 +18,11 @@
 
 ## Next unblocked task
 
-TASK_07.md
+TASK_08.md
 
 ## Completion log
 
 - TASK_01 completed: substrate seam refactored with compute parity.
 - TASK_02 completed: unified PRNG specified, implemented, and pinned.
 - TASK_06 completed: cv theorem-set lookups now filter stale live entries.
+- TASK_07 completed: build-time cv generators translated with build wiring.
