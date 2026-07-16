@@ -3,12 +3,12 @@
 ## Task status for each task
 
 - TASK_01 Substrate seam refactor — done
-- TASK_02 Unified PRNG — unblocked (not started)
+- TASK_02 Unified PRNG — done
 - TASK_03 Extraction: types + constants — unblocked (not started)
-- TASK_04 Extraction: generators + plans — blocked (02, 03)
+- TASK_04 Extraction: generators + plans — blocked (03)
 - TASK_05 Native substrate harness — blocked (04)
 - TASK_06 cv_memLib stale-list fix — unblocked (not started)
-- TASK_07 Build-time cv theory + wiring — blocked (02)
+- TASK_07 Build-time cv theory + wiring — unblocked (not started)
 - TASK_08 cv bracket + generator synthesis — blocked (06, 07)
 - TASK_09 cv loop, evaluation, wiring — blocked (08)
 - TASK_10 cv regressions + theory_tests — blocked (09)
@@ -18,8 +18,9 @@
 
 ## Next unblocked task
 
-TASK_02.md
+TASK_03.md
 
 ## Completion log
 
 - TASK_01 completed: substrate seam refactored with compute parity.
+- TASK_02 completed: unified PRNG specified, implemented, and pinned.
