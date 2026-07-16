@@ -30,4 +30,4 @@ TASK_10.md
 - TASK_09 completed: added cv loop synthesis, reusable evaluation, and seam wiring.
 - TASK_03 completed: added HOL-to-SML type and constant extraction with golden checks.
 - TASK_04 completed: generated plans compile with lazy witnesses; Holmake/selftest passed.
-- TASK_05 completed: native harness passed at 8,143,374 tests/sec.
+- TASK_05 re-verified: level-2 selftest/Holmake passed; native benchmark 6,576,072 tests/sec.
