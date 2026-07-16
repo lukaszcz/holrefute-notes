@@ -68,6 +68,18 @@ Enforced by `theory_tests` export-cleanliness regressions.
 | M2-D4 | PRNG | Unified spec: one LCG + normative consumption discipline defined in `refuteTheory`, implemented identically in the compute interpreter, native codegen, and cv translation — same seed ⇒ identical candidate streams on all substrates; conformance suite becomes strong differential testing. M1 random rewritten over it; portableML `Random` leaves the seam |
 | M2-D5 | Executability gate | Single EVAL gate kept: preprocess executability remains a precondition for all QC substrates (testable ⊆ certifiable); substrates change speed only, never result semantics. Testable/certifiable split and certification-via-cv recorded as compatible future refinements |
 
+### 1.3 M3 owner decisions (settled 2026-07-16; details in `PLAN_M3.md`)
+
+| # | Decision | Choice |
+|---|----------|--------|
+| M3-D1 | Orchestration seam | Per-backend gate: `Refute_Core.preprocess` keeps only backend-agnostic work (assumptions, monomorphization); QC normalization/executability verdict become per-instance data; backends declare `requires : ExecutableGoal \| AnyGoal`; `NotExecutable` excludes only QC backends from the race (MF consumes the pre-normalization `original`). Rejected: QC-owned preprocess, MF-only `run_raw` bypass |
+| M3-D2 | Race verdicts | Genuine-decisive: only a `Genuine`/`QuasiGenuine` counterexample (or any, under `abort_potential`) wins the race; Potential-only results are recorded and the race continues, best-by-certainty-then-weight reported at the end. Matches Nitpick/Quickcheck keep-searching semantics |
+| M3-D3 | Preproc scope | Specialization and boxing/uncurrying deferred to M4 (binarize already M4); verified as a supported Isabelle configuration (`specialize=false`, `box=false` — zero FunBox/PairBox/special_prefix dependence in nut/rep/kodkod). M3 pipeline: unfold → close → skolemize(3) → axioms → destroy chain → quantifier passes. Config fields exist; unimplemented values raise |
+| M3-D4 | Scope strategy without mono | Fundamental-mono shortcut: user `mono` override ∨ `is_type_fundamentally_monotonic` (datatypes/records/numbers — TypeBase recognizers, no calculus) ∨ calculus stubbed `false` (Isabelle's own timeout path). Sound; only tyvars add scope factors; M4 drops the calculus into the prepared slot, purely additive. Card default stays 1-10 |
+| M3-D5 | Non-theory term elements | Reserved free variables for fabricated pipeline constants (sel/discr `refute$sel<n>$C`, skolems, internal numerals) and display markers (`?`, `…`, `_`, fake atoms), owned by one naming module porting Nitpick's prefix/name_sep discipline 1:1, with variant renaming of colliding goal vars. Zero theory footprint; markers block EVAL ⇒ Potential falls out of certification for free. Rejected: static constant families, wrapper IR |
+| M3-D6 | `expect` granularity | Core `expectation` refined: `ExpectCex` plus `ExpectGenuine \| ExpectQuasiGenuine \| ExpectPotential`, checked against the best counterexample's certainty — one mechanism for all backends; QC's ad-hoc genuine-certified assertion becomes declarative |
+| M3-D7 | Kodkodi invocation | Own launcher: `HOL4_KODKODI` = component directory; `Refute_Forl` builds the JVM argv itself (classpath of the four 1.5.7 jars, `-Djava.library.path=$HOL4_KODKODI/jni/<platform>`, main class `isabelle.kodkodi.Kodkodi`); java from `HOL4_JAVA_EXECUTABLE`/`$JAVA_HOME`/PATH; `HOL4_KODKODI_EXEC` overrides verbatim. Unix-only (`Unix.execute` for exit codes + child kill); `is_configured` lazy/memoized, never execs at build time. Rationale: the component's `bin/kodkodi` requires `$ISABELLE_TOOL` and fails outside Isabelle |
+
 ## 2. Research ground truth (what we are cloning)
 
 > **Full research reports**: the complete investigation reports this
@@ -629,7 +641,7 @@ potential/quasi verdicts print their reasons and the "Try again with
   `nitpick_tests.ML` ideas).
 - `Refute_MF_HOL` (tables, recognizers, ersatz), `Refute_MF_Preproc`
   (definitional axioms, skolemization, destroy_constrs; specialization
-  and boxing may land here or in M4), `Refute_MF_{Scope,Rep,Nut,
+  and boxing deferred to M4 per M3-D3), `Refute_MF_{Scope,Rep,Nut,
   Peephole,Kodkod,Model}` for: plain datatypes (SUA + acyclicity NFA +
   symmetry breaking), records, unary nat/int, sets/functions,
   wf-recursive functions, model reconstruction, sound/unsound pairs,

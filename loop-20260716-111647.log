@@ -1,0 +1,263 @@
+Tasks dir: .agent-files/tasks_m2
+
+-------------------------------------------------------------
+                Step 1  (2026-07-16 11:16:47)                
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_01.md
+
+Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_01.md
+
+Implemented and committed TASK_01.
+
+Commit: `2d8f42493 HolRefute: refactor substrate seam`
+
+Verified:
+- `Holmake` passed
+- `HOLSELFTESTLEVEL=2 ./selftest.exe` passed
+- `bin/build -t --seq=tools/sequences/upto-parallel` passed
+- `tools/h4pedant/h4pedant src/HolRefute` passed
+- Tracked working tree clean
+
+Updated `.agent-files/tasks_m2/PROGRESS.md`; TASK_02 is next.
+
+-------------------------------------------------------------
+                Step 2  (2026-07-16 11:48:20)                
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_02.md
+
+Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_02.md
+
+Implemented and committed TASK_02.
+
+Commit: `e8c051049 HolRefute: unify random generation over MMIX LCG`
+
+Verified:
+- `HOLSELFTESTLEVEL=2 Holmake`
+- `HOLSELFTESTLEVEL=2 ./selftest.exe`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant`
+- No portableML `Random` usage remains under `src/HolRefute/`
+- Progress updated with TASK_02 complete and TASK_03 next.
+
+-------------------------------------------------------------
+                Step 3  (2026-07-16 12:08:54)                
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_03.md
+
+Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_03.md
+
+Implemented TASK_03 and committed:
+
+- `ed5c07fbb` — HOL type/constant SML extraction
+- `7bd822269` — extraction edge-case tightening
+
+Validation passed:
+
+- `Holmake -C src/HolRefute`
+- `HOLSELFTESTLEVEL=2 ./selftest.exe`
+- `tools/h4pedant/h4pedant src/HolRefute`
+- `git diff --check`
+
+Updated `PROGRESS.md`; TASK_04 is now unblocked.
+
+-------------------------------------------------------------
+                Step 4  (2026-07-16 12:58:59)                
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_06.md
+
+Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_06.md
+
+Implemented and committed the cv_memLib stale-list fix.
+
+- Added lookup-time `Theory.uptodate_thm` filtering for all four cv theorem sets.
+- `Holmake` and automation selftests passed.
+- Manual datatype translate/revert cycle passed across three rounds with fresh encoder re-derivation.
+- Style and diff checks passed.
+- Updated `PROGRESS.md`; next task is TASK_07.
+
+Commit: `2c2fc21b8 cv_compute: filter stale cv theorem-set entries`
+
+-------------------------------------------------------------
+                Step 5  (2026-07-16 13:05:27)                
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_07.md
+
+Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_07.md
+
+Implemented and committed TASK_07.
+
+Key changes:
+- Added `refute_cvScript.sml` with all required translated generators.
+- Added cv build/heap wiring while preserving `refuteTheory` ancestry.
+- Added cv PRNG pin, generator conformance, and ancestry selftests.
+- Updated `PROGRESS.md`; TASK_08 is next.
+
+Verification passed:
+- Cold plain `Holmake` with cv automation rebuilt on demand.
+- `HOLSELFTESTLEVEL=2` selftests.
+- `bin/build -t --seq=tools/sequences/upto-parallel`.
+- `h4pedant` and whitespace checks.
+
+Commit: `97d07dcb8 HolRefute: add build-time cv generators`
+
+-------------------------------------------------------------
+                Step 6  (2026-07-16 13:49:58)                
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_08.md
+
+Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_08.md
+
+Implemented TASK_08 and committed as `2d3a73f73`.
+
+Highlights:
+- Interrupt-safe, residue-free cv theory bracket.
+- Cached per-goal exhaustive/random generator synthesis.
+- cv-prefixed inapplicability handling.
+- Success, exception, interrupt, cache, datatype, finite-type, and rejection tests.
+- Updated M2 progress tracking.
+
+Verified:
+- `HOLSELFTESTLEVEL=2 ../../bin/Holmake`
+- `tools/h4pedant/h4pedant -q src/HolRefute`
+- `git diff --check`
+
+-------------------------------------------------------------
+                Step 7  (2026-07-16 14:46:29)                
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_09.md
+
+Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_09.md
+
+Implemented TASK_09 and committed as `8717564bc`.
+
+Highlights:
+- Added exhaustive/random cv loop synthesis and reusable per-card evaluators.
+- Added safe lifecycle cleanup and cv seam registration at priority 20.
+- Added 1024-draw cv random chunking and stream resumption.
+- Added conformance, precondition, cleanup, and racing selftests.
+- Updated `PROGRESS.md`.
+
+Validation:
+- `HOLSELFTESTLEVEL=2 Holmake` passed.
+- `bin/build -t --seq=tools/sequences/upto-parallel` passed.
+- `h4pedant` and `git diff --check` passed.
+
+-------------------------------------------------------------
+                Step 8  (2026-07-16 15:34:17)                
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_03.md
+
+Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_03.md
+
+Implemented and committed TASK_03.
+
+Commit: `2f645d6bc HolRefute: complete mutual constant extraction`
+
+Verified:
+- `HOLSELFTESTLEVEL=2 Holmake` and selftests pass
+- `bin/build -t --seq=tools/sequences/upto-parallel` passes
+- `h4pedant` passes
+- `PROGRESS.md` updated; TASK_04 is next unblocked task
+
+Unrelated untracked dotfiles were left untouched.
+
+-------------------------------------------------------------
+                Step 9  (2026-07-16 15:51:28)                
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_04.md
+
+Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_04.md
+
+Implemented and committed TASK_04.
+
+- Added exhaustive/random generator and plan compilation.
+- Added lazy witness reconstruction helpers and term-table handling.
+- Added partiality, stream-conformance, completeness, and extraction tests.
+- Updated `PROGRESS.md`.
+- `Holmake`, `HOLSELFTESTLEVEL=2 ./selftest.exe`, and `h4pedant` pass.
+
+Commit: `f47b3fe46 HolRefute: compile native generator plans`
+
+-------------------------------------------------------------
+                Step 10  (2026-07-16 16:46:21)               
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_05.md
+
+Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_05.md
+
+Implemented TASK_05 and committed.
+
+- Native substrate registered for exhaustive and random backends.
+- Added compiler/error protocol, deadlines, ignored-hit continuation, stats, and cleanup.
+- Added conformance, timeout, compile-error, and benchmark tests.
+- Benchmark: **8,143,374 tests/sec**.
+- `HOLSELFTESTLEVEL=2 Holmake -C src/HolRefute` passed.
+- `h4pedant` passed.
+
+Commits:
+- `8ca58afe0` — native SML substrate harness
+- `.agent-files` `49b4615` — progress update
+
+-------------------------------------------------------------
+                Step 11  (2026-07-16 17:13:49)               
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_10.md
+
+Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_10.md
+
+Implemented and committed TASK_10.
+
+Highlights:
+- Added gated cv export-cleanliness theory tests and DB checker.
+- Added timeout/recovery, exception-revert, and parallel/sequential racing regressions.
+- Verified checker rejects deliberately leaked cv constants.
+- Updated M2 progress tracking.
+
+Verification passed:
+- `HOLSELFTESTLEVEL=2 Holmake`
+- `HOLSELFTESTLEVEL=2 ./selftest.exe`
+- Direct `theory_tests/` Holmake
+- `tools/h4pedant/h4pedant src/HolRefute`
+
+Commit: `b4745ea3f HolRefute: enforce cv theory cleanup regressions`
+
+-------------------------------------------------------------
+                Step 12  (2026-07-16 17:42:54)               
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_11.md
+
+Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_11.md
+
+Implemented TASK_11 and committed as:
+
+`d5c091374 HolRefute: select and report execution substrates`
+
+Verification passed:
+
+- `HOLSELFTESTLEVEL=2 Holmake`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant`
+- `git diff --check`
+
+Updated `PROGRESS.md`; TASK_12 is now unblocked.
+
+-------------------------------------------------------------
+                Step 13  (2026-07-16 18:32:51)               
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_12.md
+
+Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_12.md
+
