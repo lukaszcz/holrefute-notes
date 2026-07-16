@@ -11,14 +11,14 @@
 - TASK_07 Build-time cv theory + wiring — done
 - TASK_08 cv bracket + generator synthesis — done
 - TASK_09 cv loop, evaluation, wiring — done
-- TASK_10 cv regressions + theory_tests — unblocked (not started)
+- TASK_10 cv regressions + theory_tests — done
 - TASK_11 Auto selection + reporting — unblocked (not started)
 - TASK_12 Conformance + stream matrix — blocked (11)
-- TASK_13 Integration + M2 exit checklist — blocked (10, 12)
+- TASK_13 Integration + M2 exit checklist — blocked (12)
 
 ## Next unblocked task
 
-TASK_10.md
+TASK_11.md
 
 ## Completion log
 
@@ -31,3 +31,4 @@ TASK_10.md
 - TASK_03 completed: added HOL-to-SML type and constant extraction with golden checks.
 - TASK_04 completed: generated plans compile with lazy witnesses; Holmake/selftest passed.
 - TASK_05 re-verified: level-2 selftest/Holmake passed; native benchmark 6,576,072 tests/sec.
+- TASK_10 completed: cv export, timeout, exception-revert, and racing regressions passed.
