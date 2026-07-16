@@ -14,11 +14,11 @@
 - TASK_10 cv regressions + theory_tests — done
 - TASK_11 Auto selection + reporting — done
 - TASK_12 Conformance + stream matrix — done
-- TASK_13 Integration + M2 exit checklist — unblocked
+- TASK_13 Integration + M2 exit checklist — done
 
 ## Next unblocked task
 
-TASK_13.md
+None — M2 complete
 
 ## Completion log
 
@@ -34,3 +34,4 @@ TASK_13.md
 - TASK_10 completed: cv export, timeout, exception-revert, and racing regressions passed.
 - TASK_11 completed: added Auto fallthrough, substrate reporting, trace levels, and public registration.
 - TASK_12 completed: full conformance, stream, and differential-soundness matrices passed.
+- TASK_13 completed: level-2 conformance/streams, soundness, certification, Auto/reporting, export-cleanliness, Poly-only gating, full build, and h4pedant passed; native 3,285,732 tests/sec and warm Cv 1,204,451 tests/sec.
