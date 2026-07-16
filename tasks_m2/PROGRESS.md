@@ -12,13 +12,13 @@
 - TASK_08 cv bracket + generator synthesis — done
 - TASK_09 cv loop, evaluation, wiring — done
 - TASK_10 cv regressions + theory_tests — done
-- TASK_11 Auto selection + reporting — unblocked (not started)
-- TASK_12 Conformance + stream matrix — blocked (11)
+- TASK_11 Auto selection + reporting — done
+- TASK_12 Conformance + stream matrix — unblocked (not started)
 - TASK_13 Integration + M2 exit checklist — blocked (12)
 
 ## Next unblocked task
 
-TASK_11.md
+TASK_12.md
 
 ## Completion log
 
@@ -32,3 +32,4 @@ TASK_11.md
 - TASK_04 completed: generated plans compile with lazy witnesses; Holmake/selftest passed.
 - TASK_05 re-verified: level-2 selftest/Holmake passed; native benchmark 6,576,072 tests/sec.
 - TASK_10 completed: cv export, timeout, exception-revert, and racing regressions passed.
+- TASK_11 completed: added Auto fallthrough, substrate reporting, trace levels, and public registration.
