@@ -2,9 +2,9 @@
 
 ## Task status for each task
 
-- TASK_01 Substrate seam refactor — unblocked (not started)
-- TASK_02 Unified PRNG — blocked (01)
-- TASK_03 Extraction: types + constants — blocked (01)
+- TASK_01 Substrate seam refactor — done
+- TASK_02 Unified PRNG — unblocked (not started)
+- TASK_03 Extraction: types + constants — unblocked (not started)
 - TASK_04 Extraction: generators + plans — blocked (02, 03)
 - TASK_05 Native substrate harness — blocked (04)
 - TASK_06 cv_memLib stale-list fix — unblocked (not started)
@@ -18,8 +18,8 @@
 
 ## Next unblocked task
 
-TASK_01.md
+TASK_02.md
 
 ## Completion log
 
-- No M2 tasks completed yet.
+- TASK_01 completed: substrate seam refactored with compute parity.
