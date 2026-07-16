@@ -1,6 +1,6 @@
 # M2 task progress
 
-## Task status
+## Task status for each task
 
 - TASK_01 Substrate seam refactor — unblocked (not started)
 - TASK_02 Unified PRNG — blocked (01)
@@ -18,9 +18,8 @@
 
 ## Next unblocked task
 
-TASK_01 (TASK_06 is also unblocked and independent).
+TASK_01.md
 
 ## Completion log
 
-Append exactly ONE line per task as it lands, e.g.
-`- TASK_NN done (YYYY-MM-DD): <one-clause summary>`.
+- No M2 tasks completed yet.
