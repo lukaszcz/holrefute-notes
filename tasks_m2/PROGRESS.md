@@ -13,8 +13,8 @@
 - TASK_09 cv loop, evaluation, wiring — done
 - TASK_10 cv regressions + theory_tests — done
 - TASK_11 Auto selection + reporting — done
-- TASK_12 Conformance + stream matrix — unblocked (not started)
-- TASK_13 Integration + M2 exit checklist — blocked (12)
+- TASK_12 Conformance + stream matrix — unblocked (in progress)
+- TASK_13 Integration + M2 exit checklist — blocked (depends on TASK_12)
 
 ## Next unblocked task
 
