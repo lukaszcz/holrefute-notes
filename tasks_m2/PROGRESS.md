@@ -6,19 +6,19 @@
 - TASK_02 Unified PRNG — done
 - TASK_03 Extraction: types + constants — done
 - TASK_04 Extraction: generators + plans — done
-- TASK_05 Native substrate harness — unblocked (not started)
+- TASK_05 Native substrate harness — done
 - TASK_06 cv_memLib stale-list fix — done
 - TASK_07 Build-time cv theory + wiring — done
 - TASK_08 cv bracket + generator synthesis — done
 - TASK_09 cv loop, evaluation, wiring — done
 - TASK_10 cv regressions + theory_tests — unblocked (not started)
-- TASK_11 Auto selection + reporting — blocked (05)
+- TASK_11 Auto selection + reporting — unblocked (not started)
 - TASK_12 Conformance + stream matrix — blocked (11)
 - TASK_13 Integration + M2 exit checklist — blocked (10, 12)
 
 ## Next unblocked task
 
-TASK_05.md
+TASK_10.md
 
 ## Completion log
 
@@ -30,3 +30,4 @@ TASK_05.md
 - TASK_09 completed: added cv loop synthesis, reusable evaluation, and seam wiring.
 - TASK_03 completed: added HOL-to-SML type and constant extraction with golden checks.
 - TASK_04 completed: generated plans compile with lazy witnesses; Holmake/selftest passed.
+- TASK_05 completed: native harness passed at 8,143,374 tests/sec.
