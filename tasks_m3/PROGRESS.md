@@ -2,8 +2,8 @@
 
 ## 1. Task status for each task
 
-- TASK_01 — unblocked (not started)
-- TASK_02 — blocked (01)
+- TASK_01 — done
+- TASK_02 — unblocked (not started)
 - TASK_03 — blocked (02)
 - TASK_04 — blocked (03)
 - TASK_05 — blocked (04)
@@ -26,8 +26,8 @@
 
 ## 2. Next unblocked task
 
-TASK_01
+.agent-files/tasks_m3/TASK_02.md
 
 ## 3. Completion log
 
-- No tasks completed; codebase verification found no M3 implementation.
+- TASK_01 landed: front-end preprocessing split verified against its acceptance criteria; Holmake, selftest, and h4pedant passed.
