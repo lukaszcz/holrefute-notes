@@ -4,8 +4,8 @@
 
 - TASK_01 — done
 - TASK_02 — done
-- TASK_03 — unblocked (not started)
-- TASK_04 — blocked (03)
+- TASK_03 — done
+- TASK_04 — unblocked (not started)
 - TASK_05 — blocked (04)
 - TASK_06 — blocked (05)
 - TASK_07 — blocked (06)
@@ -26,9 +26,10 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m3/TASK_03.md
+.agent-files/tasks_m3/TASK_04.md
 
 ## 3. Completion log
 
 - TASK_01 landed: front-end preprocessing split verified against its acceptance criteria; Holmake, selftest, and h4pedant passed.
 - TASK_02 landed: certainty-aware racing and refined expectations verified; Holmake, selftest, and h4pedant passed.
+- TASK_03 landed: mf config, updaters, guards, facade, and display verified; Holmake, selftest, and h4pedant passed.
