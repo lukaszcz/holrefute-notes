@@ -1,0 +1,33 @@
+# M3 task progress
+
+## 1. Task status
+
+- TASK_01 — unblocked (not started)
+- TASK_02 — blocked (01)
+- TASK_03 — blocked (02)
+- TASK_04 — blocked (03)
+- TASK_05 — blocked (04)
+- TASK_06 — blocked (05)
+- TASK_07 — blocked (06)
+- TASK_08 — blocked (04)
+- TASK_09 — blocked (08)
+- TASK_10 — blocked (09)
+- TASK_11 — blocked (10)
+- TASK_12 — blocked (10)
+- TASK_13 — blocked (12)
+- TASK_14 — blocked (11, 13)
+- TASK_15 — blocked (07, 14)
+- TASK_16 — blocked (15)
+- TASK_17 — blocked (16)
+- TASK_18 — blocked (17)
+- TASK_19 — blocked (18)
+- TASK_20 — blocked (19)
+- TASK_21 — blocked (20)
+
+## 2. Next unblocked task
+
+TASK_01
+
+## 3. Completion log
+
+- None yet; codebase verification found no completed M3 task.
