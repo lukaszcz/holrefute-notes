@@ -7,8 +7,8 @@
 - TASK_03 — done
 - TASK_04 — done
 - TASK_05 — done
-- TASK_06 — unblocked (not started)
-- TASK_07 — blocked (06)
+- TASK_06 — done
+- TASK_07 — unblocked (not started)
 - TASK_08 — unblocked (not started)
 - TASK_09 — blocked (08)
 - TASK_10 — blocked (09)
@@ -26,7 +26,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m3/TASK_06.md
+.agent-files/tasks_m3/TASK_07.md
 
 ## 3. Completion log
 
@@ -35,3 +35,4 @@
 - TASK_03 landed: mf fields/defaults, updaters, M4 guards, facade, display, and locality tests verified against TASK_03; Holmake, level-2 selftest, and h4pedant passed.
 - TASK_04 landed: utility exceptions, polarity, arithmetic, combinatorics, lookup, and string helpers verified against TASK_04; Holmake, level-2 selftest, and h4pedant passed.
 - TASK_05 landed: complete FORL AST, serializer, and byte-exact JVM-free goldens verified against TASK_05; Holmake, full selftest, and h4pedant passed.
+- TASK_06 landed: Kodkodi parser, transcript coverage, error filtering, Holmake, full selftest, and h4pedant verified against TASK_06.
