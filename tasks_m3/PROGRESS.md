@@ -35,4 +35,4 @@
 - TASK_03 landed: mf fields/defaults, updaters, M4 guards, facade, display, and locality tests verified against TASK_03; Holmake, level-2 selftest, and h4pedant passed.
 - TASK_04 landed: utility exceptions, polarity, arithmetic, combinatorics, lookup, and string helpers verified against TASK_04; Holmake, level-2 selftest, and h4pedant passed.
 - TASK_05 landed: complete FORL AST, serializer, and byte-exact JVM-free goldens verified against TASK_05; Holmake, full selftest, and h4pedant passed.
-- TASK_06 landed: Kodkodi output parser, transcripts, stderr filtering, and strict finite-instance parsing verified; Holmake, selftest, and h4pedant passed.
+- TASK_06 landed: source-matched Kodkodi parser markers/grammar, UNSAT ordering, transcripts, stderr filtering, and strict finite-instance parsing verified; Holmake, selftest, and h4pedant passed.
