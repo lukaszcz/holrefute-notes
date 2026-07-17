@@ -36,4 +36,5 @@
 - TASK_04 landed: utility exceptions, polarity, arithmetic, combinatorics, lookup, and string helpers verified against TASK_04; Holmake, level-2 selftest, and h4pedant passed.
 - TASK_05 landed: complete FORL AST, serializer, and byte-exact JVM-free goldens verified against TASK_05; Holmake, full selftest, and h4pedant passed.
 - TASK_06 landed: source-matched Kodkodi parser markers/grammar, UNSAT ordering, transcripts, stderr filtering, and strict finite-instance parsing verified; Holmake, selftest, and h4pedant passed.
-- TASK_08 landed: static model-finder theory support, reserved-variable naming, collision renaming, and no-escape guards verified; Holmake, full selftest, h4pedant, and upto-parallel passed.
+- TASK_07 landed: Kodkodi launcher, batching/cache, SAT solver surface, and gated bridge round-trips verified; Holmake, full selftest, and h4pedant passed.
+- TASK_08 landed: static model-finder theory support, reserved-variable naming, collision renaming, and no-escape guards verified against TASK_08; Holmake, full selftest, h4pedant, and upto-parallel passed.
