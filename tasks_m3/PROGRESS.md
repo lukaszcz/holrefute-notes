@@ -3,8 +3,8 @@
 ## 1. Task status for each task
 
 - TASK_01 — done
-- TASK_02 — unblocked (not started)
-- TASK_03 — blocked (02)
+- TASK_02 — done
+- TASK_03 — unblocked (not started)
 - TASK_04 — blocked (03)
 - TASK_05 — blocked (04)
 - TASK_06 — blocked (05)
@@ -26,8 +26,9 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m3/TASK_02.md
+.agent-files/tasks_m3/TASK_03.md
 
 ## 3. Completion log
 
 - TASK_01 landed: front-end preprocessing split verified against its acceptance criteria; Holmake, selftest, and h4pedant passed.
+- TASK_02 landed: certainty-aware racing and refined expectations verified; Holmake, selftest, and h4pedant passed.
