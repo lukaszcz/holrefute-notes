@@ -32,4 +32,4 @@
 
 - TASK_01 landed: front-end preprocessing split verified against its acceptance criteria; Holmake, selftest, and h4pedant passed.
 - TASK_02 landed: certainty-aware racing and refined expectations verified; Holmake, selftest, and h4pedant passed.
-- TASK_03 landed: mf config, updaters, guards, facade, and display verified; Holmake, selftest, and h4pedant passed.
+- TASK_03 landed: mf fields/defaults, updaters, M4 guards, facade, display, and locality tests verified against TASK_03; Holmake, level-2 selftest, and h4pedant passed.
