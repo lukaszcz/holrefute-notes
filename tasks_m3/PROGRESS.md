@@ -11,7 +11,7 @@
 - TASK_07 — done
 - TASK_08 — done
 - TASK_09 — done
-- TASK_10 — unblocked
+- TASK_10 — unblocked (not started)
 - TASK_11 — blocked (10)
 - TASK_12 — blocked (10)
 - TASK_13 — blocked (12)
@@ -38,4 +38,4 @@
 - TASK_06 landed: source-matched Kodkodi parser markers/grammar, UNSAT ordering, transcripts, stderr filtering, and strict finite-instance parsing verified; Holmake, selftest, and h4pedant passed.
 - TASK_07 landed: Kodkodi launcher, batching/cache, SAT solver surface, and gated bridge round-trips verified; Holmake, full selftest, and h4pedant passed.
 - TASK_08 landed: static theory support and naming invariants verified against TASK_08; Holmake, full selftest, h4pedant, and upto-parallel passed.
-- TASK_09 landed: TypeBase recognizers and definitional, simp, psimp, choice-spec, and nondef tables verified against TASK_09; Holmake, full selftest, and h4pedant passed.
+- TASK_09 re-verified and landed: TASK_09 acceptance criteria are satisfied; TypeBase recognizers and definitional, simp, psimp, choice-spec, and nondef tables passed Holmake, full selftest, h4pedant, and upto-parallel.
