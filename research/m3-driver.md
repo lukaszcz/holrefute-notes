@@ -1,4 +1,4 @@
-# Nitpick driver (`nitpick.ML`) + option surface (`nitpick_commands.ML`) — implementation-grade research for `Refute_MF.sml` (M3)
+# Nitpick driver (`nitpick.ML`) + option surface (`nitpick_commands.ML`) — implementation-grade research for `Refute_ModelFinder.sml` (M3)
 
 *Date: 2026-07-16.*
 
@@ -103,7 +103,7 @@ Lines 199–327:
    all_defs_of thy subst`, `nondefs`, `def_tables`, `nondef_table`,
    `simp_table` (a ref), `psimp_table`, `choice_spec_table` (choice
    specs filtered out of nondefs, 278–279), `intro_table`,
-   `ground_thm_table`, `ersatz_table`. All are `Refute_MF_HOL`
+   `ground_thm_table`, `ersatz_table`. All are `Refute_ModelFinder_HOL`
    territory; the driver merely assembles them into
 9. `hol_ctxt` (283–296) — note the four mutable caches allocated
    here: `skolems`, `special_funs`, `unrolled_preds`, `wf_cache`,
@@ -955,7 +955,7 @@ multi-model):
   `-max-msecs` (§1.12).
 
 **Deferred to M4 (mark in code with `(* M4 *)`):**
-- `is_type_actually_monotonic` / `Refute_MF_Mono` call (360–363) and
+- `is_type_actually_monotonic` / `Refute_ModelFinder_Mono` call (360–363) and
   the finitization classification (374–384, 405–418) with
   `sound_finitizes` then genuinely varying.
 - `incremental`, `max_solutions > 1`, `-solve-all`, incremental-SAT
@@ -1044,7 +1044,7 @@ done; flagging as the one unverified implementation detail here.)
 vestiges: the `filter ((= SOME true) o snd)` on potential models
 (718–721, dead because `print_and_check_model` always pairs with
 `NONE`, 682–688) and the `is_some (!checked_problems)` guard (879).
-Recommendation: simplify both in `Refute_MF` with a comment citing
+Recommendation: simplify both in `Refute_ModelFinder` with a comment citing
 this report; keep `print_and_check_model`'s *shape* (returning
 `genuine_means_genuine`) since `found_really_genuine` needs it.
 
@@ -1103,9 +1103,9 @@ What exists (all verified in `src/HolRefute/Refute_Core.sml`):
   801–818; re-raises `Interrupt` at 813).
 
 **Division of labor vs `nitpick.ML`** — what Refute_Core already
-does that nitpick.ML re-does, and what remains for `Refute_MF`:
+does that nitpick.ML re-does, and what remains for `Refute_ModelFinder`:
 
-| concern | nitpick.ML | Refute_Core today | Refute_MF must |
+| concern | nitpick.ML | Refute_Core today | Refute_ModelFinder must |
 |---|---|---|---|
 | assumptions | `assms` gate (238–240), Isar extraction (994) | `no_assms` gate + `list_mk_imp` into `original` (556–559) | consume `#original` (or re-split it); apply nothing further |
 | universal closure / frees | frees kept free; `close_form` inside preproc; `real_frees` = cex variables (298) | `strip_outer_forall_body` twice (560–561) — outer ∀s stripped, vars free | same contract: free vars of `#original`'s conclusion are the countermodel bindings |

@@ -329,22 +329,26 @@ src/HolRefute/
                               quantifiers), size/iteration loops, reports
   Refute_Narrow.sml        -- (M5) native SML lazy narrowing engine
   -- MF backend --
-  Refute_Forl.sml          -- port of kodkod.ML: FORL AST, .kki writer,
-                              output parser, Kodkodi invocation, cache
-  Refute_ForlSat.sml       -- port of kodkod_sat.ML (SAT4J default)
-  Refute_MF_HOL.sml        -- port of nitpick_hol.ML: hol_ctxt, tables,
-                              TypeBase/IndDef recognizers, ersatz,
-                              (co)datatype + quotient + record handling
-  Refute_MF_Preproc.sml    -- port of nitpick_preproc.ML
-  Refute_MF_Mono.sml       -- port of nitpick_mono.ML
-  Refute_MF_Scope.sml      -- port of nitpick_scope.ML
-  Refute_MF_Peephole.sml   -- port of nitpick_peephole.ML
-  Refute_MF_Rep.sml        -- port of nitpick_rep.ML
-  Refute_MF_Nut.sml        -- port of nitpick_nut.ML
-  Refute_MF_Kodkod.sml     -- port of nitpick_kodkod.ML
-  Refute_MF_Model.sml      -- port of nitpick_model.ML
-  Refute_MF.sml            -- port of nitpick.ML: driver, scopes loop,
-                              batching, verdicts
+  Refute_Forl.sml                  -- port of kodkod.ML: FORL AST,
+                                      .kki writer, output parser,
+                                      Kodkodi invocation, cache
+  Refute_ForlSat.sml               -- port of kodkod_sat.ML (SAT4J
+                                      default)
+  Refute_ModelFinder_HOL.sml       -- port of nitpick_hol.ML:
+                                      hol_ctxt, tables, TypeBase/
+                                      IndDef recognizers, ersatz,
+                                      (co)datatype + quotient +
+                                      record handling
+  Refute_ModelFinder_Preproc.sml   -- port of nitpick_preproc.ML
+  Refute_ModelFinder_Mono.sml      -- port of nitpick_mono.ML
+  Refute_ModelFinder_Scope.sml     -- port of nitpick_scope.ML
+  Refute_ModelFinder_Peephole.sml  -- port of nitpick_peephole.ML
+  Refute_ModelFinder_Rep.sml       -- port of nitpick_rep.ML
+  Refute_ModelFinder_Nut.sml       -- port of nitpick_nut.ML
+  Refute_ModelFinder_Kodkod.sml    -- port of nitpick_kodkod.ML
+  Refute_ModelFinder_Model.sml     -- port of nitpick_model.ML
+  Refute_ModelFinder.sml           -- port of nitpick.ML: driver,
+                                      scopes loop, batching, verdicts
   selftest.sml
   Holmakefile
   README
@@ -547,8 +551,9 @@ translatable, else Compute — recorded in `stats` for transparency.
 Straight ports (same algorithms, same defaults, HOL4 idioms):
 `Refute_Forl` (incl. problem cache, `solve_all` batching, timeout
 fudge), `Refute_ForlSat` (SAT4J default; external-solver env vars
-optional), `Refute_MF_{Mono,Scope,Peephole,Rep,Nut,Kodkod,Model,Preproc}`,
-driver `Refute_MF` (sound/unsound problem pairs, batch loop, verdict
+optional),
+`Refute_ModelFinder_{Mono,Scope,Peephole,Rep,Nut,Kodkod,Model,Preproc}`,
+driver `Refute_ModelFinder` (sound/unsound problem pairs, batch loop, verdict
 formula, "Try again with ..." hints, `max_potential`/`max_genuine`).
 
 Kodkodi invocation: `HOL4_KODKODI` env var pointing at a Kodkodi
@@ -639,9 +644,10 @@ potential/quasi verdicts print their reasons and the "Try again with
 - `Refute_Forl`, `Refute_ForlSat`, `HOL4_KODKODI` configuration,
   round-trip tests on hand-written FORL problems (port of
   `nitpick_tests.ML` ideas).
-- `Refute_MF_HOL` (tables, recognizers, ersatz), `Refute_MF_Preproc`
+- `Refute_ModelFinder_HOL` (tables, recognizers, ersatz),
+  `Refute_ModelFinder_Preproc`
   (definitional axioms, skolemization, destroy_constrs; specialization
-  and boxing deferred to M4 per M3-D3), `Refute_MF_{Scope,Rep,Nut,
+  and boxing deferred to M4 per M3-D3), `Refute_ModelFinder_{Scope,Rep,Nut,
   Peephole,Kodkod,Model}` for: plain datatypes (SUA + acyclicity NFA +
   symmetry breaking), records, unary nat/int, sets/functions,
   wf-recursive functions, model reconstruction, sound/unsound pairs,
@@ -651,7 +657,7 @@ potential/quasi verdicts print their reasons and the "Try again with
   `potential`-only behavior on essentially-existential goals over num.
 
 ### M4 — Nitpick depth
-- `Refute_MF_Mono` (mtype calculus) + scope pruning; specialization +
+- `Refute_ModelFinder_Mono` (mtype calculus) + scope pruning; specialization +
   boxing complete; inductive predicates (wf check via TotalDefn /
   unrolling / star trick); codatatype registrations + bisimulation
   (llist corpus); quotients; binary ints; `iter`/`bits`/`bisim_depth`

@@ -3,7 +3,7 @@
 Date: 2026-07-16.
 Scope: milestone M3 (Kodkod core) of the HOL4 Refute project;
 decomposition of Nitpick's HOL preprocessor into an M3 core
-(`Refute_MF_Preproc`) and M4 completion, per PLAN.md §2.2 item 2 and
+(`Refute_ModelFinder_Preproc`) and M4 completion, per PLAN.md §2.2 item 2 and
 §4 M3/M4.
 
 Method: full read of `.agent-files/source/nitpick_preproc.ML` (1291

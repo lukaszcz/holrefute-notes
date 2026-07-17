@@ -96,7 +96,7 @@ backend (see §1.4 and §3).
   :496), *and* the public facade calls it again explicitly so that
   merely loading `Refute` pulls the QC module in
   (Refute.sml:19-23).  An MF module will need the same treatment: a
-  `Refute_MF.register_backends ()` (or equivalent value reference) in
+  `Refute_ModelFinder.register_backends ()` (or equivalent value reference) in
   `Refute.sml`, otherwise the module is never loaded and never
   registered.  `Refute.register_backend` is re-exported publicly
   (Refute.sig:38, Refute.sml:47).
@@ -681,7 +681,7 @@ additions):
    selftest must import it.
 
 MF modules planned by PLAN §3 (`Refute_Forl.sml`, `Refute_ForlSat.sml`,
-`Refute_MF_*.sml`, `Refute_MF.sml`) — none exist yet (directory
+`Refute_ModelFinder_*.sml`, `Refute_ModelFinder.sml`) — none exist yet (directory
 listing; only the QC-side files are present, Appendix A).
 
 ---
@@ -830,7 +830,7 @@ look like owner-decision candidates rather than mechanical fixes.
    Purely mechanical, but the plan should enumerate the fields for M3
    (scope/solver/batch subset) vs M4 (mono/wf/bisim/... surface).
 6. **No `Refute.nitpick` preset** and no MF modules at all
-   (`Refute_Forl*`, `Refute_MF*` absent).  `Refute.quickcheck`
+   (`Refute_Forl*`, `Refute_ModelFinder*` absent).  `Refute.quickcheck`
    exists and pins QC backends (Refute.sml:35-37); registration
    pathway for kodkod is clear (§1.2) but needs the load-time forcing
    hook in `Refute.sml`.
@@ -859,7 +859,7 @@ look like owner-decision candidates rather than mechanical fixes.
     tyvars ↦ rf_k in instance k; no cross-product, `card` = k.  This
     satisfies "MF receives monomorphic problems" but differs from
     Nitpick's per-type cardinality rows; MF's own scope machinery
-    (`Refute_MF_Scope`) will layer per-type cards *within* an already
+    (`Refute_ModelFinder_Scope`) will layer per-type cards *within* an already
     monomorphic goal — compatible, but the plan should say which layer
     owns what.
 11. **`refute_simp/psimp/unfold` sets exist but are producer-only**

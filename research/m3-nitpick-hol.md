@@ -77,7 +77,7 @@ record easily re-assemblable, or pass it through instead).
 | 29 | `wf_cache` | `wf_cache ref` (`((string*typ) * (bool*bool)) list`) | fresh (`nitpick.ML:295`) | memoizes (gfp?, wf?) per inductive pred (2150–2164); printed at `nitpick.ML:317` | M4 (keep field shape) |
 | 30 | `constr_cache` | `(typ * (string*typ) list) list ref` | fresh (`nitpick.ML:296`) | memoizes `data_type_constrs` (992–998) | **M3** |
 
-Port shape: a `hol_ctxt`-equivalent record in `Refute_MF_HOL` with the
+Port shape: a `hol_ctxt`-equivalent record in `Refute_ModelFinder_HOL` with the
 same fields minus `thy`/`ctxt`/`unrolled_preds`; refs can stay refs
 (single-threaded per invocation). `const_table = term list Symtab.table`
 (nitpick_hol.ML:242) — see open question Q2 for keying.
@@ -207,7 +207,7 @@ theorems (§2.5).
 ### 2.4 The depth-capped axiom collector
 
 Actual name: **`axioms_for_term`**, in `nitpick_preproc.ML:883–1040`
-(not nitpick_hol.ML — port target `Refute_MF_Preproc`). Cap:
+(not nitpick_hol.ML — port target `Refute_ModelFinder_Preproc`). Cap:
 `axioms_max_depth = 255` (`nitpick_preproc.ML:881`), enforced at
 921–925; distinct from `unfold_max_depth = 255` (nitpick_hol.ML:1653)
 used by `unfold_defs_in_term`.
@@ -334,7 +334,7 @@ iterator-typed `zero`/`Suc` (1371–1372, M4). `is_built_in_const`
 `built_in_typed_consts` (397–415) — the nat/int arithmetic table — see
 §8. Note the caveat at 358–360: everything on these lists must be
 handled by `nut_from_term` (and `Nitpick_Mono.consider_term`) — same
-coupling holds for the port (`Refute_MF_Nut`).
+coupling holds for the port (`Refute_ModelFinder_Nut`).
 
 **Important HOL4 delta:** Isabelle's `Id/converse/trancl/relcomp` are
 over `('a × 'a) set`; HOL4's `Id/relinv/TC/O` are over curried
@@ -648,7 +648,7 @@ gaps = owner-decision candidates (collected in §9).
 
 | nitpick_hol.ML (lines) | HOL4 source of truth (verified) | Notes / gaps |
 |---|---|---|
-| `hol_context` (247–278) | new record in `Refute_MF_HOL` | drop `thy`/`ctxt`/`unrolled_preds` |
+| `hol_context` (247–278) | new record in `Refute_ModelFinder_HOL` | drop `thy`/`ctxt`/`unrolled_preds` |
 | `const_table = term list Symtab.table` (242) | `KNametab` (`src/IndDef/IndDefLib.sml:61`) or Symtab on `Thy$Name` | ⚠ Q2 keying |
 | `case_const_names` (1460–1466) | `TypeBase.elts()` → per tyinfo `case_const_of` (TypeBase.sig:30) + `length (constructors_of …)` | ⚠ Q6 HOL4 case constants are scrutinee-**first** (`num_CASE x z s`, arithmeticScript.sml:701) vs Isabelle scrutinee-last — affects 1757–1769 and `optimized_case_def` plumbing |
 | `all_defs_of` (1332–1345) | `DB.definitions` (DB.sig:30) over `Theory.ancestry "-"` (Theory.sig:45); `DefnBase.lookup_userdef`/`current_userdefs`/`thy_userdefs` (DefnBaseCore.sig:23–25) for user equations | userdefs give the *good* (post-termination) equations for TotalDefn functions |
@@ -717,7 +717,7 @@ go through the normal unfold/equational path — Nitpick does the same
 Kodkod side (context, not M3-HOL work): these constants become fixed
 tabulated relations (`suc_rel`, `nat_add_rel`, `int_less_rel`, … in
 `nitpick_peephole.ML`/`nitpick_kodkod.ML` — see baseline report §1);
-the M3 job in `Refute_MF_HOL` is only to *recognize* them
+the M3 job in `Refute_ModelFinder_HOL` is only to *recognize* them
 (`is_built_in_const`) so they are neither unfolded nor axiomatized.
 
 ### 8.2 Literals — Isabelle `numeral` vs HOL4 `BIT1/BIT2` numerals
@@ -866,8 +866,8 @@ Ranked; each needs an owner decision or a recorded default.
 
 ### Cross-reference: where each §-item lands in the PLAN module map
 
-- §1, §2, §3, §4, §5 recognizers/tables → `Refute_MF_HOL.sml`.
-- §2.4 collector, §2.6 flags → `Refute_MF_Preproc.sml`.
+- §1, §2, §3, §4, §5 recognizers/tables → `Refute_ModelFinder_HOL.sml`.
+- §2.4 collector, §2.6 flags → `Refute_ModelFinder_Preproc.sml`.
 - §3.3 lemmas, ersatz/registry theory content → `refuteScript.sml`.
-- §8 built-in recognition → `Refute_MF_HOL`; tabulation →
-  `Refute_MF_Kodkod`/`Refute_MF_Peephole` (M3, separate research).
+- §8 built-in recognition → `Refute_ModelFinder_HOL`; tabulation →
+  `Refute_ModelFinder_Kodkod`/`Refute_ModelFinder_Peephole` (M3, separate research).

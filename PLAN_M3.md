@@ -14,6 +14,60 @@ at the M2 tip, and this repository's infrastructure. The primary
 Isabelle; each names its reason. The plan assumes the M2 working-tree
 diff (conformance suites + cv nested-datatype rejection) is committed.
 
+## 0. Prepared offline execution environment (verified 2026-07-17)
+
+M3's external runtime prerequisites are already installed and verified
+locally. The implementation agent will have no network access and must
+**not download or install anything**. It must use this configuration:
+
+- host: Linux `aarch64`;
+- Java executable: `$HOME/.local/bin/java`, a symlink to
+  `$HOME/.local/opt/Isabelle2025-2/contrib/jdk-21.0.9/arm64-linux/bin/java`
+  (verified OpenJDK `21.0.9`, Zulu `21.46+19-CA`);
+- Kodkodi component:
+  `$HOME/.local/opt/Isabelle2025-2/contrib/kodkodi-1.5.7`;
+- standalone diagnostic launcher: `$HOME/.local/bin/kodkodi` (direct
+  JVM launcher; it does not depend on Isabelle's `$ISABELLE_TOOL`);
+- persistent shell configuration in `$HOME/.zshenv`:
+
+  ```sh
+  export PATH="$HOME/.local/bin:$PATH"
+  export HOL4_JAVA_EXECUTABLE="$HOME/.local/bin/java"
+  export HOL4_KODKODI="$HOME/.local/opt/Isabelle2025-2/contrib/kodkodi-1.5.7"
+  ```
+
+`HOL4_KODKODI_EXEC` is deliberately unset: the M3 tests must exercise
+the own-launcher component contract in M3-D7. The standalone `kodkodi`
+command is for preflight diagnosis only. The component contains the
+four required jars (`antlr-runtime-3.1.1.jar`, `kodkod-1.5.jar`,
+`kodkodi-1.5.7.jar`, `sat4j-2.3.jar`). The upstream component's JNI
+directories are x86_64-only, but an ARM64 MiniSat 2.2.0 JNI library has
+now been built and installed at
+`$HOL4_KODKODI/jni/arm64-linux/libminisat.so`. Its complete offline
+rebuild tree and provenance are retained at
+`$HOME/.local/src/kodkodi-minisat-jni-arm64/` (`build.sh` needs no
+network). The installed library's SHA-256 is
+`a47187ace77f16442a0b8eea6b57bbb4b7d389eb1be012567d3233fcff008e09`.
+`MiniSat_JNI` is therefore configured; `Lingeling_JNI` and
+`CryptoMiniSat_JNI` are not configured because their ARM64 libraries
+are absent. Generic `smart` keeps the portable SAT4J default, while the
+prepared-host JNI tests and MF acceptance run select `MiniSat_JNI`
+explicitly.
+
+Preflight verification completed successfully from a fresh shell:
+`java -version`, `kodkodi -version` (1.5.7), a SAT solve of the bundled
+`examples/weber3.kki`, and a nontrivial UNSAT pigeonhole solve with
+`solver: "DefaultSAT4J"`. After the ARM64 JNI installation, Kodkodi was
+re-verified with `solver: "MiniSat"` on SAT, nontrivial UNSAT, and
+incremental three-solution enumeration; an offline rebuild of the
+retained source tree passed SAT and UNSAT again. Before starting
+implementation, the agent only needs to rerun `java -version`,
+`kodkodi -version`, and
+`printenv HOL4_JAVA_EXECUTABLE HOL4_KODKODI`, then execute
+`$HOME/.local/src/kodkodi-minisat-jni-arm64/verify.sh` (offline SAT,
+UNSAT, and incremental JNI verification). Any failure is a local
+environment regression, not permission to use the network.
+
 ## 1. Scope
 
 M3 delivers the model-finder (MF) backend core: the complete
@@ -36,7 +90,7 @@ plus the front-end restructure that lets a non-executable-goal backend
 participate at all (M3-D1/D2/D6 below).
 
 Out of scope (M4 per PLAN §4, all verified cleanly severable):
-monotonicity calculus (`Refute_MF_Mono`), specialization,
+monotonicity calculus (`Refute_ModelFinder_Mono`), specialization,
 boxing/uncurrying, binary ints (`bits`), inductive-predicate
 translation (wf-check/unroll/star), codatatypes/bisimulation,
 quotients, `need`/`whack` semantics, incremental multi-model
@@ -49,7 +103,7 @@ reserved free variables (M3-D5), and all theory content (`refuteScript`
 part 3) is static build-time ancestry. A `theory_tests` regression
 still pins this (§13.5).
 
-## 2. Owner decisions for M3 (settled 2026-07-16)
+## 2. Owner decisions for M3 (settled 2026-07-16; D7 refined 2026-07-17)
 
 | # | Decision | Choice |
 |---|----------|--------|
@@ -57,9 +111,9 @@ still pins this (§13.5).
 | M3-D2 | Race verdicts | **Genuine-decisive**: a backend result wins the race iff it contains a counterexample with certainty `Genuine` or `QuasiGenuine` (or `abort_potential` is set, in which case any counterexample is decisive). Potential-only results are recorded and the race continues; if all backends finish with only Potential results, the merged outcome reports the best (by certainty, then backend weight). Matches Nitpick's and Quickcheck's own keep-searching-after-potential semantics; a fast unsound MF hit can no longer suppress a certified QC counterexample. Rejected: any-cex-decisive (current behavior, contradicts both tools' semantics), a config knob (duplicates `abort_potential`). |
 | M3-D3 | Preproc scope | **Specialization and boxing/uncurrying deferred to M4** (binarization already M4). Verified safe: `specialize=false`/`box=false` are supported Isabelle configurations — option-gated identity passes; grep-verified zero `FunBox`/`PairBox`/`special_prefix` dependence in nut/rep/kodkod [m3-preproc §4, §9]. The M3 pipeline is exactly Isabelle's under that configuration (§8). The `mf.specialize`/`mf.box` config fields exist from day one; setting the unimplemented value raises a clear "not implemented until M4" error. Cost accepted: function/pair scopes are full products in M3 (slower HO goals, honest `skipped scopes` reporting — never wrong answers). |
 | M3-D4 | Scope strategy without mono | **Fundamental-mono shortcut**: port Isabelle's actual decision structure minus one disjunct — user `mono` override *orelse* `is_type_fundamentally_monotonic` (datatypes/records/numbers, TypeBase recognizers only) *orelse* the calculus **stubbed to `false`** (Isabelle's own timeout path, nitpick.ML:363). Only type variables become extra Cartesian scope factors; all choices here are sound (mono never enters the genuineness formula — [m3-scope-rep-nut §3]). Card default stays `1-10`; the `skipped > 0` warning is kept. M4 is purely additive: the calculus module replaces the stub; nothing is reverted, no test re-pinning. Rejected: no-mono-at-all (postpones recognizers M4 needs anyway, 10–1000× more scopes for nothing), all-mono/Auto_Try default (incomplete; overridden by M4). |
-| M3-D5 | Non-theory term elements | **Reserved free variables** for both pipeline-fabricated constants (synthesized selectors/discriminators `refute$sel<n>$C`/`refute$is$C`, skolems `refute$sk<k>@<j>$x`, internal numerals) and model display markers (`?` unknown, `…` unrepresented, `_` irrelevant, `a1,a2,…` fake atoms), owned by **one smart-constructor module** (`Refute_MF_Names`, inside `Refute_MF_HOL`) porting Nitpick's prefix/`name_sep` discipline verbatim so `is_sel`/`is_skolem_name`/`sel_no_from_name`/`original_name` port 1:1, plus a variant-renaming pass that renames colliding goal variables first. Zero theory footprint; every HOL term utility works; certification interplay is automatic (a marker variable blocks EVAL ⇒ Potential falls out for free — precedent `Refute_Cert.sml:39`). Rejected: static constant families (cannot carry per-constructor identity in the name; markers leak into copy-pasted terms), a wrapper IR (duplicates term utilities across the whole pipeline). |
+| M3-D5 | Non-theory term elements | **Reserved free variables** for both pipeline-fabricated constants (synthesized selectors/discriminators `refute$sel<n>$C`/`refute$is$C`, skolems `refute$sk<k>@<j>$x`, internal numerals) and model display markers (`?` unknown, `…` unrepresented, `_` irrelevant, `a1,a2,…` fake atoms), owned by **one smart-constructor module** (`Refute_ModelFinder_Names`, inside `Refute_ModelFinder_HOL`) porting Nitpick's prefix/`name_sep` discipline verbatim so `is_sel`/`is_skolem_name`/`sel_no_from_name`/`original_name` port 1:1, plus a variant-renaming pass that renames colliding goal variables first. Zero theory footprint; every HOL term utility works; certification interplay is automatic (a marker variable blocks EVAL ⇒ Potential falls out for free — precedent `Refute_Cert.sml:39`). Rejected: static constant families (cannot carry per-constructor identity in the name; markers leak into copy-pasted terms), a wrapper IR (duplicates term utilities across the whole pipeline). |
 | M3-D6 | `expect` granularity | **Refine the core `expectation` type**: `ExpectCex` (any certainty) plus new `ExpectGenuine | ExpectQuasiGenuine | ExpectPotential`, checked by `check_expect` against the best counterexample's certainty. One mechanism for all backends; the QC selftests' ad-hoc `cex_is_genuine_certified` predicate becomes declarative; mirrors Nitpick's five-way expect. Rejected: an MF-internal expect string (two vocabularies), direct certainty inspection in tests (loses the declarative corpus style). |
-| M3-D7 | Kodkodi invocation contract | **Own launcher + override**: `HOL4_KODKODI` points at a Kodkodi component directory; `Refute_Forl` builds the JVM argv itself — `<java> -cp <antlr-runtime:kodkod-1.5:kodkodi-1.5.7:sat4j-2.3 jars> -Djava.library.path=$HOL4_KODKODI/jni/<platform> isabelle.kodkodi.Kodkodi <args>` — with `<java>` resolved from `HOL4_JAVA_EXECUTABLE`, else `$JAVA_HOME/bin/java`, else `java` on `PATH`. JNI solver gating keys on the `jni/<platform>` directory existing. Escape hatch `HOL4_KODKODI_EXEC` names a user launcher invoked verbatim. Unix-only (`Unix.execute` for exit codes and child kill); `is_configured()` is lazy, memoized, and never execs at build time; Windows ⇒ not configured (QC unaffected). Rationale: the component's own `bin/kodkodi` requires `$ISABELLE_TOOL` and does not work outside Isabelle [m3-forl-kodkod §7.4]; the standard mirror tarball must work with one env var. Rejected: executable-only contract (relocates the same launch knowledge into per-user wrapper scripts), try-both probing (conflates configuration errors with solver errors). |
+| M3-D7 | Kodkodi invocation contract | **Own launcher + override**: `HOL4_KODKODI` points at a Kodkodi component directory; `Refute_Forl` builds the JVM argv itself — `<java> -cp <antlr-runtime:kodkod-1.5:kodkodi-1.5.7:sat4j-2.3 jars> -Djava.library.path=$HOL4_KODKODI/jni/<platform> isabelle.kodkodi.Kodkodi <args>` — with `<java>` resolved from `HOL4_JAVA_EXECUTABLE`, else `$JAVA_HOME/bin/java`, else `java` on `PATH`. JNI solver gating is **per native artifact**, not per directory: `MiniSat_JNI` requires `libminisat`, `CryptoMiniSat_JNI` requires `libcryptominisat`, and `Lingeling_JNI` requires `liblingeling` with the platform's shared-library suffix under `jni/<platform>`. This intentional tightening is required by §0's ARM64 directory, which contains MiniSat only; directory-only gating would falsely advertise two unusable solvers. Escape hatch `HOL4_KODKODI_EXEC` names a user launcher invoked verbatim. Unix-only (`Unix.execute` for exit codes and child kill); `is_configured()` is lazy, memoized, and never execs at build time; Windows ⇒ not configured (QC unaffected). Rationale: the component's own `bin/kodkodi` requires `$ISABELLE_TOOL` and does not work outside Isabelle [m3-forl-kodkod §7.4]; the standard mirror tarball must work with one env var. Rejected: executable-only contract (relocates the same launch knowledge into per-user wrapper scripts), try-both probing (conflates configuration errors with solver errors). |
 
 ## 3. Minor decisions settled by this plan
 
@@ -184,8 +238,11 @@ Grouped by area. Each is a recorded default, not an open question.
     SAT4J (always available — pure Java on the component classpath).
     External-solver env vars keep Isabelle's names (`MINISAT_HOME`,
     `CRYPTOMINISAT_HOME`, …) so existing installations work; JNI
-    gating keys on `$HOL4_KODKODI/jni/<platform>` per M3-D7 (not
-    `KODKODI_JAVA_LIBRARY_PATH`) [Q11, Q12].
+    gating checks each solver's exact shared library under
+    `$HOL4_KODKODI/jni/<platform>` per M3-D7 (not merely the directory,
+    and not `KODKODI_JAVA_LIBRARY_PATH`) [Q11, Q12]. On the prepared
+    ARM64 host this advertises `MiniSat_JNI` only; the JNI regression
+    selects it explicitly while `smart` remains the portable default.
 17. **Parser**: hand-rolled ~40-line recursive-descent over
     `char list` for the instance grammar (no Scan library exists in
     HOL4 — verified); `signed_string_of_int` is a custom local
@@ -315,7 +372,7 @@ Grouped by area. Each is a recorded default, not an open question.
 
 ### Model / reporting
 
-32. **`Refute_MF_Model.reconstruct` returns structured data**:
+32. **`Refute_ModelFinder_Model.reconstruct` returns structured data**:
     `{bindings, evals, skolems, consts, types, codatatypes_ok}`
     (codatatypes_ok = true in M3); all pretty-printing goes through
     the §3.6 formatter, extended with optional "Types:" / "Skolem
@@ -343,66 +400,85 @@ Grouped by area. Each is a recorded default, not an open question.
 
 ```
 src/HolRefute/
-  refuteScript.sml          -- + part 3 (M3 subset of PLAN §3.4):
-                               new_constant unknown : 'a,
-                               is_unknown, safe_The, card' ersatz;
-                               refute_psimp: Eps_psimp analog;
-                               refute_unfold/simp: num-case unfold,
-                               one-case unfold, list_size simp
-                               (NOT FunBox/PairBox/word/bisim — M4)
-  Refute_MF_Util.sml        -- port of nitpick_util.ML: exceptions
-                               (ARG/BAD/TOO_SMALL/TOO_LARGE/
-                               NOT_SUPPORTED/SAME), polarity,
-                               combinatorics, reasonable_power,
-                               double/triple_lookup
-  Refute_Forl.sml           -- port of kodkod.ML: FORL AST, .kki
-                               serializer, output parser, Kodkodi
-                               launcher (M3-D7), batching, cache,
-                               is_configured
-  Refute_ForlSat.sml        -- port of kodkod_sat.ML: solver table,
-                               availability gating, smart selection
-  Refute_MF_HOL.sml         -- port of nitpick_hol.ML (M3 subset):
-                               mf_context record, Refute_MF_Names
-                               (D5 naming module), recognizers,
-                               tables, ersatz, sel/discr synthesis,
-                               cardinality arithmetic, registries
-  Refute_MF_Preproc.sml     -- port of nitpick_preproc.ML (§3.18)
-  Refute_MF_Scope.sml       -- port of nitpick_scope.ML (D4)
-  Refute_MF_Peephole.sml    -- port of nitpick_peephole.ML (31 smart
-                               constructors, name pool, atom codecs)
-  Refute_MF_Rep.sml         -- port of nitpick_rep.ML
-  Refute_MF_Nut.sml         -- port of nitpick_nut.ML (nut IR,
-                               nut_from_term, choose_reps, renaming)
-  Refute_MF_Kodkod.sml      -- port of nitpick_kodkod.ML (bounds, SUA
-                               + acyclicity NFA + sym break, nat/int
-                               tables, to_f/to_r)
-  Refute_MF_Model.sml       -- port of nitpick_model.ML (structured
-                               reconstruction, markers, atom naming)
-  Refute_MF.sml             -- port of nitpick.ML driver: scope loop,
-                               batch loop, verdicts, certification
-                               protocol (§3.8), backend registration
-                               {name="kodkod", weight=50}
-  Refute_Core.sml           -- seam restructure (D1/D2), mf config
-                               sub-record + updaters, expectation
-                               refinement (D6), formatter extensions
-  Refute.sig / Refute.sml   -- mf updaters re-export, Refute.nitpick
-                               preset, MF load-time registration hook
-  selftest.sml              -- + FORL serializer goldens, parser
-                               transcript tests, MF unit sections,
-                               Kodkodi-gated MF corpus, QC-vs-MF
-                               differential
-  tests/                    -- NEW: golden .kki files + captured
-                               Kodkodi output transcripts (JVM-free
-                               parser tests)
-  theory_tests/             -- + MF export-cleanliness script pair
+  refuteScript.sml                 -- + part 3 (M3 subset of PLAN
+                                      §3.4): new_constant unknown :
+                                      'a, is_unknown, safe_The,
+                                      card' ersatz; refute_psimp:
+                                      Eps_psimp analog;
+                                      refute_unfold/simp: num-case
+                                      unfold, one-case unfold,
+                                      list_size simp (NOT FunBox/
+                                      PairBox/word/bisim — M4)
+  Refute_ModelFinder_Util.sml      -- port of nitpick_util.ML:
+                                      exceptions (ARG/BAD/TOO_SMALL/
+                                      TOO_LARGE/NOT_SUPPORTED/SAME),
+                                      polarity, combinatorics,
+                                      reasonable_power,
+                                      double/triple_lookup
+  Refute_Forl.sml                  -- port of kodkod.ML: FORL AST,
+                                      .kki serializer, output parser,
+                                      Kodkodi launcher (M3-D7),
+                                      batching, cache, is_configured
+  Refute_ForlSat.sml               -- port of kodkod_sat.ML: solver
+                                      table, availability gating,
+                                      smart selection
+  Refute_ModelFinder_HOL.sml       -- port of nitpick_hol.ML (M3
+                                      subset): mf_context record,
+                                      Refute_ModelFinder_Names (D5
+                                      naming module), recognizers,
+                                      tables, ersatz, sel/discr
+                                      synthesis, cardinality
+                                      arithmetic, registries
+  Refute_ModelFinder_Preproc.sml   -- port of nitpick_preproc.ML
+                                      (§3.18)
+  Refute_ModelFinder_Scope.sml     -- port of nitpick_scope.ML (D4)
+  Refute_ModelFinder_Peephole.sml  -- port of nitpick_peephole.ML
+                                      (31 smart constructors, name
+                                      pool, atom codecs)
+  Refute_ModelFinder_Rep.sml       -- port of nitpick_rep.ML
+  Refute_ModelFinder_Nut.sml       -- port of nitpick_nut.ML (nut
+                                      IR, nut_from_term, choose_reps,
+                                      renaming)
+  Refute_ModelFinder_Kodkod.sml    -- port of nitpick_kodkod.ML
+                                      (bounds, SUA + acyclicity NFA
+                                      + sym break, nat/int tables,
+                                      to_f/to_r)
+  Refute_ModelFinder_Model.sml     -- port of nitpick_model.ML
+                                      (structured reconstruction,
+                                      markers, atom naming)
+  Refute_ModelFinder.sml           -- port of nitpick.ML driver:
+                                      scope loop, batch loop,
+                                      verdicts, certification
+                                      protocol (§3.8), backend
+                                      registration {name="kodkod",
+                                      weight=50}
+  Refute_Core.sml                  -- seam restructure (D1/D2), mf
+                                      config sub-record + updaters,
+                                      expectation refinement (D6),
+                                      formatter extensions
+  Refute.sig / Refute.sml          -- mf updaters re-export,
+                                      Refute.nitpick preset, MF
+                                      load-time registration hook
+  selftest.sml                     -- + FORL serializer goldens,
+                                      parser transcript tests, MF
+                                      unit sections, Kodkodi-gated
+                                      MF corpus, QC-vs-MF
+                                      differential
+  tests/                           -- NEW: golden .kki files +
+                                      captured Kodkodi output
+                                      transcripts (JVM-free parser
+                                      tests)
+  theory_tests/                    -- + MF export-cleanliness script
+                                      pair
 ```
 
 Module load order mirrors Nitpick.thy's (dependency DAG): Util →
-Forl → ForlSat → MF_HOL → MF_Preproc → MF_Scope → MF_Peephole →
-MF_Rep → MF_Nut → MF_Kodkod → MF_Model → MF. `Refute_MF_Util` is new
-relative to PLAN §3's file map but *restores* the 1:1 correspondence
-(PLAN's map omitted nitpick_util.ML). No Holmakefile module-list
-changes needed (Holmake compiles the directory); no new INCLUDES.
+Forl → ForlSat → then Refute_ModelFinder_{HOL → Preproc → Scope →
+Peephole → Rep → Nut → Kodkod → Model} → the Refute_ModelFinder
+driver. `Refute_ModelFinder_Util` is new relative to PLAN §3's file
+map but *restores* the 1:1 correspondence (PLAN's map omitted
+nitpick_util.ML). No Holmakefile module-list changes needed (Holmake
+compiles the directory); no new INCLUDES.
 
 ## 5. Front-end restructure (Refute_Core)
 
@@ -513,7 +589,7 @@ Core-level fields reused (not duplicated): `timeout`, `evals`,
 
 `Refute.nitpick` preset = `backends := SOME ["kodkod"]` (the missing
 PLAN §3.1 twin of `Refute.quickcheck`); `Refute.sml` forces
-`Refute_MF.register_backends ()` at load (the QC precedent).
+`Refute_ModelFinder.register_backends ()` at load (the QC precedent).
 
 ## 7. Kodkod bridge (Refute_Forl, Refute_ForlSat)
 
@@ -532,11 +608,11 @@ Scala path's in-memory requirement is gone). Facility mapping (fold/
 `Refute_Forl.is_configured` gates the backend's `configured`;
 "kodkod not configured" surfaces exactly like HolSmt's Z3 pattern.
 
-## 8. MF_HOL, preprocessing, tables
+## 8. Refute_ModelFinder_HOL, preprocessing, tables
 
-`Refute_MF_HOL` hosts: the `mf_context` record (hol_ctxt minus
+`Refute_ModelFinder_HOL` hosts: the `mf_context` record (hol_ctxt minus
 `thy`/`ctxt`/`unrolled_preds` [m3-nitpick-hol §1]); the
-`Refute_MF_Names` fabricated-element module (M3-D5: prefixes,
+`Refute_ModelFinder_Names` fabricated-element module (M3-D5: prefixes,
 `name_sep = "$"`, `original_name`, `is_sel`/`sel_no_from_name`/
 `is_skolem_name`, the variant-renaming pass, and an invariant check
 that no reserved-prefix variable escapes into user-visible theorems);
@@ -550,7 +626,7 @@ built-in and ersatz tables with the verified HOL4 constant mapping
 `:'a word`/finite-type cards via `fcpLib`/`wordsSyntax`;
 `equational_fun_axioms` per minor decision 19.
 
-`Refute_MF_Preproc` implements §3.18's pass list, returns
+`Refute_ModelFinder_Preproc` implements §3.18's pass list, returns
 `(nondef_ts, def_ts, got_all_mono_user_axioms, no_poly_user_axioms)`
 (binarize dropped from the tuple — always false in M3), with the
 skolem-ref protocol kept (name scheme + enclosing-universal list) so
@@ -589,7 +665,7 @@ decision 32. The formatter prints the MF header with
 markers, and QuasiGenuine/Potential reasons incl. the "Try again
 with …" hints.
 
-## 11. The driver (Refute_MF)
+## 11. The driver (Refute_ModelFinder)
 
 Faithful port of `pick_them_nits_in_term`'s structure under M3's
 degeneracies, per [m3-driver §1.13 pseudocode] and minor decisions
@@ -645,6 +721,11 @@ theorems live in existing ancestors).
 
 ### 13.2 Kodkodi-gated tests (`is_configured`, HolSmt skip pattern)
 
+- Prepared-host native preflight: assert that `configured_sat_solvers`
+  includes `MiniSat_JNI` but excludes `Lingeling_JNI` and
+  `CryptoMiniSat_JNI`; solve SAT and nontrivial UNSAT problems plus a
+  three-solution incremental problem with the solver set to
+  `MiniSat_JNI`. This pins both file-level gating and actual JNI load.
 - nitpick_tests port: the 22 rep-conversion round-trips
   (negate-and-expect-UNSAT batch protocol, `max_threads = 1`)
   [m3-forl-kodkod §6].
@@ -656,6 +737,9 @@ theorems live in existing ancestors).
   essentially-existential goals over num (M3 acceptance names this);
   `ExpectNone` for true theorems within small scopes; `ExpectUnknown`
   for refused inputs (inductive predicates §3.7, GSPEC fallback).
+- On this prepared host the MF acceptance corpus runs with
+  `sat_solver = "MiniSat_JNI"`; a smaller smoke subset repeats with
+  `SAT4J` to retain the portable fallback contract.
 - Certification: every `ExpectGenuine` case on an executable goal
   must carry `cert = SOME _`; at least one non-executable
   `ExpectGenuine` case pins Genuine-with-`cert = NONE`.
@@ -695,7 +779,9 @@ pure ML); the regression guards against future drift.
 - README gains the Kodkodi section: obtaining `kodkodi-1.5.7`
   (Isabelle components mirror), `HOL4_KODKODI`/`HOL4_JAVA_EXECUTABLE`/
   `HOL4_KODKODI_EXEC` contract (M3-D7), JVM requirement, Unix-only
-  note, solver env vars.
+  note, solver env vars. It also records §0's already-prepared local
+  paths for this worktree; installation instructions are for other
+  machines only.
 - Poly-gating unchanged; non-Poly builds see none of this.
 
 ## 15. Implementation order (bisectable, single PR)
@@ -704,19 +790,20 @@ pure ML); the regression guards against future drift.
    regression green — the riskiest refactor lands first, alone.
 2. **mf config sub-record** (§6) — fields inert, updater-locality
    test extended, `show_config` updated.
-3. **Refute_MF_Util + Refute_Forl + Refute_ForlSat** (§7) with
+3. **Refute_ModelFinder_Util + Refute_Forl + Refute_ForlSat** (§7) with
    serializer goldens, parser transcript tests, `is_configured`,
    and the gated nitpick_tests round-trips — the bridge is proven
    before any translation exists.
-4. **refuteScript part 3 + Refute_MF_HOL** (§8, §12) with the
+4. **refuteScript part 3 + Refute_ModelFinder_HOL** (§8, §12) with the
    table/recognizer/naming unit tests.
-5. **Refute_MF_Preproc** (§3.18) with golden-form tests.
-6. **Refute_MF_Scope + Refute_MF_Peephole + Refute_MF_Rep +
-   Refute_MF_Nut** (§9) with arithmetic/enumeration unit tests.
-7. **Refute_MF_Kodkod** (§9) — first end-to-end SAT problems via the
+5. **Refute_ModelFinder_Preproc** (§3.18) with golden-form tests.
+6. **Refute_ModelFinder_Scope + Refute_ModelFinder_Peephole +
+   Refute_ModelFinder_Rep + Refute_ModelFinder_Nut** (§9) with
+   arithmetic/enumeration unit tests.
+7. **Refute_ModelFinder_Kodkod** (§9) — first end-to-end SAT problems via the
    gated harness (hand-driven scope → formula → Kodkodi → tuples).
-8. **Refute_MF_Model** (§10) + certification wiring (§3.8).
-9. **Refute_MF driver + registration + reporting** (§11) —
+8. **Refute_ModelFinder_Model** (§10) + certification wiring (§3.8).
+9. **Refute_ModelFinder driver + registration + reporting** (§11) —
    `Refute.nitpick` works end to end.
 10. **MF corpus + differential + hygiene tests** (§13), README,
     `bin/build -t --seq=tools/sequences/upto-parallel`, h4pedant.
@@ -727,7 +814,8 @@ pure ML); the regression guards against future drift.
   verdicts (certified whenever executable); correct
   `ExpectPotential`-only behavior on essentially-existential goals
   over num; `ExpectNone` on scope-exhausted true goals — all under
-  `HOLSELFTESTLEVEL = 2` with Kodkodi configured.
+  `HOLSELFTESTLEVEL = 2` with Kodkodi configured, using `MiniSat_JNI`
+  on the prepared ARM64 host.
 - JVM-free suites (serializer, parser, preproc, tables, scope/rep,
   naming) green without Kodkodi; with Kodkodi absent the MF backend
   reports not-configured and every QC behavior is byte-identical to

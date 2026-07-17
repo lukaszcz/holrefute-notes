@@ -694,7 +694,7 @@ declarative axioms conjoined via `fold_rev s_and` (200-204); settings
 ### 6.2 Porting to HOL4 selftests
 
 The tests depend on `Nitpick_{Rep,Nut,Kodkod,Peephole}` — i.e. on the
-M3 ports `Refute_MF_{Rep,Nut,Kodkod,Peephole}` — so they belong to the
+M3 ports `Refute_ModelFinder_{Rep,Nut,Kodkod,Peephole}` — so they belong to the
 MF layer of `src/HolRefute/selftest.sml`, not to `Refute_Forl` alone.
 Recommended three-tier structure (matching PLAN §5):
 
@@ -717,7 +717,7 @@ Recommended three-tier structure (matching PLAN §5):
    (a) direct FORL problems with known outcomes (a trivially sat
    `some s0` under an exact bound; an unsat `no univ`-style problem;
    a two-problem batch mixing sat/unsat; a `-solve-all` case), checking
-   `Normal` payloads; (b) once `Refute_MF_{Rep,Nut,Kodkod}` exist, the
+   `Normal` payloads; (b) once `Refute_ModelFinder_{Rep,Nut,Kodkod}` exist, the
    22 rep-conversion tests verbatim (same cards, same batch-of-22,
    expect `Normal ([], _, _)`). Gate with the HolSmt pattern: print
    `"(Kodkodi not configured, some tests will be skipped.)"` and make

@@ -261,3 +261,75 @@ Updated `PROGRESS.md`; TASK_12 is now unblocked.
 
 Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_12.md
 
+Implemented and committed TASK_12.
+
+Highlights:
+- Full substrate conformance and differential-soundness matrices.
+- Native and cv candidate-stream dump hooks.
+- Seed/type-zoo stream conformance tests.
+- Exact inapplicability checking and certification assertions.
+- Level-1 smoke and level-2 full gating.
+- Updated `PROGRESS.md`.
+- Confirmed deliberate seed perturbation fails loudly, then restored.
+
+Verification:
+- Default `./selftest.exe` passed.
+- `HOLSELFTESTLEVEL=2 ./selftest.exe` passed.
+- `Holmake` passed.
+- `h4pedant` passed.
+
+Commit: `55d64f962` (`HolRefute: add substrate conformance matrices`)
+
+-------------------------------------------------------------
+                Step 14  (2026-07-16 20:57:18)               
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_12.md
+
+Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_12.md
+
+Implemented and committed TASK_12.
+
+Highlights:
+- Expanded full M1/M2 substrate conformance matrix.
+- Added exact inapplicability and `Unknown` reason checks.
+- Exercised production CV loops in stream conformance.
+- Added CV-backed function/rose candidate dumping.
+- Updated TASK_12 progress and unblocked TASK_13.
+- Confirmed deliberate disagreement fails loudly.
+
+Verification passed:
+- Default `./selftest.exe`
+- `HOLSELFTESTLEVEL=2 ./selftest.exe`
+- `Holmake`
+- `tools/h4pedant/h4pedant src/HolRefute`
+- `git diff --check`
+
+Commit: `fa847270d HolRefute: complete substrate conformance coverage`
+
+-------------------------------------------------------------
+                Step 15  (2026-07-16 21:36:20)               
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_13.md
+
+Selected task: /home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m2/TASK_13.md
+
+Implemented and committed TASK_13.
+
+- Updated HolRefute documentation for substrates, Auto, seeds, and cleanup.
+- Strengthened certificate tag and export-residue checks.
+- Level-2 selftests and theory tests passed.
+- Full `upto-parallel` selftest build passed.
+- `h4pedant` passed.
+- Native benchmark: **3,285,732 tests/sec**.
+- Warm Cv benchmark: approximately **1,204,451 tests/sec**.
+- Updated M2 progress and exit checklist.
+
+Commit: `b389e8c81 HolRefute: complete M2 integration checklist`
+
+-------------------------------------------------------------
+                Step 16  (2026-07-16 21:59:56)               
+-------------------------------------------------------------
+
+COMPLETE

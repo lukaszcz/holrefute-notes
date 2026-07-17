@@ -1128,7 +1128,7 @@ options + recommendation per the decisions workflow):
    essentially-existential goals over num") require the polarity
    machinery, `Triad`, and all three `unsound` switches of §8 —
    confirm M3 scope includes `Op2 Triad` translation in
-   `Refute_MF_Kodkod` (it does per PLAN §4 M3 listing "sound/unsound
+   `Refute_ModelFinder_Kodkod` (it does per PLAN §4 M3 listing "sound/unsound
    pairs"; recorded here to prevent descoping).
 8. **`effective_total_consts` default** (nitpick.ML:465–468) depends
    on `is_exact_type` over all ground types — with tyvars in the goal

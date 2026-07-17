@@ -1,7 +1,7 @@
 # M3 research: nitpick_model.ML — reconstructing HOL counterexamples from Kodkod instances, and the HOL4 port
 
 Date: 2026-07-16.
-Milestone: M3 (Kodkod core), `Refute_MF_Model`.
+Milestone: M3 (Kodkod core), `Refute_ModelFinder_Model`.
 
 **Method.** Read in full: `.agent-files/source/nitpick_model.ML`
 (1037 lines) and the caller side `.agent-files/source/nitpick.ML`
@@ -72,7 +72,7 @@ instance is a list of `(relation, tuples)` where each tuple is an
 
 Key deviation for the port: Isabelle's reconstruction returns *only
 a Pretty.T* — the model is never reified as data. Our
-`Refute_MF_Model` must instead return the structured
+`Refute_ModelFinder_Model` must instead return the structured
 `Refute_Core.counterexample` record (bindings/evals/scope/stats,
 `src/HolRefute/Refute_Core.sml:20–28`) and let §3.6's one formatter
 print it.
@@ -574,7 +574,7 @@ unboxed type; unmatched frees become `FreeName (s, T, Any)` (rep
 is exactly the binding list our
 `Refute_Core.counterexample.bindings : (term * term) list`
 (`src/HolRefute/Refute_Core.sml:24`) needs; Isabelle just never
-reifies it. **Port requirement: `Refute_MF_Model.reconstruct` must
+reifies it. **Port requirement: `Refute_ModelFinder_Model.reconstruct` must
 return `{bindings, evals, skolems, consts, types, codatatypes_ok}`
 as data, with pretty-printing done by §3.6's formatter.**
 
@@ -785,7 +785,7 @@ and `atomss`/`formats` — all M3 artifacts. Closure holds.
 1. **Marker representation** (§11.2): variables (A) vs
    `refuteTheory` constants (B). Recommend (A). Owner decision.
 2. **Structured return vs Pretty:** settle the exact
-   `Refute_MF_Model.reconstruct` result type —
+   `Refute_ModelFinder_Model.reconstruct` result type —
    proposal: `{bindings : (term * term) list,
    evals : (term * term) list, skolems : (string * term) list,
    consts : (term * term) list,
