@@ -8,9 +8,9 @@
 - TASK_04 — done
 - TASK_05 — done
 - TASK_06 — done
-- TASK_07 — unblocked (not started)
-- TASK_08 — unblocked (not started)
-- TASK_09 — blocked (08)
+- TASK_07 — done
+- TASK_08 — done
+- TASK_09 — unblocked
 - TASK_10 — blocked (09)
 - TASK_11 — blocked (10)
 - TASK_12 — blocked (10)
@@ -26,7 +26,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m3/TASK_07.md
+.agent-files/tasks_m3/TASK_09.md
 
 ## 3. Completion log
 
@@ -36,3 +36,4 @@
 - TASK_04 landed: utility exceptions, polarity, arithmetic, combinatorics, lookup, and string helpers verified against TASK_04; Holmake, level-2 selftest, and h4pedant passed.
 - TASK_05 landed: complete FORL AST, serializer, and byte-exact JVM-free goldens verified against TASK_05; Holmake, full selftest, and h4pedant passed.
 - TASK_06 landed: source-matched Kodkodi parser markers/grammar, UNSAT ordering, transcripts, stderr filtering, and strict finite-instance parsing verified; Holmake, selftest, and h4pedant passed.
+- TASK_08 landed: static model-finder theory support, reserved-variable naming, collision renaming, and no-escape guards verified; Holmake, full selftest, h4pedant, and upto-parallel passed.
