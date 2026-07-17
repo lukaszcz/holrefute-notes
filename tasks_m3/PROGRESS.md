@@ -6,8 +6,8 @@
 - TASK_02 — done
 - TASK_03 — done
 - TASK_04 — done
-- TASK_05 — unblocked (not started)
-- TASK_06 — blocked (05)
+- TASK_05 — done
+- TASK_06 — unblocked (not started)
 - TASK_07 — blocked (06)
 - TASK_08 — unblocked (not started)
 - TASK_09 — blocked (08)
@@ -26,7 +26,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m3/TASK_05.md
+.agent-files/tasks_m3/TASK_06.md
 
 ## 3. Completion log
 
@@ -34,3 +34,4 @@
 - TASK_02 landed: certainty-aware racing and refined expectations verified; Holmake, selftest, and h4pedant passed.
 - TASK_03 landed: mf fields/defaults, updaters, M4 guards, facade, display, and locality tests verified against TASK_03; Holmake, level-2 selftest, and h4pedant passed.
 - TASK_04 landed: utility exceptions, polarity, arithmetic, combinatorics, lookup, and string helpers verified against TASK_04; Holmake, level-2 selftest, and h4pedant passed.
+- TASK_05 landed: complete FORL AST, serializer, and byte-exact JVM-free goldens verified against TASK_05; Holmake, full selftest, and h4pedant passed.
