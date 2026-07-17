@@ -1,6 +1,6 @@
 # M3 task progress
 
-## 1. Task status
+## 1. Task status for each task
 
 - TASK_01 — unblocked (not started)
 - TASK_02 — blocked (01)
@@ -30,4 +30,4 @@ TASK_01
 
 ## 3. Completion log
 
-- None yet; codebase verification found no completed M3 task.
+- No tasks completed; codebase verification found no M3 implementation.
