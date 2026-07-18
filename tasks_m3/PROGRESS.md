@@ -14,8 +14,8 @@
 - TASK_10 — done
 - TASK_11 — unblocked (in progress)
 - TASK_12 — done
-- TASK_13 — unblocked (not started)
-- TASK_14 — blocked (11, 13)
+- TASK_13 — done
+- TASK_14 — blocked (11)
 - TASK_15 — blocked (07, 14)
 - TASK_16 — blocked (15)
 - TASK_17 — blocked (16)
@@ -26,7 +26,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m3/TASK_13.md
+.agent-files/tasks_m3/TASK_11.md
 
 ## 3. Completion log
 
@@ -42,3 +42,4 @@
 - TASK_10 landed: selector/discriminator synthesis, case and record handling, built-ins, numerals, sets, ersatz mapping, and cardinality tests satisfy TASK_10; level-2 selftest and h4pedant passed.
 - TASK_11 landed then re-opened: source-matched constructor destruction still misses the required careful value-variable/non-variable LHS path; Holmake, full selftest, and h4pedant pass.
 - TASK_12 re-verified against TASK_12 and source: scope enumeration, card repair, offsets, facto pairs, and mono partition pass; HOLSELFTESTLEVEL=2 Holmake (selftest/theory-tests) and h4pedant pass.
+- TASK_13 landed and verified against TASK_13: peephole constructors/codecs, representation arithmetic/order, fixed-scope selection, and curried relation preservation pass; HOLSELFTESTLEVEL=2 Holmake and h4pedant pass.
