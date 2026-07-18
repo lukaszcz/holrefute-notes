@@ -20,7 +20,7 @@
 - TASK_16 — done
 - TASK_17 — done
 - TASK_18 — done
-- TASK_19 — unblocked (not started)
+- TASK_19 — unblocked (not started; MF acceptance corpus is absent)
 - TASK_20 — blocked (19)
 - TASK_21 — blocked (20)
 
@@ -47,4 +47,4 @@
 - TASK_15 re-verified against TASK_15 and current Kodkod source: bounds, SUA/NFA acyclicity, nat/int tables, datatype symmetry-breaking, retry, shared offsets, and JVM-free goldens pass; Holmake, full selftest.exe, and h4pedant pass; no reopen needed.
 - TASK_16 landed: translation goldens, conservative FINITE handling, binary-relation cases, problem assembly recovery, configured Kodkodi end-to-end tests, level-2 Holmake, and h4pedant pass.
 - TASK_17 landed: model reconstruction, markers, structured reports, certification protocol, formatter snapshots, full selftest, Holmake, and h4pedant pass.
-- TASK_18 re-verified and landed: the model-finder driver, sound/unsound batching, deadline and certainty protocols, backend registration, `Refute.nitpick`, not-configured/preset pins, and the gated certified end-to-end smoke pass satisfy TASK_18; level-2 Holmake, full selftest, h4pedant, and offline MiniSat JNI preflight pass.
+- TASK_18 re-verified and landed: the model-finder driver, sound/unsound batching, deadline and certainty protocols, backend registration, `Refute.nitpick`, not-configured/preset pins, and the gated certified end-to-end smoke pass satisfy TASK_18; level-2 Holmake, full configured selftest, h4pedant, and MiniSat JNI preflight pass.
