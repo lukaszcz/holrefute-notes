@@ -44,4 +44,4 @@
 - TASK_12 re-verified against TASK_12 and source: scope enumeration, card repair, offsets, facto pairs, and mono partition pass; HOLSELFTESTLEVEL=2 Holmake (selftest/theory-tests) and h4pedant pass.
 - TASK_13 re-verified against TASK_13 and the Nitpick source ports: all smart constructors/codecs, representation arithmetic/order/selection, fixed-scope schemas, and HOL4 curried relation preservation are implemented; Holmake, level-2 selftest/theory-tests, and h4pedant pass.
 - TASK_14 re-verified against TASK_14 and source: nut IR/term translation, sound/unsound representation and Triad handling, name renaming, M4 closure stubs, and JVM-free goldens satisfy all acceptance criteria; level-2 Holmake/selftests and h4pedant pass.
-- TASK_15 re-verified against TASK_15 and source: relation/cycle-breaking bounds, SUA/NFA acyclicity, nat/int tables, and datatype symmetry-breaking pass; HOLSELFTESTLEVEL=2 Holmake and h4pedant pass; no reopen needed.
+- TASK_15 re-verified against TASK_15 and source: relation/cycle-breaking bounds, SUA/NFA acyclicity, nat/int tables, and datatype symmetry-breaking pass; Holmake, full selftest, and h4pedant pass; no reopen needed.
