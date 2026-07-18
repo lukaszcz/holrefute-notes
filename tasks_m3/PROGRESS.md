@@ -11,9 +11,9 @@
 - TASK_07 — done
 - TASK_08 — done
 - TASK_09 — done
-- TASK_10 — unblocked (not started)
-- TASK_11 — blocked (10)
-- TASK_12 — blocked (10)
+- TASK_10 — done
+- TASK_11 — unblocked (not started)
+- TASK_12 — unblocked (not started)
 - TASK_13 — blocked (12)
 - TASK_14 — blocked (11, 13)
 - TASK_15 — blocked (07, 14)
@@ -39,3 +39,4 @@
 - TASK_07 landed: Kodkodi launcher, batching/cache, SAT solver surface, and gated bridge round-trips verified; Holmake, full selftest, and h4pedant passed.
 - TASK_08 landed: static theory support and naming invariants verified against TASK_08; Holmake, full selftest, h4pedant, and upto-parallel passed.
 - TASK_09 re-verified and landed: source and TASK_09 acceptance criteria are satisfied; Holmake, the full selftest executable, and h4pedant passed.
+- TASK_10 landed: selector/discriminator synthesis, case and record handling, built-ins, numerals, sets, ersatz mapping, and cardinality tests satisfy TASK_10; level-2 selftest and h4pedant passed.
