@@ -12,7 +12,7 @@
 - TASK_08 — done
 - TASK_09 — done
 - TASK_10 — done
-- TASK_11 — done
+- TASK_11 — unblocked (in progress)
 - TASK_12 — unblocked (not started)
 - TASK_13 — blocked (12)
 - TASK_14 — blocked (11, 13)
@@ -26,7 +26,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m3/TASK_12.md
+.agent-files/tasks_m3/TASK_11.md
 
 ## 3. Completion log
 
@@ -40,4 +40,4 @@
 - TASK_08 landed: static theory support and naming invariants verified against TASK_08; Holmake, full selftest, h4pedant, and upto-parallel passed.
 - TASK_09 re-verified and landed: source and TASK_09 acceptance criteria are satisfied; Holmake, the full selftest executable, and h4pedant passed.
 - TASK_10 landed: selector/discriminator synthesis, case and record handling, built-ins, numerals, sets, ersatz mapping, and cardinality tests satisfy TASK_10; level-2 selftest and h4pedant passed.
-- TASK_11 re-verified and landed: source and TASK_11 acceptance criteria are satisfied, including the exact M3 pass order, skolem protocol, axiom handling, and golden forms; Holmake, the full selftest executable, and h4pedant passed.
+- TASK_11 landed then re-opened: definition-side constructor destruction does not match the source careful rule (it never permits the value-variable/non-variable LHS path); Holmake, full selftest, and h4pedant pass.
