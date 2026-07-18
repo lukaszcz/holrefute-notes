@@ -41,4 +41,4 @@
 - TASK_09 re-verified and landed: source and TASK_09 acceptance criteria are satisfied; Holmake, the full selftest executable, and h4pedant passed.
 - TASK_10 landed: selector/discriminator synthesis, case and record handling, built-ins, numerals, sets, ersatz mapping, and cardinality tests satisfy TASK_10; level-2 selftest and h4pedant passed.
 - TASK_11 landed then re-opened: source-matched constructor destruction still misses the required careful value-variable/non-variable LHS path; Holmake, full selftest, and h4pedant pass.
-- TASK_12 re-verified and landed: scope enumeration, card repair, offsets, facto pairs, mono partition, and JVM-free tests satisfy TASK_12; level-2 Holmake/selftest and h4pedant pass.
+- TASK_12 re-verified and landed: scope enumeration, card repair, offsets, facto pairs, mono partition, and JVM-free tests satisfy TASK_12; Holmake, full selftest, and h4pedant pass.
