@@ -40,4 +40,4 @@
 - TASK_08 landed: static theory support and naming invariants verified against TASK_08; Holmake, full selftest, h4pedant, and upto-parallel passed.
 - TASK_09 re-verified and landed: source and TASK_09 acceptance criteria are satisfied; Holmake, the full selftest executable, and h4pedant passed.
 - TASK_10 landed: selector/discriminator synthesis, case and record handling, built-ins, numerals, sets, ersatz mapping, and cardinality tests satisfy TASK_10; level-2 selftest and h4pedant passed.
-- TASK_11 re-verified: preprocessing pass list, skolem protocol, axiom handling, and golden-form tests satisfy TASK_11; Holmake, full selftest, and h4pedant passed.
+- TASK_11 re-verified against TASK_11 and source: preprocessing pass list, skolem protocol, axiom handling, and golden-form tests satisfy the acceptance criteria; Holmake and h4pedant pass (full selftest previously green).
