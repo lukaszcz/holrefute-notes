@@ -42,4 +42,4 @@
 - TASK_10 landed: selector/discriminator synthesis, case and record handling, built-ins, numerals, sets, ersatz mapping, and cardinality tests satisfy TASK_10; level-2 selftest and h4pedant passed.
 - TASK_11 landed then re-opened: source-matched constructor destruction still misses the required careful value-variable/non-variable LHS path; Holmake, full selftest, and h4pedant pass.
 - TASK_12 re-verified against TASK_12 and source: scope enumeration, card repair, offsets, facto pairs, and mono partition pass; HOLSELFTESTLEVEL=2 Holmake (selftest/theory-tests) and h4pedant pass.
-- TASK_13 re-verified against TASK_13 and the Nitpick source ports: peephole constructors/codecs, representation arithmetic/order, fixed-scope selection, and curried relation preservation pass; Holmake, level-2 selftest/theory-tests, and h4pedant pass.
+- TASK_13 re-verified against TASK_13 and the Nitpick source ports: all smart constructors/codecs, representation arithmetic/order/selection, fixed-scope schemas, and HOL4 curried relation preservation are implemented; Holmake, full selftest, and h4pedant pass.
