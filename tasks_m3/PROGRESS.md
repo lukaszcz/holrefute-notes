@@ -15,8 +15,8 @@
 - TASK_11 — done
 - TASK_12 — done
 - TASK_13 — done
-- TASK_14 — unblocked (not started)
-- TASK_15 — blocked (07, 14)
+- TASK_14 — done
+- TASK_15 — unblocked (not started)
 - TASK_16 — blocked (15)
 - TASK_17 — blocked (16)
 - TASK_18 — blocked (17)
@@ -26,7 +26,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m3/TASK_14.md
+.agent-files/tasks_m3/TASK_15.md
 
 ## 3. Completion log
 
@@ -43,3 +43,4 @@
 - TASK_11 landed after re-open: source-matched constructor destruction, including the careful value-variable/non-variable LHS path, satisfies TASK_11; Holmake, full selftest, and h4pedant pass.
 - TASK_12 re-verified against TASK_12 and source: scope enumeration, card repair, offsets, facto pairs, and mono partition pass; HOLSELFTESTLEVEL=2 Holmake (selftest/theory-tests) and h4pedant pass.
 - TASK_13 re-verified against TASK_13 and the Nitpick source ports: all smart constructors/codecs, representation arithmetic/order/selection, fixed-scope schemas, and HOL4 curried relation preservation are implemented; Holmake, level-2 selftest/theory-tests, and h4pedant pass.
+- TASK_14 landed: nut IR/term translation, sound/unsound representation and Triad handling, name renaming, and JVM-free goldens satisfy TASK_14; level-2 Holmake/selftests and h4pedant pass.
