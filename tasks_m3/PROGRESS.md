@@ -38,4 +38,4 @@
 - TASK_06 landed: source-matched Kodkodi parser markers/grammar, UNSAT ordering, transcripts, stderr filtering, and strict finite-instance parsing verified; Holmake, selftest, and h4pedant passed.
 - TASK_07 landed: Kodkodi launcher, batching/cache, SAT solver surface, and gated bridge round-trips verified; Holmake, full selftest, and h4pedant passed.
 - TASK_08 landed: static theory support and naming invariants verified against TASK_08; Holmake, full selftest, h4pedant, and upto-parallel passed.
-- TASK_09 re-verified and landed: source and TASK_09 acceptance criteria are satisfied; the table-zoo tests passed HOLSELFTESTLEVEL=2 Holmake and h4pedant.
+- TASK_09 re-verified and landed: source and TASK_09 acceptance criteria are satisfied; Holmake, the full selftest executable, and h4pedant passed.
