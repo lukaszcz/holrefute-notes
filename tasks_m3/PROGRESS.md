@@ -17,8 +17,8 @@
 - TASK_13 — done
 - TASK_14 — done
 - TASK_15 — done
-- TASK_16 — unblocked (in progress)
-- TASK_17 — blocked (16)
+- TASK_16 — done
+- TASK_17 — unblocked (not started)
 - TASK_18 — blocked (17)
 - TASK_19 — blocked (18)
 - TASK_20 — blocked (19)
@@ -26,7 +26,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m3/TASK_16.md
+.agent-files/tasks_m3/TASK_17.md
 
 ## 3. Completion log
 
@@ -45,3 +45,4 @@
 - TASK_13 re-verified against TASK_13 and the Nitpick source ports: all smart constructors/codecs, representation arithmetic/order/selection, fixed-scope schemas, and HOL4 curried relation preservation are implemented; Holmake, level-2 selftest/theory-tests, and h4pedant pass.
 - TASK_14 re-verified against TASK_14 and source: nut IR/term translation, sound/unsound representation and Triad handling, name renaming, M4 closure stubs, and JVM-free goldens satisfy all acceptance criteria; level-2 Holmake/selftests and h4pedant pass.
 - TASK_15 re-verified against TASK_15 and current Kodkod source: bounds, SUA/NFA acyclicity, nat/int tables, datatype symmetry-breaking, retry, shared offsets, and JVM-free goldens pass; Holmake, full selftest.exe, and h4pedant pass; no reopen needed.
+- TASK_16 landed: translation goldens, conservative FINITE handling, binary-relation cases, problem assembly recovery, configured Kodkodi end-to-end tests, level-2 Holmake, and h4pedant pass.
