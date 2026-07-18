@@ -12,10 +12,10 @@
 - TASK_08 — done
 - TASK_09 — done
 - TASK_10 — done
-- TASK_11 — unblocked (in progress)
+- TASK_11 — done
 - TASK_12 — done
 - TASK_13 — done
-- TASK_14 — blocked (11)
+- TASK_14 — unblocked (not started)
 - TASK_15 — blocked (07, 14)
 - TASK_16 — blocked (15)
 - TASK_17 — blocked (16)
@@ -26,7 +26,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m3/TASK_11.md
+.agent-files/tasks_m3/TASK_14.md
 
 ## 3. Completion log
 
@@ -40,6 +40,6 @@
 - TASK_08 landed: static theory support and naming invariants verified against TASK_08; Holmake, full selftest, h4pedant, and upto-parallel passed.
 - TASK_09 re-verified and landed: source and TASK_09 acceptance criteria are satisfied; Holmake, the full selftest executable, and h4pedant passed.
 - TASK_10 landed: selector/discriminator synthesis, case and record handling, built-ins, numerals, sets, ersatz mapping, and cardinality tests satisfy TASK_10; level-2 selftest and h4pedant passed.
-- TASK_11 landed then re-opened: source-matched constructor destruction still misses the required careful value-variable/non-variable LHS path; Holmake, full selftest, and h4pedant pass.
+- TASK_11 landed after re-open: source-matched constructor destruction, including the careful value-variable/non-variable LHS path, satisfies TASK_11; Holmake, full selftest, and h4pedant pass.
 - TASK_12 re-verified against TASK_12 and source: scope enumeration, card repair, offsets, facto pairs, and mono partition pass; HOLSELFTESTLEVEL=2 Holmake (selftest/theory-tests) and h4pedant pass.
 - TASK_13 re-verified against TASK_13 and the Nitpick source ports: all smart constructors/codecs, representation arithmetic/order/selection, fixed-scope schemas, and HOL4 curried relation preservation are implemented; Holmake, level-2 selftest/theory-tests, and h4pedant pass.
