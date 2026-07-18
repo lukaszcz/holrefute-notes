@@ -21,8 +21,8 @@
 - TASK_17 — done
 - TASK_18 — done
 - TASK_19 — done
-- TASK_20 — unblocked (not started)
-- TASK_21 — blocked (20)
+- TASK_20 — done
+- TASK_21 — unblocked (not started)
 
 ## 2. Next unblocked task
 
@@ -49,3 +49,4 @@
 - TASK_17 landed: model reconstruction, markers, structured reports, certification protocol, formatter snapshots, full selftest, Holmake, and h4pedant pass.
 - TASK_18 re-verified and landed: the model-finder driver, sound/unsound batching, deadline and certainty protocols, backend registration, `Refute.nitpick`, not-configured/preset pins, and the gated certified end-to-end smoke pass satisfy TASK_18; level-2 Holmake, full configured selftest, h4pedant, and MiniSat JNI preflight pass.
 - TASK_19 landed: the level-gated MF acceptance corpus, MiniSat_JNI full run, SAT4J smoke subset, certification pins, and clean no-Kodkodi skip path satisfy TASK_19; configured and unconfigured level-2 selftests and h4pedant pass.
+- TASK_20 landed: QC-vs-MF differential, MF soundness, theory-hygiene, and interrupt-cleanup suites satisfy TASK_20; configured level-2 Holmake/theory-tests and h4pedant pass, with source-gated no-Kodkodi skips verified.
