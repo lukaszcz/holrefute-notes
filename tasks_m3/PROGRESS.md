@@ -12,7 +12,7 @@
 - TASK_08 — done
 - TASK_09 — done
 - TASK_10 — done
-- TASK_11 — unblocked (not started)
+- TASK_11 — done
 - TASK_12 — unblocked (not started)
 - TASK_13 — blocked (12)
 - TASK_14 — blocked (11, 13)
@@ -26,7 +26,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m3/TASK_10.md
+.agent-files/tasks_m3/TASK_12.md
 
 ## 3. Completion log
 
@@ -40,3 +40,4 @@
 - TASK_08 landed: static theory support and naming invariants verified against TASK_08; Holmake, full selftest, h4pedant, and upto-parallel passed.
 - TASK_09 re-verified and landed: source and TASK_09 acceptance criteria are satisfied; Holmake, the full selftest executable, and h4pedant passed.
 - TASK_10 landed: selector/discriminator synthesis, case and record handling, built-ins, numerals, sets, ersatz mapping, and cardinality tests satisfy TASK_10; level-2 selftest and h4pedant passed.
+- TASK_11 landed: preprocessing pass list, skolem protocol, axiom handling, and golden-form tests satisfy TASK_11; Holmake, full selftest, and h4pedant passed.
