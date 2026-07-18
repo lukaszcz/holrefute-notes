@@ -18,15 +18,15 @@
 - TASK_14 — done
 - TASK_15 — done
 - TASK_16 — done
-- TASK_17 — unblocked (not started)
-- TASK_18 — blocked (17)
+- TASK_17 — done
+- TASK_18 — unblocked (not started)
 - TASK_19 — blocked (18)
 - TASK_20 — blocked (19)
 - TASK_21 — blocked (20)
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m3/TASK_17.md
+.agent-files/tasks_m3/TASK_18.md
 
 ## 3. Completion log
 
@@ -46,3 +46,4 @@
 - TASK_14 re-verified against TASK_14 and source: nut IR/term translation, sound/unsound representation and Triad handling, name renaming, M4 closure stubs, and JVM-free goldens satisfy all acceptance criteria; level-2 Holmake/selftests and h4pedant pass.
 - TASK_15 re-verified against TASK_15 and current Kodkod source: bounds, SUA/NFA acyclicity, nat/int tables, datatype symmetry-breaking, retry, shared offsets, and JVM-free goldens pass; Holmake, full selftest.exe, and h4pedant pass; no reopen needed.
 - TASK_16 landed: translation goldens, conservative FINITE handling, binary-relation cases, problem assembly recovery, configured Kodkodi end-to-end tests, level-2 Holmake, and h4pedant pass.
+- TASK_17 landed: model reconstruction, markers, structured reports, certification protocol, formatter snapshots, full selftest, Holmake, and h4pedant pass.
