@@ -26,7 +26,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m3/TASK_20.md
+.agent-files/tasks_m3/TASK_21.md
 
 ## 3. Completion log
 
