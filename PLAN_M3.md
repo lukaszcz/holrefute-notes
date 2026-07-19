@@ -108,7 +108,7 @@ still pins this (§13.5).
 | # | Decision | Choice |
 |---|----------|--------|
 | M3-D1 | Orchestration seam | **Per-backend gate**: `Refute_Core.preprocess` keeps only backend-agnostic work (assumption folding, monomorphization over rf types) as the shared pass; the QC-specific artifacts (normalized/quantifier-expanded goal, EVAL-executability verdict with reasons) become per-instance *data*. Each backend declares the form it consumes: QC backends require a positive executability verdict (reason strings unchanged — selftests assert them); MF consumes the pre-normalization `original` goal and ignores the gate. `NotExecutable` no longer short-circuits `refute_problem`; it excludes only the QC backends from the race. Rejected: moving preprocess wholly into QC backends (larger refactor of working code, recreates the gate one level down); an MF-only `run_raw` bypass (two parallel backend interfaces, gate suppression through the back door). |
-| M3-D2 | Race verdicts | **Genuine-decisive**: a backend result wins the race iff it contains a counterexample with certainty `Genuine` or `QuasiGenuine` (or `abort_potential` is set, in which case any counterexample is decisive). Potential-only results are recorded and the race continues; if all backends finish with only Potential results, the merged outcome reports the best (by certainty, then backend weight). Matches Nitpick's and Quickcheck's own keep-searching-after-potential semantics; a fast unsound MF hit can no longer suppress a certified QC counterexample. Rejected: any-cex-decisive (current behavior, contradicts both tools' semantics), a config knob (duplicates `abort_potential`). |
+| M3-D2 | Race verdicts | **Reachable-certainty decisive**: a backend result wins the race iff its best certainty reaches the maximum declared reachable by any selected backend (or `abort_potential` is set, in which case any nonempty counterexample result is decisive). Legacy backend registrations conservatively declare `Genuine`; precise backends may register a configuration- and instance-sensitive ceiling. This degenerates to Genuine-only whenever any selected backend may return Genuine, including an uncertified but genuine MF model. Potential-only results are recorded and merged by certainty and backend weight if no result reaches the ceiling. See `PLAN_M3_RACE.md`. |
 | M3-D3 | Preproc scope | **Specialization and boxing/uncurrying deferred to M4** (binarization already M4). Verified safe: `specialize=false`/`box=false` are supported Isabelle configurations — option-gated identity passes; grep-verified zero `FunBox`/`PairBox`/`special_prefix` dependence in nut/rep/kodkod [m3-preproc §4, §9]. The M3 pipeline is exactly Isabelle's under that configuration (§8). The `mf.specialize`/`mf.box` config fields exist from day one; setting the unimplemented value raises a clear "not implemented until M4" error. Cost accepted: function/pair scopes are full products in M3 (slower HO goals, honest `skipped scopes` reporting — never wrong answers). |
 | M3-D4 | Scope strategy without mono | **Fundamental-mono shortcut**: port Isabelle's actual decision structure minus one disjunct — user `mono` override *orelse* `is_type_fundamentally_monotonic` (datatypes/records/numbers, TypeBase recognizers only) *orelse* the calculus **stubbed to `false`** (Isabelle's own timeout path, nitpick.ML:363). Only type variables become extra Cartesian scope factors; all choices here are sound (mono never enters the genuineness formula — [m3-scope-rep-nut §3]). Card default stays `1-10`; the `skipped > 0` warning is kept. M4 is purely additive: the calculus module replaces the stub; nothing is reverted, no test re-pinning. Rejected: no-mono-at-all (postpones recognizers M4 needs anyway, 10–1000× more scopes for nothing), all-mono/Auto_Try default (incomplete; overridden by M4). |
 | M3-D5 | Non-theory term elements | **Reserved free variables** for both pipeline-fabricated constants (synthesized selectors/discriminators `refute$sel<n>$C`/`refute$is$C`, skolems `refute$sk<k>@<j>$x`, internal numerals) and model display markers (`?` unknown, `…` unrepresented, `_` irrelevant, `a1,a2,…` fake atoms), owned by **one smart-constructor module** (`Refute_ModelFinder_Names`, inside `Refute_ModelFinder_HOL`) porting Nitpick's prefix/`name_sep` discipline verbatim so `is_sel`/`is_skolem_name`/`sel_no_from_name`/`original_name` port 1:1, plus a variant-renaming pass that renames colliding goal variables first. Zero theory footprint; every HOL term utility works; certification interplay is automatic (a marker variable blocks EVAL ⇒ Potential falls out for free — precedent `Refute_Cert.sml:39`). Rejected: static constant families (cannot carry per-constructor identity in the name; markers leak into copy-pasted terms), a wrapper IR (duplicates term utilities across the whole pipeline). |
@@ -526,17 +526,28 @@ must stay green unchanged.
 
 ### 5.2 Race semantics (M3-D2)
 
-`decisive` becomes certainty-aware:
+`decisive` compares the result with the static reachable-certainty ceiling
+computed over the selected backend registrations:
 
 ```sml
-fun decisive cfg (Counterexample cs) =
-      #abort_potential cfg orelse
-      List.exists (fn c => #certainty c <> Potential …) cs
-  | decisive _ _ = false
+fun decisive cfg ceiling (Counterexample cs) =
+      not (null cs) andalso
+      (#abort_potential cfg orelse
+       (case best_certainty cs of
+            SOME certainty =>
+              certainty_rank certainty >= certainty_rank ceiling
+          | NONE => false))
+  | decisive _ _ _ = false
 ```
 
-(`Potential`-only results are stored in the job ref as today.) Outcome
-merging when no decisive result: if any job holds a counterexample,
+Each backend ceiling is a function of the actual config and instance list.
+`register_backend` supplies the conservative default `Genuine`;
+`register_backend_with_ceiling` permits a tighter declaration without
+changing the backend record or breaking existing registrations.  A ceiling
+is an upper-bound contract: overestimates only miss a short-circuit, whereas
+underestimates can suppress a stronger result.  (`Potential`-only results
+are stored in the job ref as today.)  Outcome merging when no decisive
+result: if any job holds a counterexample,
 report the best list (certainty rank Genuine > QuasiGenuine >
 Potential, ties by backend weight); else the existing
 NoCounterexample/Unknown rules (§3.6). The QC backends already only
@@ -785,6 +796,9 @@ pure ML); the regression guards against future drift.
 - Poly-gating unchanged; non-Poly builds see none of this.
 
 ## 15. Implementation order (bisectable, single PR)
+
+The reachable-certainty refinement of step 1 is implemented in the order
+recorded in `PLAN_M3_RACE.md` §8.
 
 1. **Front-end restructure** (D1 + D2 + D6, §5) with QC-only
    regression green — the riskiest refactor lands first, alone.

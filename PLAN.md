@@ -80,6 +80,22 @@ Enforced by `theory_tests` export-cleanliness regressions.
 | M3-D6 | `expect` granularity | Core `expectation` refined: `ExpectCex` plus `ExpectGenuine \| ExpectQuasiGenuine \| ExpectPotential`, checked against the best counterexample's certainty — one mechanism for all backends; QC's ad-hoc genuine-certified assertion becomes declarative |
 | M3-D7 | Kodkodi invocation | Own launcher: `HOL4_KODKODI` = component directory; `Refute_Forl` builds the JVM argv itself (classpath of the four 1.5.7 jars, `-Djava.library.path=$HOL4_KODKODI/jni/<platform>`, main class `isabelle.kodkodi.Kodkodi`); java from `HOL4_JAVA_EXECUTABLE`/`$JAVA_HOME`/PATH; `HOL4_KODKODI_EXEC` overrides verbatim. Unix-only (`Unix.execute` for exit codes + child kill); `is_configured` lazy/memoized, never execs at build time. Rationale: the component's `bin/kodkodi` requires `$ISABELLE_TOOL` and fails outside Isabelle |
 
+### 1.4 M4 owner decisions (settled 2026-07-19; details in `PLAN_M4.md`)
+
+| # | Decision | Choice |
+|---|----------|--------|
+| M4-D1 | MF type variables | Native tyvars: MF consumes the pre-monomorphization goal (backends declare `MonoInstances \| PolyOriginal`); tyvars get card rows and mono-fused scope blocks; fake-atom display; certification preserved by cert-side rf-instantiation of fake atoms (sound for pure tyvars by cardinality transfer). Restores the mono calculus's scope-fusion payoff, vacuous under rf-instantiation. `merge_type_vars` a recorded follow-on |
+| M4-D2 | Mono SAT solver | Port Isabelle's Prop_Logic subset + cdclite (~350 lines, in-process) as `Refute_PropSat` — the effective upstream default (dptsat is gone); JVM-free unit-testable. Rejected: HolSat external minisat, naive DPLL |
+| M4-D3 | Finitization trust | Fix the `do_notin_mtype_fv` A-atom concreteness bug (contradicts JAR 2011 Def 6.3 and the file's own V-case; fix is conservative) with citation + regression; keep Isabelle-parity verdicts — calculus-driven smart finitization yields Genuine (`sound_finitizes` counts user-forced entries only) |
+| M4-D4 | Retyped constants (binarize/box) | Reserved-variable replacement extending M3-D5: kernel-illegal retyped constant occurrences become reserved free variables carrying the original name; legal instances retype normally. Rejected: nut-layer retyping, real theory constant families |
+| M4-D5 | Binarize trigger | Ship Suc-free restatements of common list/arith equations in `refuteTheory` (Isabelle's own Nitpick.thy device) so `binary_ints = smart` fires despite HOL4's pervasive SUC-pattern definitions |
+| M4-D6 | Mutual (co)inductive groups | Joint unrolling now (owner override of refuse-first): shared group iterator, lockstep equations substituting every member, per-member ubfp/lbfp bounds, joint wf over a sum-typed relation; star trick restricted to singleton groups. Designed new code — Isabelle never faces mutual groups (sum-typed package reduction) |
+| M4-D7 | Coinductive recognition | Patch CoIndDefLib with a coinduction ThmSetData registry mirroring `IndDefLib.export_rule_induction` (~20 lines at the prepared hook site); whole-tree rebuild gives complete coverage. Rejected: name-convention harvest |
+| M4-D8 | Codata registrations | Lazy load-time table in `Refute_ModelFinder_HOL` keyed `{Thy,Tyop}` + session-level `register_codatatype` API; built-ins `llist`, `ltree`, `itree`, `itreeTau`. `stream` dropped (type abbreviation `:num -> 'a`, unregistrable — §3.5 amended). Rejected: theory-data registry (would force coalgebras ancestry and persist Refute data into user theories) |
+| M4-D9 | Typedefs | `register_typedef {ty, abs, rep, absrep_thm}` + detection guard degrading goals over unregistered typedefs' Rep/Abs to Unknown (closes a spurious-Genuine hole); DB harvest deferred to M5 |
+| M4-D10 | Multi-model semantics | Global budgets threaded through the instance fold (`max_genuine = N` means N total); any Genuine — including certification-promoted unsound models — zeroes the potential budget and drops unsound problems (upstream's rule extended to the certification path) |
+| M4-D11 | Acceptance corpus | Hotel_Nits ported (pinned cards); re-baseline policy for Isabelle's flagged "unfortunate" potential verdicts (loosened expectation only there; semantic potentials stay pinned); full ~320-invocation subset at 30 s/case, HOLSELFTESTLEVEL=2, re-tiering only if wall time exceeds ~10 min |
+
 ## 2. Research ground truth (what we are cloning)
 
 > **Full research reports**: the complete investigation reports this
@@ -581,9 +597,12 @@ Deviations forced or enabled by HOL4:
   `optimized_record_get/update` path keys off `TypeBase.fields_of`.
 - **Codatatypes**: no codatatype package exists; ship a registration
   API `register_codatatype {ty, constructors, ...}` (Nitpick has the
-  same API) with built-in registrations for `llist`, `stream`,
-  `ltree`, `itree` (constructor sets from `src/coalgebras`);
-  coinductive predicates via `Hol_coreln` registries.
+  same API) with built-in registrations for `llist`, `ltree`,
+  `itree`, `itreeTau` (constructor sets from `src/coalgebras`;
+  amended 2026-07-19 per M4-D8 — `stream` was listed originally but
+  is a type abbreviation `:num -> 'a`, not a type operator, and is
+  unregistrable by construction); coinductive predicates via the
+  CoIndDefLib coinduction registry added in M4 (M4-D7).
 - **Quotients**: `src/quotient` registration → `optimized_quot_type_axioms`
   analog using the stored equivalence theorem.
 - **Words/fcp**: `:'a word` with known `dimindex` is an exact finite

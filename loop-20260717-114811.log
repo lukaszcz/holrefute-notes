@@ -1,0 +1,204 @@
+Tasks dir: .agent-files/tasks_m3
+
+-------------------------------------------------------------
+                Step 1  (2026-07-17 11:48:11)                
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m3/TASK_01.md
+
+Selected task: .agent-files/tasks_m3/TASK_01.md
+
+Implemented and committed TASK_01.
+
+Key changes:
+- Split shared preprocessing from per-instance QC normalization/gating.
+- Added `qc_gate` to instances.
+- Added `ExecutableGoal | AnyGoal` backend requirements.
+- Updated orchestration to exclude only gated QC backends and merge reasons.
+- Updated public signatures and QC backend declarations.
+- Added gate-merging, tracing, public API, and `AnyGoal` stub tests.
+
+Validation:
+- `Holmake` passed.
+- Full level-2 selftest corpus passed.
+- `bin/build -t --seq=tools/sequences/upto-parallel` passed.
+- `h4pedant` passed.
+
+Commit: `5946d3299 HolRefute: split QC preprocessing gate`
+
+-------------------------------------------------------------
+                Step 2  (2026-07-17 12:13:27)                
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m3/TASK_02.md
+
+Selected task: .agent-files/tasks_m3/TASK_02.md
+
+Implemented and committed TASK_02.
+
+Key changes:
+- Certainty-aware backend racing and Potential-result merging.
+- Refined expectation constructors and certainty checks.
+- QC corpus migrated to `ExpectGenuine`.
+- Added racing, merge-order, and expectation selftests.
+- Updated public signature exports.
+
+Validation passed:
+- `HOLSELFTESTLEVEL=2 Holmake -C src/HolRefute`
+- Full QC selftests and theory tests
+- `tools/h4pedant/h4pedant src/HolRefute`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+
+Commit: `4dd5e164c HolRefute: make backend races certainty-aware`
+
+-------------------------------------------------------------
+                Step 3  (2026-07-17 12:29:41)                
+-------------------------------------------------------------
+
+.agent-files/tasks_m3/TASK_03.md
+
+Selected task: .agent-files/tasks_m3/TASK_03.md
+
+Implemented and committed TASK_03.
+
+- Added `mf_config`, defaults, validation, and all updaters.
+- Added `show_config` MF output.
+- Re-exported through `Refute.sig` / `Refute.sml`.
+- Added updater-locality and M4-error tests.
+- Verified HolRefute selftest, `Holmake`, h4pedant, and sanity build.
+
+Commit: `0c673c2db HolRefute: add model-finder configuration`
+
+-------------------------------------------------------------
+                Step 4  (2026-07-17 12:55:12)                
+-------------------------------------------------------------
+
+.agent-files/tasks_m3/TASK_04.md
+
+Selected task: .agent-files/tasks_m3/TASK_04.md
+
+Implemented and committed as `776437ba6` (`HolRefute: add model-finder utilities`).
+
+Added:
+- `src/HolRefute/Refute_ModelFinder_Util.sml`
+- JVM-free arithmetic, combinatorics, and lookup tests in `src/HolRefute/selftest.sml`
+
+Verified:
+- HolRefute compilation and full selftest pass
+- `bin/build -t --seq=tools/sequences/upto-parallel` passes
+- `h4pedant` and `git diff --check` clean
+
+Unrelated pre-existing untracked dotfiles remain untouched.
+
+-------------------------------------------------------------
+                Step 5  (2026-07-17 13:28:21)                
+-------------------------------------------------------------
+
+.agent-files/tasks_m3/TASK_04.md
+
+Selected task: .agent-files/tasks_m3/TASK_04.md
+
+Implemented and committed as `776437ba6` (`HolRefute: add model-finder utilities`).
+
+Validation passed:
+- `HOLSELFTESTLEVEL=2 ./selftest.exe`
+- `HOLSELFTESTLEVEL=2 Holmake`
+- `tools/h4pedant/h4pedant src/HolRefute`
+- `git show --check HEAD`
+
+-------------------------------------------------------------
+                Step 6  (2026-07-17 13:34:12)                
+-------------------------------------------------------------
+
+.agent-files/tasks_m3/TASK_05.md
+
+Selected task: .agent-files/tasks_m3/TASK_05.md
+
+Implemented and committed TASK_05.
+
+Highlights:
+- Added complete FORL AST, folds, helpers, and streaming `.kki` serializer.
+- Added injectable deterministic headers and production timestamp header.
+- Added byte-exact JVM-free golden tests covering all constructors, precedence, bounds, settings, and multi-problem files.
+- Added golden files as selftest dependencies.
+- Verified `Holmake`, level-2 selftests, `h4pedant`, and `upto-parallel` build.
+
+Commit: `54265631b HolRefute: add FORL AST and serializer`
+
+-------------------------------------------------------------
+                Step 7  (2026-07-17 14:03:54)                
+-------------------------------------------------------------
+
+.agent-files/tasks_m3/TASK_06.md
+
+Selected task: .agent-files/tasks_m3/TASK_06.md
+
+Implemented and committed TASK_06.
+
+Highlights:
+- Added Kodkodi instance/output parser and `first_error` filtering.
+- Added outcome/raw-bound types and syntax errors.
+- Added JVM-free SAT, UNSAT, timeout, error, solve-all, and mixed-batch transcripts.
+- Added comprehensive parser selftests.
+
+Validation passed:
+- `Holmake -C src/HolRefute`
+- Full `src/HolRefute/selftest.exe`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant`
+- `git diff --check`
+
+Commit: `031b6f4a5 HolRefute: parse Kodkodi output`
+
+-------------------------------------------------------------
+                Step 8  (2026-07-17 14:26:23)                
+-------------------------------------------------------------
+
+.agent-files/tasks_m3/TASK_07.md
+
+Selected task: .agent-files/tasks_m3/TASK_07.md
+
+Error: Failed to create bridge sockets after 5 attempts
+
+-------------------------------------------------------------
+                Step 9  (2026-07-17 14:29:05)                
+-------------------------------------------------------------
+
+.agent-files/tasks_m3/TASK_06.md
+
+Selected task: .agent-files/tasks_m3/TASK_06.md
+
+Implemented and committed the Kodkodi output parser and JVM-free transcript tests.
+
+Highlights:
+- SAT/UNSAT parsing, instances, mixed batches, markers, and `first_error`.
+- Rejects malformed and trailing instance text.
+- Added SAT, UNSAT, timeout, error, and batch transcripts.
+
+Validation passed:
+- `Holmake`
+- `HOLSELFTESTLEVEL=2 ./selftest.exe`
+- `tools/h4pedant/h4pedant src/HolRefute`
+
+Commits:
+- `031b6f4a5` — main parser implementation
+- `414ebf877` — strict trailing-text validation
+
+-------------------------------------------------------------
+                Step 10  (2026-07-17 14:38:53)               
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m3/TASK_07.md
+
+Selected task: .agent-files/tasks_m3/TASK_07.md
+
+Request was aborted
+
+-------------------------------------------------------------
+                Step 11  (2026-07-17 15:35:35)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m3/TASK_07.md
+
+Selected task: .agent-files/tasks_m3/TASK_07.md
+
