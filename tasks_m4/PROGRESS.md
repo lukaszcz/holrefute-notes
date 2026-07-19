@@ -37,4 +37,4 @@
 - TASK_01 — verified input dispatch, naming, polymorphic MF certification, Holmake, selftests (levels 1/2), and h4pedant.
 - TASK_02 — verified standalone PropSat/CDCL, JVM-free tests, Holmake, full selftest, and h4pedant.
 - TASK_03 — verified mtypes, cache repair, Q6 regression, SAT reduction/solver tests, Holmake, full selftest, and h4pedant.
-- TASK_04 — verified traversal, Mono_Nits (68 JVM-free assertions), timeout degradation, scope fusion, driver hookup, Holmake, full selftest, and h4pedant.
+- TASK_04 — reverified traversal, 68 JVM-free Mono_Nits assertions, timeout degradation, scope fusion, driver hookup, Holmake, full selftest, and h4pedant.
