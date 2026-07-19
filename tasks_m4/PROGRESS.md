@@ -2,8 +2,8 @@
 
 ## 1. Task status for each task
 
-- TASK_01 — unblocked (not started)
-- TASK_02 — blocked (on 01)
+- TASK_01 — done
+- TASK_02 — unblocked (not started)
 - TASK_03 — blocked (on 02)
 - TASK_04 — blocked (on 03)
 - TASK_05 — blocked (on 04)
@@ -30,8 +30,8 @@
 
 ## 2. Next unblocked task
 
-TASK_01
+.agent-files/tasks_m4/TASK_02.md
 
 ## 3. Completion log
 
-- No tasks have landed; append one verification line per task as each lands.
+- TASK_01 — verified input dispatch, naming, polymorphic MF certification, Holmake, selftests (levels 1/2), and h4pedant.
