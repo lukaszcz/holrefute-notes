@@ -5,8 +5,8 @@
 - TASK_01 — done
 - TASK_02 — done
 - TASK_03 — done
-- TASK_04 — unblocked (not started)
-- TASK_05 — blocked (on 04)
+- TASK_04 — done
+- TASK_05 — unblocked (not started)
 - TASK_06 — blocked (on 05)
 - TASK_07 — blocked (on 06)
 - TASK_08 — blocked (on 07)
@@ -30,10 +30,11 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m4/TASK_04.md
+.agent-files/tasks_m4/TASK_05.md
 
 ## 3. Completion log
 
 - TASK_01 — verified input dispatch, naming, polymorphic MF certification, Holmake, selftests (levels 1/2), and h4pedant.
 - TASK_02 — verified standalone PropSat/CDCL, JVM-free tests, Holmake, full selftest, and h4pedant.
 - TASK_03 — verified mtypes, cache repair, Q6 regression, SAT reduction/solver tests, Holmake, full selftest, and h4pedant.
+- TASK_04 — verified traversal, Mono_Nits (68 JVM-free assertions), timeout degradation, scope fusion, driver hookup, Holmake, full selftest, and h4pedant.
