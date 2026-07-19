@@ -3,8 +3,8 @@
 ## 1. Task status for each task
 
 - TASK_01 — done
-- TASK_02 — unblocked (not started)
-- TASK_03 — blocked (on 02)
+- TASK_02 — done
+- TASK_03 — unblocked (not started)
 - TASK_04 — blocked (on 03)
 - TASK_05 — blocked (on 04)
 - TASK_06 — blocked (on 05)
@@ -30,8 +30,9 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m4/TASK_02.md
+.agent-files/tasks_m4/TASK_03.md
 
 ## 3. Completion log
 
 - TASK_01 — verified input dispatch, naming, polymorphic MF certification, Holmake, selftests (levels 1/2), and h4pedant.
+- TASK_02 — verified standalone PropSat/CDCL, JVM-free tests, Holmake, full selftest, and h4pedant.
