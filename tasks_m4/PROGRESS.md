@@ -34,5 +34,4 @@ TASK_01
 
 ## 3. Completion log
 
-(ONE line per task, appended as each task lands — state what was
-verified and that Holmake/selftest/h4pedant passed.)
+- No tasks have landed; append one verification line per task as each lands.
