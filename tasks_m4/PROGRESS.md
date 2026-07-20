@@ -20,8 +20,8 @@
 - TASK_16 — done
 - TASK_17 — done
 - TASK_18 — done
-- TASK_19 — unblocked (in progress; reopened: full selftest fails on the exact unregistered-typedef diagnostic)
-- TASK_20 — blocked (on 19; remaining: mark sound-SAT model indices checked)
+- TASK_19 — unblocked (in progress; reopened: level-2 selftest still fails the exact unregistered-typedef Unknown diagnostic)
+- TASK_20 — blocked (on 19; task-specific sound-SAT and solver checks pass, but the full acceptance gate is not green)
 - TASK_21 — blocked (on 20)
 - TASK_22 — blocked (on 21)
 - TASK_23 — blocked (on 22)
@@ -52,5 +52,5 @@
 - TASK_16 — verified cyclic models, bisimulation recheck/verdicts, config unlock, Holmake, selftest, and h4pedant.
 - TASK_17 — verified quotient/typedef APIs, axioms, guard, displays, hygiene tests, Holmake, selftest, and h4pedant.
 - TASK_18 — verified need preprocessing, pinning/overflow/sym-break behavior, config unlock, full level-2 selftest, Holmake, and h4pedant.
-- TASK_19 — reopened: full selftest fails at the exact unregistered-typedef diagnostic; whack/format checks otherwise pass.
-- TASK_20 — reopened: sound-SAT models are not passed to update_checked, so scopes_checked under-counts them.
+- TASK_19 — reopened: level-2 selftest still fails at the exact unregistered-typedef diagnostic; whack/format checks otherwise pass.
+- TASK_20 — blocked on TASK_19; current source passes the sound-SAT checked-scope and solver-selection checks, but the full acceptance gate remains open.
