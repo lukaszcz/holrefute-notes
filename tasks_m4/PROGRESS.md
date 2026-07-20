@@ -13,8 +13,8 @@
 - TASK_09 — done
 - TASK_10 — done
 - TASK_11 — done
-- TASK_12 — unblocked (not started)
-- TASK_13 — blocked (on 12)
+- TASK_12 — done
+- TASK_13 — unblocked (not started)
 - TASK_14 — blocked (on 13)
 - TASK_15 — blocked (on 14)
 - TASK_16 — blocked (on 15)
@@ -30,7 +30,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m4/TASK_12.md
+.agent-files/tasks_m4/TASK_13.md
 
 ## 3. Completion log
 
@@ -44,4 +44,5 @@
 - TASK_08 — reverified bit types and Suc-free restatements, trigger/blocker and reserved-retyping goldens, binarize threading, guarded binary options, theory tests, and h4pedant.
 - TASK_09 — verified bit scope rows, word translation, check_bits, model decoding, serializer and gated end-to-end/overflow tests, binary_ints/bits unlocks, Holmake, full selftest, and h4pedant.
 - TASK_10 — verified fixpoint recognition/tables, cases equations, zero-footprint wf prover/cache tests, refusal reasons, direct-equation pin, Holmake, full selftest, and h4pedant.
-- TASK_11 — verified unroll equations and polarity, reserved iterator naming, iterator scope/repair and display, unlocked/default iter rows, end-to-end pin, Holmake, full selftest, and h4pedant.
+- TASK_11 — reverified unroll equations and polarity, reserved iterator naming, iterator scope/repair and display, unlocked/default iter rows, end-to-end pin, Holmake, full selftest, and h4pedant.
+- TASK_12 — verified TC/inv/O built-ins and mono mtypes, RTC-to-Closure unfolding, star gates, no-iterator scope, nonlinear fallback, config unlock, Holmake, full selftest, and h4pedant.
