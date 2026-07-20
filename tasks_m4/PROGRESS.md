@@ -10,7 +10,7 @@
 - TASK_06 — done
 - TASK_07 — done
 - TASK_08 — done
-- TASK_09 — unblocked (not started)
+- TASK_09 — unblocked (in progress)
 - TASK_10 — blocked (on 09)
 - TASK_11 — blocked (on 10)
 - TASK_12 — blocked (on 11)
@@ -41,4 +41,4 @@
 - TASK_05 — verified smart datatype finitization, facto-sensitive scopes, sound_finitizes/hints, config unlock, HOLSELFTESTLEVEL=2 Holmake, and h4pedant.
 - TASK_06 — verified specialization pass, reserved-name/config unlock tests, HOLSELFTESTLEVEL=2 Holmake, and h4pedant.
 - TASK_07 — reverified uncurry/boxing goldens, card transfer, funbox/pairbox theory pins, unlocked smart box config, HOLSELFTESTLEVEL=2 Holmake/theory tests, downstream-generic scan, and h4pedant.
-- TASK_08 — verified bit types and Suc-free restatements, trigger/blocker and reserved-retyping goldens, binarize threading, guarded binary options, clean HOLSELFTESTLEVEL=2 Holmake/theory tests, and h4pedant.
+- TASK_08 — reverified bit types and Suc-free restatements, trigger/blocker and reserved-retyping goldens, binarize threading, guarded binary options, theory tests, and h4pedant; TASK_09 backend work is in progress separately.
