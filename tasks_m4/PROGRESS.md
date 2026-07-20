@@ -20,7 +20,7 @@
 - TASK_16 — done
 - TASK_17 — done
 - TASK_18 — done
-- TASK_19 — unblocked (in progress; reopened: add an end-to-end whack smoke with a whacked goal constant/free variable)
+- TASK_19 — unblocked (in progress; reopened: gated smoke must whack a goal constant/free variable)
 - TASK_20 — blocked (on 19; implementation needs acceptance verification)
 - TASK_21 — blocked (on 20)
 - TASK_22 — blocked (on 21)
@@ -52,4 +52,4 @@
 - TASK_16 — verified cyclic models, bisimulation recheck/verdicts, config unlock, Holmake, selftest, and h4pedant.
 - TASK_17 — verified quotient/typedef APIs, axioms, guard, displays, hygiene tests, Holmake, selftest, and h4pedant.
 - TASK_18 — verified need preprocessing, pinning/overflow/sym-break behavior, config unlock, full level-2 selftest, Holmake, and h4pedant.
-- TASK_19 — reopened after verification: format and builds pass, but the end-to-end whack smoke does not exercise a whacked constant in the goal; add that goal/free-variable coverage.
+- TASK_19 — re-verified against source: format/unit whack checks pass, but gated smoke only whacks an eval term; add goal constant/free-variable coverage.
