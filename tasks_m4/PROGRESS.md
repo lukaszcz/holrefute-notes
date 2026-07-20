@@ -14,8 +14,8 @@
 - TASK_10 — done
 - TASK_11 — done
 - TASK_12 — done
-- TASK_13 — unblocked (in progress)
-- TASK_14 — blocked (on 13)
+- TASK_13 — done
+- TASK_14 — unblocked (not started)
 - TASK_15 — blocked (on 14)
 - TASK_16 — blocked (on 15)
 - TASK_17 — blocked (on 16)
@@ -30,7 +30,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m4/TASK_13.md
+.agent-files/tasks_m4/TASK_14.md
 
 ## 3. Completion log
 
@@ -46,3 +46,4 @@
 - TASK_10 — verified fixpoint recognition/tables, cases equations, zero-footprint wf prover/cache tests, refusal reasons, direct-equation pin, Holmake, full selftest, and h4pedant.
 - TASK_11 — reverified unroll equations and polarity, reserved iterator naming, iterator scope/repair and display, unlocked/default iter rows, end-to-end pin, Holmake, full selftest, and h4pedant.
 - TASK_12 — verified TC/inv/O built-ins and mono mtypes, RTC-to-Closure unfolding, star gates, no-iterator scope, nonlinear fallback, config unlock, Holmake, full selftest, and h4pedant.
+- TASK_13 — verified joint mutual-group recognition, wf/direct equations, shared-iterator unrolling and bounds, polarity, polymorphic marker hygiene, iterator-row selection/repair, star skip, gated end-to-end/soundness tests, Holmake, full selftest, and h4pedant.
