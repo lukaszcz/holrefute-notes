@@ -21,7 +21,7 @@
 - TASK_17 — done
 - TASK_18 — done
 - TASK_19 — done
-- TASK_20 — unblocked (in progress; remaining: hoist update_checked over sound-SAT models)
+- TASK_20 — unblocked (in progress; remaining: mark sound-SAT model indices checked)
 - TASK_21 — blocked (on 20)
 - TASK_22 — blocked (on 21)
 - TASK_23 — blocked (on 22)
