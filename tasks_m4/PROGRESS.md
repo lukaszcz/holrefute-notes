@@ -47,4 +47,4 @@
 - TASK_11 — reverified unroll equations and polarity, reserved iterator naming, iterator scope/repair and display, unlocked/default iter rows, end-to-end pin, Holmake, full selftest, and h4pedant.
 - TASK_12 — verified TC/inv/O built-ins and mono mtypes, RTC-to-Closure unfolding, star gates, no-iterator scope, nonlinear fallback, config unlock, Holmake, full selftest, and h4pedant.
 - TASK_13 — verified joint mutual-group recognition, wf/direct equations, shared-iterator unrolling and bounds, polarity, polymorphic marker hygiene, iterator-row selection/repair, star skip, gated end-to-end/soundness tests, Holmake, full selftest, and h4pedant.
-- TASK_14 — verified standalone CoIndDefLib registry commit/regression, gfp and mutual recognition, direct and joint dual equations, polarity/bound display, gated end-to-end/soundness tests, Holmake, full selftest, and h4pedant.
+- TASK_14 — reverified standalone CoIndDefLib registry commit/regression, gfp and mutual recognition, direct and joint dual equations, polarity/bound display, gated end-to-end/soundness tests, Holmake (level 2), full selftest, and h4pedant.
