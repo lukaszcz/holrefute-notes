@@ -21,8 +21,8 @@
 - TASK_17 — done
 - TASK_18 — done
 - TASK_19 — done
-- TASK_20 — unblocked (not started)
-- TASK_21 — blocked (on 20)
+- TASK_20 — done
+- TASK_21 — unblocked (not started)
 - TASK_22 — blocked (on 21)
 - TASK_23 — blocked (on 22)
 - TASK_24 — blocked (on 23)
@@ -53,3 +53,4 @@
 - TASK_17 — verified quotient/typedef APIs, axioms, guard, displays, hygiene tests, Holmake, selftest, and h4pedant.
 - TASK_18 — verified need preprocessing, pinning/overflow/sym-break behavior, config unlock, full level-2 selftest, Holmake, and h4pedant.
 - TASK_19 — verified whack matching/smoke, format goldens, Holmake, direct level-2 selftest, and h4pedant.
+- TASK_20 — verified multi-model budgets, solver selection, sound-SAT accounting, Holmake, level-2 selftest, and h4pedant.
