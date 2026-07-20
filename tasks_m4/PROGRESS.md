@@ -46,5 +46,5 @@
 - TASK_10 — verified fixpoint recognition/tables, cases equations, zero-footprint wf prover/cache tests, refusal reasons, direct-equation pin, Holmake, full selftest, and h4pedant.
 - TASK_11 — reverified unroll equations and polarity, reserved iterator naming, iterator scope/repair and display, unlocked/default iter rows, end-to-end pin, Holmake, full selftest, and h4pedant.
 - TASK_12 — verified TC/inv/O built-ins and mono mtypes, RTC-to-Closure unfolding, star gates, no-iterator scope, nonlinear fallback, config unlock, Holmake, full selftest, and h4pedant.
-- TASK_13 — verified joint mutual-group recognition, wf/direct equations, shared-iterator unrolling and bounds, polarity, polymorphic marker hygiene, iterator-row selection/repair, star skip, gated end-to-end/soundness tests, Holmake, full selftest, and h4pedant.
+- TASK_13 — verified joint mutual-group recognition, wf/direct equations, shared-iterator unrolling and bounds, polarity, polymorphic marker hygiene, iterator-row selection/repair, star skip, gated end-to-end/soundness tests, HOLSELFTESTLEVEL=2 Holmake in IndDef/HolRefute, and h4pedant.
 - TASK_14 — reopened: unregistered hand-rolled gfps bypass the driver refusal path; registry/gfp tests, Holmake, full selftest, and h4pedant pass.
