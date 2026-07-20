@@ -18,8 +18,8 @@
 - TASK_14 — done
 - TASK_15 — done
 - TASK_16 — done
-- TASK_17 — unblocked (in progress)
-- TASK_18 — blocked (on 17)
+- TASK_17 — done
+- TASK_18 — unblocked (not started)
 - TASK_19 — blocked (on 18)
 - TASK_20 — blocked (on 19)
 - TASK_21 — blocked (on 20)
@@ -30,7 +30,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m4/TASK_17.md
+.agent-files/tasks_m4/TASK_18.md
 
 ## 3. Completion log
 
@@ -50,3 +50,4 @@
 - TASK_14 — reverified standalone CoIndDefLib commit e8b73907d, registry/gfp recognition and dual unrolling, mutual support, hand-rolled-gfp refusal, IndDef/HolRefute Holmake, HOLSELFTESTLEVEL=2 selftests, and h4pedant.
 - TASK_15 — reverified refute scaffolding, lazy/public codatatype registration and classification audit, bisimulation axioms/serializer, scope cap/printing, guarded bisim_depth at task landing, Holmake, HOLSELFTESTLEVEL=2 selftests, and h4pedant.
 - TASK_16 — reverified cyclic reconstruction/display, bisimulation recheck and verdict plumbing, unlocked/default bisim_depth, task16 acceptance, Holmake, HOLSELFTESTLEVEL=2 selftests, and h4pedant.
+- TASK_17 — verified quotient/typedef APIs and axioms, exact unregistered-typedef guard, displays, theory-hygiene pair, Holmake, HOLSELFTESTLEVEL=2 selftests/theory-tests, and h4pedant.
