@@ -16,7 +16,7 @@
 - TASK_12 — done
 - TASK_13 — done
 - TASK_14 — done
-- TASK_15 — unblocked (not started)
+- TASK_15 — unblocked (in progress): codatatype registration, bisimulation axioms, and scope
 - TASK_16 — blocked (on 15)
 - TASK_17 — blocked (on 16)
 - TASK_18 — blocked (on 17)
