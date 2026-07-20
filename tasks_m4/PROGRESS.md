@@ -40,4 +40,4 @@
 - TASK_04 — reverified traversal, 68 JVM-free Mono_Nits assertions, timeout degradation, scope fusion, driver hookup, Holmake, full selftest, and h4pedant.
 - TASK_05 — verified smart datatype finitization, facto-sensitive scopes, sound_finitizes/hints, config unlock, HOLSELFTESTLEVEL=2 Holmake, and h4pedant.
 - TASK_06 — verified specialization pass, reserved-name/config unlock tests, HOLSELFTESTLEVEL=2 Holmake, and h4pedant.
-- TASK_07 — verified uncurry/boxing goldens, card transfer, funbox/pairbox theory pins, unlocked smart box config, Holmake, full selftest, downstream-generic scan, and h4pedant.
+- TASK_07 — reverified uncurry/boxing goldens, card transfer, funbox/pairbox theory pins, unlocked smart box config, HOLSELFTESTLEVEL=2 Holmake/theory tests, downstream-generic scan, and h4pedant.
