@@ -52,4 +52,4 @@
 - TASK_16 — verified cyclic models, bisimulation recheck/verdicts, config unlock, Holmake, selftest, and h4pedant.
 - TASK_17 — verified quotient/typedef APIs, axioms, guard, displays, hygiene tests, Holmake, selftest, and h4pedant.
 - TASK_18 — verified need preprocessing, pinning/overflow/sym-break behavior, config unlock, full level-2 selftest, Holmake, and h4pedant.
-- TASK_19 — verified whack matching/smoke, format goldens, Holmake, full selftest, and h4pedant.
+- TASK_19 — re-verified whack matching/smoke, format goldens, Holmake, level-2 selftest, and h4pedant.
