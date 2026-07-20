@@ -20,8 +20,8 @@
 - TASK_16 — done
 - TASK_17 — done
 - TASK_18 — done
-- TASK_19 — unblocked (not started)
-- TASK_20 — blocked (on 19)
+- TASK_19 — done
+- TASK_20 — unblocked (not started)
 - TASK_21 — blocked (on 20)
 - TASK_22 — blocked (on 21)
 - TASK_23 — blocked (on 22)
@@ -30,7 +30,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m4/TASK_19.md
+.agent-files/tasks_m4/TASK_20.md
 
 ## 3. Completion log
 
@@ -52,3 +52,4 @@
 - TASK_16 — verified cyclic models, bisimulation recheck/verdicts, config unlock, Holmake, selftest, and h4pedant.
 - TASK_17 — verified quotient/typedef APIs, axioms, guard, displays, hygiene tests, Holmake, selftest, and h4pedant.
 - TASK_18 — verified need preprocessing, pinning/overflow/sym-break behavior, config unlock, full level-2 selftest, Holmake, and h4pedant.
+- TASK_19 — verified whack matching, format transformation/display goldens, config unlock, full level-2 selftest, Holmake, and h4pedant.
