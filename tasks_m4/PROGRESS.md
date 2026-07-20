@@ -17,8 +17,8 @@
 - TASK_13 — done
 - TASK_14 — done
 - TASK_15 — done
-- TASK_16 — unblocked (not started)
-- TASK_17 — blocked (on 16)
+- TASK_16 — done
+- TASK_17 — unblocked (not started)
 - TASK_18 — blocked (on 17)
 - TASK_19 — blocked (on 18)
 - TASK_20 — blocked (on 19)
@@ -30,7 +30,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m4/TASK_16.md
+.agent-files/tasks_m4/TASK_17.md
 
 ## 3. Completion log
 
@@ -48,4 +48,5 @@
 - TASK_12 — verified TC/inv/O built-ins and mono mtypes, RTC-to-Closure unfolding, star gates, no-iterator scope, nonlinear fallback, config unlock, Holmake, full selftest, and h4pedant.
 - TASK_13 — verified against TASK_13: joint-group recognition, wf/direct equations, shared-iterator unrolling/bounds, polarity and marker hygiene, iterator-row repair, star skip, gated refutation/soundness tests, Holmake, HOLSELFTESTLEVEL=2 selftests, and h4pedant all pass.
 - TASK_14 — reverified standalone CoIndDefLib commit e8b73907d, registry/gfp recognition and dual unrolling, mutual support, hand-rolled-gfp refusal, IndDef/HolRefute Holmake, HOLSELFTESTLEVEL=2 selftests, and h4pedant.
-- TASK_15 — verified refute scaffolding, lazy/public codatatype registration and classification audit, bisimulation axioms/serializer, scope cap/printing, guarded bisim_depth, Holmake, HOLSELFTESTLEVEL=2 selftests, and h4pedant.
+- TASK_15 — reverified refute scaffolding, lazy/public codatatype registration and classification audit, bisimulation axioms/serializer, scope cap/printing, guarded bisim_depth at task landing, Holmake, HOLSELFTESTLEVEL=2 selftests, and h4pedant.
+- TASK_16 — verified cyclic reconstruction/display, bisimulation recheck and verdict plumbing, unlocked/default bisim_depth, Holmake, HOLSELFTESTLEVEL=2 selftests, and h4pedant.
