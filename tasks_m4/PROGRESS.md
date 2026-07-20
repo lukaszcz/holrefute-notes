@@ -15,8 +15,8 @@
 - TASK_11 — done
 - TASK_12 — done
 - TASK_13 — done
-- TASK_14 — done
-- TASK_15 — unblocked (not started)
+- TASK_14 — unblocked (in progress): wire unregistered hand-rolled gfp refusal into the driver
+- TASK_15 — blocked (on 14)
 - TASK_16 — blocked (on 15)
 - TASK_17 — blocked (on 16)
 - TASK_18 — blocked (on 17)
@@ -30,7 +30,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m4/TASK_15.md
+.agent-files/tasks_m4/TASK_14.md
 
 ## 3. Completion log
 
@@ -47,4 +47,4 @@
 - TASK_11 — reverified unroll equations and polarity, reserved iterator naming, iterator scope/repair and display, unlocked/default iter rows, end-to-end pin, Holmake, full selftest, and h4pedant.
 - TASK_12 — verified TC/inv/O built-ins and mono mtypes, RTC-to-Closure unfolding, star gates, no-iterator scope, nonlinear fallback, config unlock, Holmake, full selftest, and h4pedant.
 - TASK_13 — verified joint mutual-group recognition, wf/direct equations, shared-iterator unrolling and bounds, polarity, polymorphic marker hygiene, iterator-row selection/repair, star skip, gated end-to-end/soundness tests, Holmake, full selftest, and h4pedant.
-- TASK_14 — verified standalone CoIndDefLib registry commit/regression, gfp precedence and mutual recognition, direct/joint dual equations and refusal paths, polarity/bound display, gated end-to-end/soundness tests, Holmake, full selftest, and h4pedant.
+- TASK_14 — reopened: unregistered hand-rolled gfps bypass the driver refusal path; registry/gfp tests, Holmake, full selftest, and h4pedant pass.
