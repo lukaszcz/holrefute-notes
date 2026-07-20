@@ -11,8 +11,8 @@
 - TASK_07 — done
 - TASK_08 — done
 - TASK_09 — done
-- TASK_10 — unblocked (not started)
-- TASK_11 — blocked (on 10)
+- TASK_10 — done
+- TASK_11 — unblocked (not started)
 - TASK_12 — blocked (on 11)
 - TASK_13 — blocked (on 12)
 - TASK_14 — blocked (on 13)
@@ -30,7 +30,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m4/TASK_10.md
+.agent-files/tasks_m4/TASK_11.md
 
 ## 3. Completion log
 
@@ -43,3 +43,4 @@
 - TASK_07 — reverified uncurry/boxing goldens, card transfer, funbox/pairbox theory pins, unlocked smart box config, HOLSELFTESTLEVEL=2 Holmake/theory tests, downstream-generic scan, and h4pedant.
 - TASK_08 — reverified bit types and Suc-free restatements, trigger/blocker and reserved-retyping goldens, binarize threading, guarded binary options, theory tests, and h4pedant.
 - TASK_09 — verified bit scope rows, word translation, check_bits, model decoding, serializer and gated end-to-end/overflow tests, binary_ints/bits unlocks, Holmake, full selftest, and h4pedant.
+- TASK_10 — verified fixpoint recognition/tables, cases equations, zero-footprint wf prover/cache tests, refusal reasons, direct-equation pin, Holmake, full selftest, and h4pedant.
