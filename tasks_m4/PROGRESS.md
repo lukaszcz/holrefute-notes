@@ -19,8 +19,8 @@
 - TASK_15 — done
 - TASK_16 — done
 - TASK_17 — done
-- TASK_18 — unblocked (not started)
-- TASK_19 — blocked (on 18)
+- TASK_18 — done
+- TASK_19 — unblocked (not started)
 - TASK_20 — blocked (on 19)
 - TASK_21 — blocked (on 20)
 - TASK_22 — blocked (on 21)
@@ -30,24 +30,25 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m4/TASK_18.md
+.agent-files/tasks_m4/TASK_19.md
 
 ## 3. Completion log
 
-- TASK_01 — verified input dispatch, naming, polymorphic MF certification, Holmake, selftests (levels 1/2), and h4pedant.
-- TASK_02 — verified standalone PropSat/CDCL, JVM-free tests, Holmake, full selftest, and h4pedant.
-- TASK_03 — verified mtypes, cache repair, Q6 regression, SAT reduction/solver tests, Holmake, full selftest, and h4pedant.
-- TASK_04 — reverified traversal, 68 JVM-free Mono_Nits assertions, timeout degradation, scope fusion, driver hookup, Holmake, full selftest, and h4pedant.
-- TASK_05 — verified smart datatype finitization, facto-sensitive scopes, sound_finitizes/hints, config unlock, HOLSELFTESTLEVEL=2 Holmake, and h4pedant.
-- TASK_06 — verified specialization pass, reserved-name/config unlock tests, HOLSELFTESTLEVEL=2 Holmake, and h4pedant.
-- TASK_07 — reverified uncurry/boxing goldens, card transfer, funbox/pairbox theory pins, unlocked smart box config, HOLSELFTESTLEVEL=2 Holmake/theory tests, downstream-generic scan, and h4pedant.
-- TASK_08 — reverified bit types and Suc-free restatements, trigger/blocker and reserved-retyping goldens, binarize threading, guarded binary options, theory tests, and h4pedant.
-- TASK_09 — verified bit scope rows, word translation, check_bits, model decoding, serializer and gated end-to-end/overflow tests, binary_ints/bits unlocks, Holmake, full selftest, and h4pedant.
-- TASK_10 — verified fixpoint recognition/tables, cases equations, zero-footprint wf prover/cache tests, refusal reasons, direct-equation pin, Holmake, full selftest, and h4pedant.
-- TASK_11 — reverified unroll equations and polarity, reserved iterator naming, iterator scope/repair and display, unlocked/default iter rows, end-to-end pin, Holmake, full selftest, and h4pedant.
-- TASK_12 — verified TC/inv/O built-ins and mono mtypes, RTC-to-Closure unfolding, star gates, no-iterator scope, nonlinear fallback, config unlock, Holmake, full selftest, and h4pedant.
-- TASK_13 — verified against TASK_13: joint-group recognition, wf/direct equations, shared-iterator unrolling/bounds, polarity and marker hygiene, iterator-row repair, star skip, gated refutation/soundness tests, Holmake, HOLSELFTESTLEVEL=2 selftests, and h4pedant all pass.
-- TASK_14 — reverified standalone CoIndDefLib commit e8b73907d, registry/gfp recognition and dual unrolling, mutual support, hand-rolled-gfp refusal, IndDef/HolRefute Holmake, HOLSELFTESTLEVEL=2 selftests, and h4pedant.
-- TASK_15 — reverified refute scaffolding, lazy/public codatatype registration and classification audit, bisimulation axioms/serializer, scope cap/printing, guarded bisim_depth at task landing, Holmake, HOLSELFTESTLEVEL=2 selftests, and h4pedant.
-- TASK_16 — reverified cyclic reconstruction/display, bisimulation recheck and verdict plumbing, unlocked/default bisim_depth, task16 acceptance, Holmake, HOLSELFTESTLEVEL=2 selftests, and h4pedant.
-- TASK_17 — verified quotient/typedef APIs and axioms, exact unregistered-typedef guard, displays, theory-hygiene pair, Holmake, HOLSELFTESTLEVEL=2 selftests/theory-tests, and h4pedant.
+- TASK_01 — verified input dispatch, naming, polymorphic MF certification, Holmake, selftests, and h4pedant.
+- TASK_02 — verified PropSat/CDCL, JVM-free tests, Holmake, selftest, and h4pedant.
+- TASK_03 — verified mtypes, cache repair, regressions, solver tests, Holmake, selftest, and h4pedant.
+- TASK_04 — verified traversal, Mono_Nits, timeout degradation, scope fusion, driver hookup, Holmake, selftest, and h4pedant.
+- TASK_05 — verified finitization plumbing, scope rows, hints, config unlock, Holmake, and h4pedant.
+- TASK_06 — verified specialization pass, reserved-name/config tests, Holmake, and h4pedant.
+- TASK_07 — verified uncurry/boxing, card transfer, theory pins, config unlock, Holmake, and h4pedant.
+- TASK_08 — verified binarize, bit types, threading, guarded options, theory tests, and h4pedant.
+- TASK_09 — verified binary integers, bit scopes/translation/decoding, gated tests, Holmake, selftest, and h4pedant.
+- TASK_10 — verified inductive recognition, wf prover, equations, refusals, Holmake, selftest, and h4pedant.
+- TASK_11 — verified unrolling, iterators, scope repair/display, config unlock, Holmake, selftest, and h4pedant.
+- TASK_12 — verified TC/inv/O built-ins, star gates, fallback, config unlock, Holmake, selftest, and h4pedant.
+- TASK_13 — verified joint groups, wf/equations/unrolling, bounds, polarity, gates, Holmake, selftest, and h4pedant.
+- TASK_14 — verified CoIndDefLib registry, gfp recognition/unrolling, mutual support, refusals, Holmake, selftest, and h4pedant.
+- TASK_15 — verified codatatype registration, bisimulation axioms, scope/printing, config unlock, Holmake, selftest, and h4pedant.
+- TASK_16 — verified cyclic models, bisimulation recheck/verdicts, config unlock, Holmake, selftest, and h4pedant.
+- TASK_17 — verified quotient/typedef APIs, axioms, guard, displays, hygiene tests, Holmake, selftest, and h4pedant.
+- TASK_18 — verified need preprocessing, pinning/overflow/sym-break behavior, config unlock, Holmake, selftest, and h4pedant.
