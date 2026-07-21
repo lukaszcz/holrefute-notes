@@ -23,8 +23,8 @@
 - TASK_19 — done
 - TASK_20 — done
 - TASK_21 — done
-- TASK_22 — unblocked (not started)
-- TASK_23 — blocked (on 22)
+- TASK_22 — done
+- TASK_23 — unblocked (not started)
 - TASK_24 — blocked (on 23)
 - TASK_25 — blocked (on 24)
 
@@ -55,3 +55,4 @@
 - TASK_19 — verified whack matching, format reconstruction/goldens, unlock tests, Holmake, selftest hygiene, and h4pedant.
 - TASK_20 — verified multi-model budgets, certification accounting, sound-SAT scope counts, solver selection, Holmake, focused level-2 suites, and h4pedant.
 - TASK_21 — verified the Induct_Nits, Special_Nits, Pattern_Nits, and refusal-flip corpus groups at level 2, Holmake, full selftest, and h4pedant.
+- TASK_22 — verified Integer/Datatype/Record/Typedef groups, unary/binary integer parity, level-2 Holmake/selftest, and h4pedant.
