@@ -25,12 +25,12 @@
 - TASK_21 — done
 - TASK_22 — done
 - TASK_23 — done
-- TASK_24 — done
-- TASK_25 — unblocked (not started)
+- TASK_24 — in progress
+- TASK_25 — blocked (depends on TASK_24)
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m4/TASK_25.md
+.agent-files/tasks_m4/TASK_24.md
 
 ## 3. Completion log
 
@@ -57,4 +57,4 @@
 - TASK_21 — verified the Induct_Nits, Special_Nits, Pattern_Nits, and refusal-flip corpus groups at level 2, Holmake, full selftest, and h4pedant.
 - TASK_22 — reverified against TASK_22.md and source corpus: all four groups, unary/binary agreement, level-2 selftest, no-Kodkodi skip, Holmake, and h4pedant are green.
 - TASK_23 — verified Core/Refute/Manual/Hotel ports, bisim triple, Hotel format case, level-2 selftest, Holmake, and h4pedant.
-- TASK_24 — verified supplement audit and missing atoms/finitize smokes, differential and soundness extensions, timing below ten minutes, level-2 selftest, Holmake, and h4pedant.
+- TASK_24 — reopened: differential on/off checks compare only counterexample existence, not full verdict for monomorphic goals; supplements, soundness, timing, level-2 selftest, Holmake, and h4pedant were otherwise verified.
