@@ -1,0 +1,1127 @@
+Tasks dir: .agent-files/tasks_m4
+
+-------------------------------------------------------------
+                Step 1  (2026-07-19 19:36:00)                
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m4/TASK_01.md
+
+Selected task: .agent-files/tasks_m4/TASK_01.md
+
+Implemented and committed as `a1415e20f Add native polymorphic inputs to Refute backends`.
+
+Highlights:
+- Added backend `goal_form` input dispatch.
+- MF now receives singleton native polymorphic instances; QC remains monomorphic.
+- Wired production naming guards.
+- Added tyvar fake-atom display and rf-based certification through card 6.
+- Added card >6 Genuine/`cert = NONE` behavior and regression tests.
+
+Validation passed:
+- `Holmake` in `src/HolRefute`
+- Full level-2 HolRefute selftest, including live Kodkodi tests
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant`
+- `git diff --check`
+
+Working tree is clean.
+
+-------------------------------------------------------------
+                Step 2  (2026-07-19 19:55:33)                
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_02.md
+
+Selected task: .agent-files/tasks_m4/TASK_02.md
+
+Implemented and committed TASK_02.
+
+- Added standalone `Refute_PropSat` signature and implementation
+- Ported propositional formulas, definitional CNF, and cdclite
+- Added SAT, UNSAT, unit propagation, model validation, and `defcnf` tests
+- Updated Holmake dependencies
+- Verified HolRefute selftests, h4pedant, and `upto-parallel` build
+
+Commit: `ac2b99a0c Add in-process propositional SAT solver`
+
+-------------------------------------------------------------
+                Step 3  (2026-07-19 20:21:31)                
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_03.md
+
+Selected task: .agent-files/tasks_m4/TASK_03.md
+
+Implemented and committed TASK_03.
+
+Commit: `2777ed8a5 Implement model finder monotonicity constraints`
+
+Verified:
+- `Holmake` in `src/HolRefute`
+- Full `selftest.exe`
+- Q6 regression and JVM-free SAT/constraint tests
+- `h4pedant`
+- Clean working tree
+
+-------------------------------------------------------------
+                Step 4  (2026-07-19 20:40:45)                
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_04.md
+
+Selected task: .agent-files/tasks_m4/TASK_04.md
+
+Implemented and committed TASK_04.
+
+Commit: `840d50b10 Complete model finder monotonicity traversal`
+
+Completed:
+- Full monotonicity term/formula traversal and frame calculus
+- Driver scope-partition hookup, timeout degradation, overrides, messages
+- Deep `num`/word classification
+- JVM-free 68-case HOL4 Mono_Nits port
+- Driver-level scope-fusion, timeout, override, and message tests
+- M3 acceptance corpus retained
+
+Verified:
+- `Holmake` and base selftest
+- `HOLSELFTESTLEVEL=2 Holmake`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant`
+- Clean worktree
+
+-------------------------------------------------------------
+                Step 5  (2026-07-19 21:33:07)                
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_05.md
+
+Selected task: .agent-files/tasks_m4/TASK_05.md
+
+Implemented and committed TASK_05.
+
+Highlights:
+- Added end-to-end datatype finitization plumbing and facto-sensitive scopes.
+- Added smart/forced/blocked finitization classification.
+- Added `sound_finitizes` verdict handling and hints.
+- Enabled smart `finitize` by default and removed its guard.
+- Added scope, exact-quantifier, verdict, config, and certainty tests.
+
+Validation:
+- `HOLSELFTESTLEVEL=1 Holmake` passed.
+- `bin/build -t --seq=tools/sequences/upto-parallel` passed.
+- `h4pedant` clean.
+- Working tree clean.
+
+Commit: `0b1d430b8 HolRefute: enable datatype finitization`
+
+-------------------------------------------------------------
+                Step 6  (2026-07-19 22:00:24)                
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_05.md
+
+Selected task: .agent-files/tasks_m4/TASK_05.md
+
+Implemented and committed as `0b1d430b8` (`HolRefute: enable datatype finitization`).
+
+Verified:
+- `Holmake` succeeds in `src/HolRefute`
+- Full selftest succeeds with Kodkodi disabled
+- `tools/h4pedant/h4pedant src/HolRefute` passes
+- `git show --check` passes
+- Working tree is clean
+
+-------------------------------------------------------------
+                Step 7  (2026-07-19 22:05:53)                
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_06.md
+
+Selected task: .agent-files/tasks_m4/TASK_06.md
+
+Implemented and committed TASK_06.
+
+Highlights:
+- Added specialization and congruence preprocessing passes.
+- Added reserved specialization naming families and display reconstruction.
+- Enabled `specialize` by default and removed its guard.
+- Added specialization, cache, naming, display, pipeline, and end-to-end tests.
+
+Validation:
+- `Holmake` passed.
+- Full HolRefute selftest passed.
+- `bin/build -t --seq=tools/sequences/upto-parallel` passed.
+- `h4pedant` and `git diff --check` passed.
+
+Commit: `e3a834793 HolRefute: implement constant specialization`
+
+-------------------------------------------------------------
+                Step 8  (2026-07-19 22:43:33)                
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_07.md
+
+Selected task: .agent-files/tasks_m4/TASK_07.md
+
+Implemented TASK_07 and committed as `c2cab875e`.
+
+Highlights:
+- Added `funbox`/`pairbox` datatypes.
+- Implemented coupled uncurrying and polarity-aware boxing.
+- Added coercion, card transfer, reconstruction, and display support.
+- Unlocked smart `box` default.
+- Added comprehensive selftests.
+
+Validation passed:
+- `HOLSELFTESTLEVEL=1 Holmake -C src/HolRefute`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `tools/h4pedant/h4pedant -q src/HolRefute`
+- `git diff --check`
+
+Working tree is clean.
+
+-------------------------------------------------------------
+                Step 9  (2026-07-19 23:35:10)                
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_08.md
+
+Selected task: .agent-files/tasks_m4/TASK_08.md
+
+Implemented and committed TASK_08.
+
+Commit: `54aadc731 HolRefute: implement binary integer preprocessing`
+
+Validation passed:
+- `Holmake -C src/HolRefute selftest.exe`
+- Full HolRefute selftest
+- `tools/h4pedant/h4pedant -l src/HolRefute`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- Clean working tree
+
+-------------------------------------------------------------
+                Step 10  (2026-07-20 00:29:40)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_08.md
+
+Selected task: .agent-files/tasks_m4/TASK_08.md
+
+Implemented TASK_08 and committed.
+
+Key additions:
+- Bitword types and Suc-free restatements
+- Binary-int trigger/blocker logic
+- Reserved-variable retyping and original-name recognition
+- Binarize threading through MF consumers
+- Binarize/boxing/uncurrying integration fixes
+- Expanded preprocessing goldens
+
+Validation passed:
+- `HOLSELFTESTLEVEL=2 Holmake`
+- Theory tests
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant`
+- `git diff --check`
+
+Commit: `0d1e163e4 HolRefute: harden binary preprocessing integration`
+
+-------------------------------------------------------------
+                Step 11  (2026-07-20 00:59:29)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_09.md
+
+Selected task: .agent-files/tasks_m4/TASK_09.md
+
+Request was aborted
+
+-------------------------------------------------------------
+                Step 12  (2026-07-20 01:20:41)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_09.md
+
+Selected task: .agent-files/tasks_m4/TASK_09.md
+
+Implemented and committed TASK_09.
+
+Commit: `dd5e02349 HolRefute: complete binary integer backend`
+
+Validation passed:
+- `HOLSELFTESTLEVEL=2 Holmake -C src/HolRefute`
+- Full Kodkodi-gated selftests
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant`
+- Clean working tree
+
+-------------------------------------------------------------
+                Step 13  (2026-07-20 01:53:15)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_10.md
+
+Selected task: .agent-files/tasks_m4/TASK_10.md
+
+Implemented TASK_10 and committed as:
+
+`645f5c0d8 HolRefute: handle well-founded inductive predicates`
+
+Validation passed:
+
+- `Holmake`
+- Full selftest at `HOLSELFTESTLEVEL=2`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant`
+- `git diff --check`
+
+Working tree is clean.
+
+-------------------------------------------------------------
+                Step 14  (2026-07-20 02:54:18)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_11.md
+
+Selected task: .agent-files/tasks_m4/TASK_11.md
+
+Request was aborted
+
+-------------------------------------------------------------
+                Step 15  (2026-07-20 03:54:35)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_11.md
+
+Selected task: .agent-files/tasks_m4/TASK_11.md
+
+Implemented and committed TASK_11.
+
+Key additions:
+- Non-wf inductive predicate unrolling and fixpoint-bound constants.
+- Reserved iterator types, zero/successor markers, scope machinery, and display.
+- `iter` configuration unlocked with expanded defaults.
+- Iterator collision handling, repair logic, and comprehensive tests.
+
+Validation passed:
+- `Holmake -C src/HolRefute`
+- Full `src/HolRefute/selftest.exe`
+- `tools/h4pedant/h4pedant src/HolRefute`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `git diff --check`
+
+Commit: `0d0b901f4 HolRefute: unroll non-wf inductive predicates`
+
+-------------------------------------------------------------
+                Step 16  (2026-07-20 04:17:39)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_12.md
+
+Selected task: .agent-files/tasks_m4/TASK_12.md
+
+Request was aborted
+
+-------------------------------------------------------------
+                Step 17  (2026-07-20 05:01:00)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_13.md
+
+Selected task: .agent-files/tasks_m4/TASK_13.md
+
+Request was aborted
+
+-------------------------------------------------------------
+                Step 18  (2026-07-20 06:15:35)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_13.md
+
+Selected task: .agent-files/tasks_m4/TASK_13.md
+
+Implemented TASK_13 and committed.
+
+Highlights:
+- Joint WF checking for mutual LFP groups using sum-typed relations.
+- Shared iterator and lockstep unrolling equations.
+- Joint `ubfp` substitution.
+- Group-aware iterator rows and scope repair.
+- Star trick excluded for mutual groups.
+- Added goldens, polymorphic regressions, gated end-to-end tests, and soundness corpus entries.
+- Documented mutual `iter` row precedence.
+
+Validation passed:
+- `Holmake`
+- Normal and `HOLSELFTESTLEVEL=2` selftests
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant`
+- `git diff --check`
+
+Commit: `74380e3f3 HolRefute: jointly unroll mutual inductive groups`
+
+-------------------------------------------------------------
+                Step 19  (2026-07-20 06:50:40)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_14.md
+
+Selected task: .agent-files/tasks_m4/TASK_14.md
+
+Implemented and committed:
+
+- `e8b73907d` — IndDef: register coinduction theorems
+- `41155857d` — HolRefute: support coinductive predicates
+
+Validation passed:
+
+- `Holmake` in `src/IndDef`
+- `HOLSELFTESTLEVEL=2 Holmake` in `src/HolRefute`
+- Full MF acceptance, soundness, and theory tests
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant` for both directories
+- Clean working tree
+
+-------------------------------------------------------------
+                Step 20  (2026-07-20 07:23:56)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_15.md
+
+Selected task: .agent-files/tasks_m4/TASK_15.md
+
+Request was aborted
+
+-------------------------------------------------------------
+                Step 21  (2026-07-20 08:16:32)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_15.md
+
+Selected task: .agent-files/tasks_m4/TASK_15.md
+
+Implemented and committed TASK_15.
+
+Commit: `5056358fd HolRefute: add codatatype bisimulation scaffolding`
+
+Verified:
+- `Holmake`
+- Full `HOLSELFTESTLEVEL=2` selftest
+- Theory tests
+- `h4pedant`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- Clean working tree
+
+-------------------------------------------------------------
+                Step 22  (2026-07-20 08:52:18)               
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m4/TASK_15.md
+
+Selected task: .agent-files/tasks_m4/TASK_15.md
+
+Implemented TASK_15 and committed as:
+
+`5056358fd HolRefute: add codatatype bisimulation scaffolding`
+
+Verification passed:
+
+- `bin/Holmake -C src/HolRefute`
+- Full `HOLSELFTESTLEVEL=2` selftest
+- Theory tests
+- `h4pedant` clean
+- Working tree clean
+
+-------------------------------------------------------------
+                Step 23  (2026-07-20 09:00:01)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_15.md
+
+Selected task: .agent-files/tasks_m4/TASK_15.md
+
+Implemented TASK_15 and committed the final audit fix.
+
+Commit: `02dea2cf8 HolRefute: reject stale codatatype constructors`
+
+Validation passed:
+- `HOLSELFTESTLEVEL=2 Holmake --no_prereqs`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `tools/h4pedant/h4pedant -q src/HolRefute`
+- `git diff --check`
+
+Working tree is clean.
+
+-------------------------------------------------------------
+                Step 24  (2026-07-20 09:26:19)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_14.md
+
+Selected task: .agent-files/tasks_m4/TASK_14.md
+
+Implemented and committed TASK_14:
+
+- `e8b73907d` — IndDef coinduction registry and regression
+- `41155857d` — HolRefute coinductive predicate support
+
+Validation passed:
+
+- `Holmake` in `src/IndDef`
+- `Holmake` in `src/HolRefute`
+- Level-2 selftest: 469 checks, including gated singleton/mutual GFP tests
+- `h4pedant` on both directories
+- Working tree clean
+
+-------------------------------------------------------------
+                Step 25  (2026-07-20 09:58:15)               
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m4/TASK_14.md
+
+Selected task: .agent-files/tasks_m4/TASK_14.md
+
+Implemented and committed TASK_14:
+
+- `e8b73907d` — IndDef: register coinduction theorems
+- `41155857d` — HolRefute: support coinductive predicates
+
+Verified:
+
+- `src/IndDef` Holmake and selftest
+- `src/HolRefute` Holmake and level-2 full selftest, including gated singleton/mutual coinductive tests
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant` on affected directories
+- Clean working tree
+
+-------------------------------------------------------------
+                Step 26  (2026-07-20 10:08:48)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_14.md
+
+Selected task: .agent-files/tasks_m4/TASK_14.md
+
+Implemented and committed TASK_14.
+
+Commits:
+- `e8b73907d` — standalone CoIndDefLib registry
+- `41155857d` — coinductive predicate support
+- `a3dc8bc34` — hardened GFP recognition/refusal
+
+Validation passed:
+- `Holmake` in `src/IndDef`
+- `Holmake` in `src/HolRefute`
+- Full HolRefute level-2 selftest
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant`
+- Clean working tree
+
+-------------------------------------------------------------
+                Step 27  (2026-07-20 10:35:26)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_15.md
+
+Selected task: .agent-files/tasks_m4/TASK_15.md
+
+Implemented and committed TASK_15.
+
+Commits:
+- `5056358fd` — codatatype bisimulation scaffolding
+- `02dea2cf8` — stale constructor rejection
+- `a3dc8bc34` — greatest-fixpoint recognition hardening
+
+Validation passed:
+- `HOLSELFTESTLEVEL=2 bin/Holmake -C src/HolRefute`
+- `HOLSELFTESTLEVEL=2 src/HolRefute/selftest.exe`
+- `tools/h4pedant/h4pedant src/HolRefute`
+- `git diff --check`
+
+Working tree is clean.
+
+-------------------------------------------------------------
+                Step 28  (2026-07-20 10:50:26)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_15.md
+
+Selected task: .agent-files/tasks_m4/TASK_15.md
+
+Implemented TASK_15 and committed the final test isolation fix as `e2f6fe7da`.
+
+Completed:
+- Codatatype registration and lazy built-ins
+- Bisimulation scaffolding, axioms, translation, and bounds
+- Codatatype classification override
+- Iterator scope rows, cap, and printing
+- Serializer and term goldens
+- `bisim_depth` and reconstruction remain guarded
+
+Validation passed:
+- `Holmake`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `src/HolRefute/selftest.exe`
+- `tools/h4pedant/h4pedant -q src/HolRefute`
+- `git diff --check`
+
+Worktree is clean.
+
+-------------------------------------------------------------
+                Step 29  (2026-07-20 11:11:01)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_16.md
+
+Selected task: .agent-files/tasks_m4/TASK_16.md
+
+Implemented TASK_16 and committed as `34e7bc3ca`.
+
+Highlights:
+- Cycle-safe codatatype reconstruction with `ω` display.
+- Post-hoc bisimilarity recheck and `codatatypes_ok` verdict plumbing.
+- `bisim_depth` unlocked with default `[9]`.
+- Added unit, verdict, scope, soundness, and gated end-to-end tests.
+- `HOLSELFTESTLEVEL=2 Holmake` passes.
+- `h4pedant` passes.
+- Working tree clean.
+
+-------------------------------------------------------------
+                Step 30  (2026-07-20 12:19:43)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_17.md
+
+Selected task: .agent-files/tasks_m4/TASK_17.md
+
+Request was aborted
+
+-------------------------------------------------------------
+                Step 31  (2026-07-20 12:59:15)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_17.md
+
+Selected task: .agent-files/tasks_m4/TASK_17.md
+
+Implemented and committed TASK_17.
+
+Highlights:
+- Added quotient and typedef registration APIs and validation.
+- Implemented quotient/typedef axioms, unfolding, constructors, and displays.
+- Added exact unregistered-typedef `Unknown` guard.
+- Added theory-hygiene pair and comprehensive tests.
+- Added gated end-to-end quotient/typedef cases.
+
+Validation passed:
+- `Holmake`
+- Full level-2 selftest
+- `theory_tests`
+- `h4pedant`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+
+Commit: `76b35949f HolRefute: support quotients and typedefs`
+
+-------------------------------------------------------------
+                Step 32  (2026-07-20 14:02:30)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_18.md
+
+Selected task: .agent-files/tasks_m4/TASK_18.md
+
+Implemented and committed TASK_18.
+
+Highlights:
+- Enabled end-to-end `need` preprocessing and driver threading.
+- Added needed-value atom allocation, pinning axioms, overflow handling, selector bounds, and symmetry-break suppression.
+- Removed the `need` configuration guard.
+- Added unit, golden, overflow, live model, and `need = NONE` regression tests.
+
+Validation passed:
+- `HOLSELFTESTLEVEL=2 Holmake all`
+- Full configured level-2 selftest
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `tools/h4pedant/h4pedant src/HolRefute`
+- `git diff --check`
+
+Commit: `c24995880 HolRefute: support needed-value pinning`
+
+-------------------------------------------------------------
+                Step 33  (2026-07-20 14:37:49)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_19.md
+
+Selected task: .agent-files/tasks_m4/TASK_19.md
+
+Request was aborted
+
+-------------------------------------------------------------
+                Step 34  (2026-07-20 15:07:57)               
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m4/TASK_19.md
+
+Selected task: .agent-files/tasks_m4/TASK_19.md
+
+Implemented and committed TASK_19.
+
+- Unlocked `whack` with polymorphic type-instance matching.
+- Added full model display `format` transformation, including grouped arguments, sets, generated/special constants, frees, and evals.
+- Added unit goldens and gated end-to-end whack tests.
+- Verified full level-3 HolRefute selftests, theory tests, `upto-parallel` build, and h4pedant.
+
+Commit: `e1169451a HolRefute: unlock whack and format models`
+
+-------------------------------------------------------------
+                Step 35  (2026-07-20 16:20:10)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_20.md
+
+Selected task: .agent-files/tasks_m4/TASK_20.md
+
+Implemented and committed TASK_20.
+
+Commit: `619d36c30 HolRefute: support incremental multi-model search`
+
+Verified:
+- `Holmake`
+- Default and `HOLSELFTESTLEVEL=2` selftests
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant`
+- Clean working tree
+
+-------------------------------------------------------------
+                Step 36  (2026-07-20 17:40:07)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_19.md
+
+Selected task: .agent-files/tasks_m4/TASK_19.md
+
+TASK_19 was already fully implemented and committed as:
+
+`e1169451a80a1a7408a9f6c595fc8a3adb4a6b43 HolRefute: unlock whack and format models`
+
+Verified:
+
+- `bin/Holmake -C src/HolRefute` — passed
+- `src/HolRefute/selftest.exe` including live whack smoke — passed
+- `tools/h4pedant/h4pedant src/HolRefute` — clean
+- `bin/build -t --seq=tools/sequences/upto-parallel` — passed
+- Working tree — clean
+
+-------------------------------------------------------------
+                Step 37  (2026-07-20 17:48:51)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_19.md
+
+Selected task: .agent-files/tasks_m4/TASK_19.md
+
+Implemented and committed as `7eecad6fd` (`HolRefute: harden whack and format display`).
+
+Highlights:
+- Corrected polymorphic/unboxed format matching.
+- Fixed unrolled predicate and Skolem formatting.
+- Added recursive tuple formatting and safe partial-set handling.
+- Preserved whacked unknowns and certified evaluations in display output.
+- Expanded format goldens and strengthened end-to-end whack testing.
+
+Validation passed:
+- `HOLSELFTESTLEVEL=2 bin/Holmake -C src/HolRefute all`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `tools/h4pedant/h4pedant src/HolRefute`
+- `git diff --check`
+
+Working tree is clean.
+
+-------------------------------------------------------------
+                Step 38  (2026-07-20 18:27:44)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_20.md
+
+Selected task: .agent-files/tasks_m4/TASK_20.md
+
+Implemented TASK_20 and committed.
+
+Commit: `908055501 HolRefute: document certification budget boundary`
+
+Validated:
+- `src/HolRefute` Holmake
+- Full level-2 HolRefute selftest, including all multi-model tests
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant`
+- Clean worktree
+
+-------------------------------------------------------------
+                Step 39  (2026-07-20 19:16:18)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_20.md
+
+Selected task: .agent-files/tasks_m4/TASK_20.md
+
+Implemented TASK_20 and committed as `309e31359`.
+
+Verified:
+- `Holmake` and level-2 HolRefute selftests pass
+- `bin/build -t --seq=tools/sequences/upto-parallel` passes
+- `h4pedant` and `git diff --check` clean
+- Working tree clean
+
+-------------------------------------------------------------
+                Step 40  (2026-07-20 19:40:14)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_20.md
+
+Selected task: .agent-files/tasks_m4/TASK_20.md
+
+Implemented TASK_20 and committed as `1f36332cc`.
+
+Highlights:
+- Incremental global multi-model budgets and solver selection.
+- Genuine-stops-potential certification accounting.
+- Preserved M3 behavior for degenerate 1/1 discarded models.
+- Added/pinned multi-model accounting tests.
+
+Validation passed:
+- `Holmake`
+- `HOLSELFTESTLEVEL=2 ./selftest.exe`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant`
+
+Working tree is clean.
+
+-------------------------------------------------------------
+                Step 41  (2026-07-20 20:06:06)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_21.md
+
+Selected task: .agent-files/tasks_m4/TASK_21.md
+
+Request was aborted
+
+-------------------------------------------------------------
+                Step 42  (2026-07-20 21:22:38)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_20.md
+
+Selected task: .agent-files/tasks_m4/TASK_20.md
+
+Implemented and committed TASK_20.
+
+Commit: `a77d51c68 HolRefute: finish incremental solver parity`
+
+Verified:
+- `Holmake` green
+- Full `HOLSELFTESTLEVEL=2` selftest green
+- `bin/build -t --seq=tools/sequences/upto-parallel` green
+- `tools/h4pedant` clean
+
+Existing unrelated working-tree modifications were preserved and remain uncommitted.
+
+-------------------------------------------------------------
+                Step 43  (2026-07-20 21:45:49)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_20.md
+
+Selected task: .agent-files/tasks_m4/TASK_20.md
+
+Implemented and committed TASK_20.
+
+Final commit: `a77d51c68 HolRefute: finish incremental solver parity`
+
+Verified:
+- `HOLSELFTESTLEVEL=2 Holmake -C src/HolRefute` — passed
+- `tools/h4pedant/h4pedant src/HolRefute` — passed
+
+Pre-existing unrelated working-tree changes were preserved.
+
+-------------------------------------------------------------
+                Step 44  (2026-07-20 22:05:48)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_20.md
+
+Selected task: .agent-files/tasks_m4/TASK_20.md
+
+Implemented and committed incremental multi-model support.
+
+- Main implementation: `619d36c30`
+- Final fixes: `a77d51c68`
+- Verified clean-HEAD `Holmake`, full level-2 selftest, and h4pedant.
+- Existing unrelated unstaged changes were preserved.
+
+-------------------------------------------------------------
+                Step 45  (2026-07-20 22:24:13)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_20.md
+
+Selected task: .agent-files/tasks_m4/TASK_20.md
+
+Implemented and committed TASK_20.
+
+Key commit: `a77d51c68 HolRefute: finish incremental solver parity`  
+Implementation begins at `619d36c30`.
+
+Verified on the committed TASK_20 tree:
+
+- `Holmake` passed
+- Full level-2 selftest passed
+- `tools/h4pedant/h4pedant src/HolRefute` passed
+- `bin/build -t --seq=tools/sequences/upto-parallel` passed
+
+Pre-existing uncommitted TASK_21-related changes were preserved and left untouched.
+
+-------------------------------------------------------------
+                Step 46  (2026-07-20 22:37:07)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_20.md
+
+Selected task: .agent-files/tasks_m4/TASK_20.md
+
+Implemented TASK_20 and committed in:
+
+- `619d36c30` — core incremental multi-model support
+- `908055501`, `309e31359`, `1f36332cc`, `a77d51c68` — accounting and solver-parity fixes
+
+Verified:
+
+- `HOLSELFTESTLEVEL=2 bin/Holmake -C src/HolRefute` — passed
+- All five TASK_20 gated tests — passed
+- Theory tests — passed
+- `h4pedant` and `git diff --check` — clean
+
+Pre-existing unrelated working-tree changes were restored untouched.
+
+-------------------------------------------------------------
+                Step 47  (2026-07-20 22:43:24)               
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m4/TASK_20.md
+
+Selected task: .agent-files/tasks_m4/TASK_20.md
+
+Implemented and committed TASK_20.
+
+Key commits: `619d36c30` through `a77d51c68`  
+Latest: `a77d51c68 HolRefute: finish incremental solver parity`
+
+Validation:
+- `HOLSELFTESTLEVEL=2 Holmake` — passed on committed HEAD
+- Theory tests — passed
+- TASK_20 multi-model suites — passed
+- `h4pedant` — clean
+
+Pre-existing uncommitted TASK_21-related changes were preserved untouched.
+
+-------------------------------------------------------------
+                Step 48  (2026-07-20 22:56:46)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_19.md
+
+Selected task: .agent-files/tasks_m4/TASK_19.md
+
+Implemented and committed TASK_19:
+
+- `e1169451a` — unlock whack and format models
+- `7eecad6fd` — harden whack and format display
+
+Validation passed:
+- `Holmake`
+- Full level-2 selftest, including live whack smoke
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant`
+
+Pre-existing unrelated working-tree changes remain untouched.
+
+-------------------------------------------------------------
+                Step 49  (2026-07-20 23:08:40)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_19.md
+
+Selected task: .agent-files/tasks_m4/TASK_19.md
+
+TASK_19 was already fully implemented and committed:
+
+- `e1169451a` — unlock whack and format models
+- `7eecad6fd` — harden whack and format display
+
+Verified on clean committed HEAD:
+
+- `bin/Holmake -C src/HolRefute` — passed
+- Full `HOLSELFTESTLEVEL=2` selftest — 496 OK, 0 failures
+- `tools/h4pedant/h4pedant src/HolRefute` — clean
+
+Existing unrelated uncommitted changes were preserved and not committed.
+
+-------------------------------------------------------------
+                Step 50  (2026-07-20 23:26:33)               
+-------------------------------------------------------------
+
+/home/lukasz/dev/HOL/worktrees/nitpick/.agent-files/tasks_m4/TASK_21.md
+
+Selected task: .agent-files/tasks_m4/TASK_21.md
+
+Implemented and committed TASK_21.
+
+Commit: `25e7c93fc HolRefute: port initial M4 acceptance corpus`
+
+Validation:
+- `HOLSELFTESTLEVEL=2 Holmake` passed
+- Level 0 and 1 selftests passed
+- No-Kodkodi skip path passed
+- `h4pedant` and `git diff --check` clean
+- Working tree clean
+
+-------------------------------------------------------------
+                Step 51  (2026-07-21 00:53:10)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_22.md
+
+Selected task: .agent-files/tasks_m4/TASK_22.md
+
+Request was aborted
+
+-------------------------------------------------------------
+                Step 52  (2026-07-21 02:22:06)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_22.md
+
+Selected task: .agent-files/tasks_m4/TASK_22.md
+
+Implemented and committed TASK_22.
+
+Highlights:
+- Ported Integer, Datatype, flat Record, and Typedef acceptance groups.
+- Added typedef registrations and static corpus datatypes/records.
+- Added unary/binary integer agreement and certificate pins.
+- Added pair-model reconstruction fallback and regression test.
+- Preserved per-group timing and Kodkodi-free skipping.
+
+Validation passed:
+- `Holmake`
+- Full level-2 selftest with MiniSat_JNI and SAT4J
+- Kodkodi-unconfigured skip
+- Theory hygiene tests
+- `h4pedant`
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+
+Commit: `66197b205 HolRefute: port integer datatype record typedef corpus`
+
+-------------------------------------------------------------
+                Step 53  (2026-07-21 03:16:13)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_23.md
+
+Selected task: .agent-files/tasks_m4/TASK_23.md
+
+Request was aborted
+
+-------------------------------------------------------------
+                Step 54  (2026-07-21 06:29:08)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_23.md
+
+Selected task: .agent-files/tasks_m4/TASK_23.md
+
+Implemented and committed TASK_23.
+
+Commit: `83bceae04 HolRefute: port core refute manual hotel corpus`
+
+Verified:
+- `Holmake`
+- Full level-2 selftest with MiniSat_JNI and SAT4J smokes
+- Kodkodi-unavailable skip path
+- Theory hygiene tests
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant` and `git diff --check` clean
+
+-------------------------------------------------------------
+                Step 55  (2026-07-21 09:15:49)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_24.md
+
+Selected task: .agent-files/tasks_m4/TASK_24.md
+
+Implemented and committed TASK_24.
+
+Highlights:
+- Added supplement audit plus atoms/finitize live smokes.
+- Extended QC-vs-MF differential tests, including executable inductive goals and specialize/box pairs.
+- Expanded soundness corpus for mutual predicates, codatatypes, quotient/typedef laws, and binary arithmetic.
+- Recorded timing: MF corpus 270.76s; complete level-2 selftest 402.80s. No re-tiering needed.
+- `HOLSELFTESTLEVEL=2 Holmake` green, including theory tests.
+- `h4pedant` clean.
+
+Commit: `9f1d69992 HolRefute: complete M4 supplemental corpora`
+
+-------------------------------------------------------------
+                Step 56  (2026-07-21 10:09:28)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_25.md
+
+Selected task: .agent-files/tasks_m4/TASK_25.md
+
+Implemented and committed.
+
+- Main commit: `97c4a66d2` — documentation and M4 close-out
+- Bookkeeping commit: `957f706` — PLAN updates and itemized acceptance sweep
+
+Validation passed:
+
+- Full level-2 corpus with MiniSat_JNI and SAT4J
+- No-Kodkodi JVM-free selftests
+- Clean theory zero-delta tests
+- `bin/build -t --seq=tools/sequences/upto-parallel`
+- `h4pedant`
+
+All M4 acceptance items are green; none were reopened.
+
+-------------------------------------------------------------
+                Step 57  (2026-07-21 10:24:45)               
+-------------------------------------------------------------
+
+.agent-files/tasks_m4/TASK_24.md
+
+Selected task: .agent-files/tasks_m4/TASK_24.md
+
+Implemented and committed TASK_24.
+
+Key fix:
+- Differential tests now compare full verdict classes for monomorphic goals.
+- Polymorphic goals retain counterexample-existence comparison.
+- Added explicit forced-box versus no-box theorem pair.
+
+Validation:
+- Level-2 selftest green; MF corpus: 249.28s
+- `Holmake` green
+- Theory tests green
+- `h4pedant` and `git diff --check` clean
+
+Commit: `88de0ea93 HolRefute: compare full differential verdicts`
+
+-------------------------------------------------------------
+                Step 58  (2026-07-21 11:02:12)               
+-------------------------------------------------------------
+
+COMPLETE
