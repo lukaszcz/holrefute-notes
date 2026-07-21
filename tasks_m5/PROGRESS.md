@@ -2,8 +2,8 @@
 
 ## 1. Task status for each task
 
-- TASK_01 — unblocked (not started)
-- TASK_02 — blocked (needs 01)
+- TASK_01 — done
+- TASK_02 — unblocked (not started)
 - TASK_03 — blocked (needs 02)
 - TASK_04 — blocked (needs 03)
 - TASK_05 — blocked (needs 04)
@@ -39,9 +39,8 @@
 
 ## 2. Next unblocked task
 
-TASK_01
+TASK_02
 
 ## 3. Completion log
 
-Add exactly ONE line per task here as it lands (task id — what was
-verified). Nothing else goes in this section.
+TASK_01 — bounded-quantifier lemmas, shape/EVAL pins, level-2 selftest, Holmake, and h4pedant verified.
