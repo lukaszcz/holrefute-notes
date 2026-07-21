@@ -24,7 +24,7 @@
 - TASK_20 — done
 - TASK_21 — done
 - TASK_22 — done
-- TASK_23 — unblocked (not started)
+- TASK_23 — unblocked (in progress)
 - TASK_24 — blocked (on 23)
 - TASK_25 — blocked (on 24)
 
@@ -55,4 +55,4 @@
 - TASK_19 — verified whack matching, format reconstruction/goldens, unlock tests, Holmake, selftest hygiene, and h4pedant.
 - TASK_20 — verified multi-model budgets, certification accounting, sound-SAT scope counts, solver selection, Holmake, focused level-2 suites, and h4pedant.
 - TASK_21 — verified the Induct_Nits, Special_Nits, Pattern_Nits, and refusal-flip corpus groups at level 2, Holmake, full selftest, and h4pedant.
-- TASK_22 — verified Integer_Nits, Datatype_Nits, Record_Nits, Typedef_Nits, unary/binary agreement, smoke tests, level-2 selftest, no-Kodkodi skip, Holmake, and h4pedant.
+- TASK_22 — reverified against TASK_22.md and source corpus: all four groups, unary/binary agreement, level-2 selftest, no-Kodkodi skip, Holmake, and h4pedant are green.
