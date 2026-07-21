@@ -22,15 +22,15 @@
 - TASK_18 — done
 - TASK_19 — done
 - TASK_20 — done
-- TASK_21 — unblocked (in progress; level-2 Special_Nits corpus cases still fail)
-- TASK_22 — blocked (on 21)
+- TASK_21 — done
+- TASK_22 — unblocked (not started)
 - TASK_23 — blocked (on 22)
 - TASK_24 — blocked (on 23)
 - TASK_25 — blocked (on 24)
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m4/TASK_21.md
+.agent-files/tasks_m4/TASK_22.md
 
 ## 3. Completion log
 
@@ -54,3 +54,4 @@
 - TASK_18 — verified need preprocessing, pinning/overflow/sym-break behavior, config unlock, full level-2 selftest, Holmake, and h4pedant.
 - TASK_19 — verified whack matching, format reconstruction/goldens, unlock tests, Holmake, selftest hygiene, and h4pedant.
 - TASK_20 — verified multi-model budgets, certification accounting, sound-SAT scope counts, solver selection, Holmake, focused level-2 suites, and h4pedant.
+- TASK_21 — verified the Induct_Nits, Special_Nits, Pattern_Nits, and refusal-flip corpus groups at level 2, Holmake, full selftest, and h4pedant.
