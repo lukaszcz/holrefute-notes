@@ -182,6 +182,11 @@ README:157-169's deferral list is refreshed as items land.
   recursing into the body; ∀/∃/`select` binders keep their current
   treatment. The anchor `q (∀n:num. n = 0) = Unknown`
   (selftest.sml:9738-9750) must stay green.
+- **λ-relaxation sweep outcome (2026-07-21): green.** A fresh full
+  `HOLSELFTESTLEVEL=2` run at `7e0ec922a`, compared with a fresh
+  pre-TASK_02 run at `f12872816`, showed no previously-passing goal
+  newly stuck, noisy, `Unknown`, or slower-to-noise. The
+  combinator-whitelist fallback was not needed.
 
 ### MF parity items
 

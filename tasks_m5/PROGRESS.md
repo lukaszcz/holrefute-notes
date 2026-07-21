@@ -4,8 +4,8 @@
 
 - TASK_01 — done
 - TASK_02 — done
-- TASK_03 — unblocked (not started)
-- TASK_04 — blocked (needs 03)
+- TASK_03 — done
+- TASK_04 — unblocked (not started)
 - TASK_05 — blocked (needs 04)
 - TASK_06 — blocked (needs 05)
 - TASK_07 — blocked (needs 06)
@@ -39,9 +39,10 @@
 
 ## 2. Next unblocked task
 
-TASK_03
+TASK_04
 
 ## 3. Completion log
 
 TASK_01 — bounded-quantifier lemmas, shape/EVAL pins, level-2 selftest, Holmake, and h4pedant verified.
 TASK_02 — bounded rewrites, λ-gate relaxation, original-cert pins, level-2 selftest, Holmake, and h4pedant verified.
+TASK_03 — fresh pre/post level-2 sweeps matched with no new noise; h4pedant verified and no whitelist needed.
