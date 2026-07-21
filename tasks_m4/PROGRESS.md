@@ -30,7 +30,7 @@
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m4/TASK_24.md
+.agent-files/tasks_m4/TASK_25.md
 
 ## 3. Completion log
 
