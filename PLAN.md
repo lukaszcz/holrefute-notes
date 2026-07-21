@@ -675,16 +675,19 @@ potential/quasi verdicts print their reasons and the "Try again with
   non-theorems, tree properties) with genuine verdicts; correct
   `potential`-only behavior on essentially-existential goals over num.
 
-### M4 — Nitpick depth
+### M4 — Nitpick depth (complete 2026-07-21)
 - `Refute_ModelFinder_Mono` (mtype calculus) + scope pruning; specialization +
   boxing complete; inductive predicates (wf check via TotalDefn /
   unrolling / star trick); codatatype registrations + bisimulation
   (llist corpus); quotients; binary ints; `iter`/`bits`/`bisim_depth`
   option surface complete; batching + incremental multi-model
   (`max_potential`/`max_genuine`).
-- Acceptance: ported subset of `~~/src/HOL/Nitpick_Examples` (Core,
-  Datatype, Induct, Typedef equivalents) with `expect` verdicts
-  matching Isabelle's.
+- Acceptance: the level-2 port of the selected
+  `~~/src/HOL/Nitpick_Examples` corpus, including Core, Datatype, Induct,
+  Typedef, Manual, and Hotel equivalents, has re-baselined `expect`
+  verdicts and certificate pins.  The JVM-free, soundness, differential,
+  theory-hygiene, full-build, and pedant gates are green.  The itemized
+  close-out is recorded in `M4_ACCEPTANCE_SWEEP.md`.
 
 ### M5 — Parity completion
 - `Refute_Narrow`: native SML lazy narrowing (thunked
@@ -699,6 +702,13 @@ potential/quasi verdicts print their reasons and the "Try again with
 - `find_unused_assms` analog; `Refute.try_refute` polish (weights,
   quiet mode) for use by external meta-tools; documentation chapter
   `Manual/Description/Refute.smd`; help doc entries.
+- Complete deferred model-finder parity: register `lbtree` and `path`,
+  harvest quotient and typedef registrations from their databases, add
+  `merge_type_vars`, and implement the Frac/ersatz representation for
+  `rat` (which remains unregistered by default until then).
+- Revisit monotonicity handling of relation inverse and composition
+  (`inv` and `O`), promoting them only after dedicated soundness and
+  scope-fusion coverage.
 
 Each milestone ends with: selftest green at `HOLSELFTESTLEVEL=2`,
 `tools/h4pedant` clean, `bin/build -t --seq=tools/sequences/upto-parallel`.
