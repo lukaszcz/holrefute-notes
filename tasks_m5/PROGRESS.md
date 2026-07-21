@@ -1,0 +1,47 @@
+# M5 task progress
+
+## 1. Task status for each task
+
+- TASK_01 — unblocked (not started)
+- TASK_02 — blocked (needs 01)
+- TASK_03 — blocked (needs 02)
+- TASK_04 — blocked (needs 03)
+- TASK_05 — blocked (needs 04)
+- TASK_06 — blocked (needs 05)
+- TASK_07 — blocked (needs 06)
+- TASK_08 — blocked (needs 07)
+- TASK_09 — blocked (needs 08)
+- TASK_10 — blocked (needs 09)
+- TASK_11 — blocked (needs 10)
+- TASK_12 — blocked (needs 11)
+- TASK_13 — blocked (needs 12)
+- TASK_14 — blocked (needs 13)
+- TASK_15 — blocked (needs 14)
+- TASK_16 — blocked (needs 15)
+- TASK_17 — blocked (needs 16)
+- TASK_18 — blocked (needs 17)
+- TASK_19 — blocked (needs 18)
+- TASK_20 — blocked (needs 19)
+- TASK_21 — blocked (needs 20)
+- TASK_22 — blocked (needs 21)
+- TASK_23 — blocked (needs 22)
+- TASK_24 — blocked (needs 23)
+- TASK_25 — blocked (needs 24)
+- TASK_26 — blocked (needs 25)
+- TASK_27 — blocked (needs 26)
+- TASK_28 — blocked (needs 27)
+- TASK_29 — blocked (needs 28)
+- TASK_30 — blocked (needs 29)
+- TASK_31 — blocked (needs 30)
+- TASK_32 — blocked (needs 31)
+- TASK_33 — blocked (needs 32)
+- TASK_34 — blocked (needs 33)
+
+## 2. Next unblocked task
+
+TASK_01
+
+## 3. Completion log
+
+Add exactly ONE line per task here as it lands (task id — what was
+verified). Nothing else goes in this section.
