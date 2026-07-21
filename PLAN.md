@@ -96,6 +96,23 @@ Enforced by `theory_tests` export-cleanliness regressions.
 | M4-D10 | Multi-model semantics | Global budgets threaded through the instance fold (`max_genuine = N` means N total); any Genuine — including certification-promoted unsound models — zeroes the potential budget and drops unsound problems (upstream's rule extended to the certification path) |
 | M4-D11 | Acceptance corpus | Hotel_Nits ported (pinned cards); re-baseline policy for Isabelle's flagged "unfortunate" potential verdicts (loosened expectation only there; semantic potentials stay pinned); full ~320-invocation subset at 30 s/case, HOLSELFTESTLEVEL=2, re-tiering only if wall time exceeds ~10 min |
 
+### 1.5 M5 owner decisions (settled 2026-07-21; details in `PLAN_M5.md`)
+
+| # | Decision | Choice |
+|---|----------|--------|
+| M5-D1 | Narrowing seam | Substrate compile input widens to `qc_problem = Plans of plan list \| Pnf of {prefix, body}`; `Narrowing` strategy variant + registered backend; native-SML-only host (compute residual-inspection = future work, cv impossible). Rejected: generalized single IR, PNF-in-strategy-payload, standalone backend |
+| M5-D2 | Narrowing engines | Both plain + PNF ported; Isabelle selection rule (PNF iff existentials ∧ `allow_existentials`, default true) |
+| M5-D3 | Narrowing certification | Replay certification in M5: partial hits grounded (minimal completion) + EVAL-certified; existential hits certified by case-split replay of the refinement tree; `Potential` only as failure fallback. Parity's unchecked-genuine rejected (D6) |
+| M5-D4 | Certification opt-out | qc-wide `certify : bool` (default true); `false` skips Refute_Cert for all QC strategies; hits labeled `Genuine` with `cert = NONE` (MF convention — theorem absence surfaced by the empty `cert` field and an "uncertified" report marker, not the certainty label; amended 2026-07-21 from QuasiGenuine on the fundamentals-symmetry argument). "QC Genuine ⇒ cert attached" becomes conditional on `certify = true`, pinned as such |
+| M5-D5 | Narrowing default | Active by default, weight 40 — documented deviation from Isabelle's off-default (their GHC-availability hedge does not apply to a native engine) |
+| M5-D6 | Smart-gen representation | `Enum` plan-IR node + per-(relation, mode) enumerator table; mode inference (with reordering) in plan compilation; all three substrates in M5 (native CPS emission; compute fueled HOL function; cv cv_auto_trans of the same in the revert bracket); gates: 3-way conformance + cv hygiene regression |
+| M5-D7 | Smart-gen triggers | Hol_reln-recovered relations + Horn-shaped boolean function equations (on-the-fly intro conversion, zero definitions); full flattening stays excluded |
+| M5-D8 | Bounded-num + λ gate | Equivalence-rewrite bounded ∀/∃ (`<`/`≤`/`IN count`/`MEM`) to `EVERY`/`EXISTS` over `COUNT_LIST` (lemmas in refuteTheory); `has_unexpanded_binder` λ clause relaxed to recurse into bodies; corpus-sweep acceptance gate, whitelist fallback recorded |
+| M5-D9 | `path` registration | `path_case` added upstream in pathScript.sml (+ TypeBase, llist-modernization precedent; omission verified historical, not design); `lbtree` + `path` join the builtin codatatype table |
+| M5-D10 | DB harvest | Lazy at the MF detection guard: per-type home-theory shape scan, sound-by-validation via the existing registration checks, session-cached (incl. negatives), Unknown unchanged on miss |
+| M5-D11 | Frac / `rat` | Carrier = existing `frac` typedef + ersatz suite in refuteTheory (normalization-by-construction argument documented + pinned); registration default-on at M5 exit iff the ExpectNone rat corpus is green, else opt-in |
+| M5-D12 | Mono `inv`/`O` | Coverage-only (promotion already landed in M4): four test layers + written curried-adaptation soundness argument + stale-text fixes. Demote-first rejected |
+
 ## 2. Research ground truth (what we are cloning)
 
 > **Full research reports**: the complete investigation reports this
