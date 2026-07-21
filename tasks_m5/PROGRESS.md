@@ -3,8 +3,8 @@
 ## 1. Task status for each task
 
 - TASK_01 — done
-- TASK_02 — unblocked (not started)
-- TASK_03 — blocked (needs 02)
+- TASK_02 — done
+- TASK_03 — unblocked (not started)
 - TASK_04 — blocked (needs 03)
 - TASK_05 — blocked (needs 04)
 - TASK_06 — blocked (needs 05)
@@ -39,8 +39,9 @@
 
 ## 2. Next unblocked task
 
-TASK_02
+TASK_03
 
 ## 3. Completion log
 
 TASK_01 — bounded-quantifier lemmas, shape/EVAL pins, level-2 selftest, Holmake, and h4pedant verified.
+TASK_02 — bounded rewrites, λ-gate relaxation, original-cert pins, level-2 selftest, Holmake, and h4pedant verified.
