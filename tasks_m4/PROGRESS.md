@@ -23,14 +23,14 @@
 - TASK_19 — done
 - TASK_20 — done
 - TASK_21 — done
-- TASK_22 — unblocked (in progress)
-- TASK_23 — blocked (on 22)
+- TASK_22 — done
+- TASK_23 — unblocked (not started)
 - TASK_24 — blocked (on 23)
 - TASK_25 — blocked (on 24)
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m4/TASK_22.md
+.agent-files/tasks_m4/TASK_23.md
 
 ## 3. Completion log
 
@@ -55,3 +55,4 @@
 - TASK_19 — verified whack matching, format reconstruction/goldens, unlock tests, Holmake, selftest hygiene, and h4pedant.
 - TASK_20 — verified multi-model budgets, certification accounting, sound-SAT scope counts, solver selection, Holmake, focused level-2 suites, and h4pedant.
 - TASK_21 — verified the Induct_Nits, Special_Nits, Pattern_Nits, and refusal-flip corpus groups at level 2, Holmake, full selftest, and h4pedant.
+- TASK_22 — verified Integer_Nits, Datatype_Nits, Record_Nits, Typedef_Nits, unary/binary agreement, smoke tests, level-2 selftest, no-Kodkodi skip, Holmake, and h4pedant.
