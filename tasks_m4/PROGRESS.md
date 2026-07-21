@@ -24,13 +24,13 @@
 - TASK_20 — done
 - TASK_21 — done
 - TASK_22 — done
-- TASK_23 — unblocked (in progress)
-- TASK_24 — blocked (on 23)
+- TASK_23 — done
+- TASK_24 — unblocked (not started)
 - TASK_25 — blocked (on 24)
 
 ## 2. Next unblocked task
 
-.agent-files/tasks_m4/TASK_23.md
+.agent-files/tasks_m4/TASK_24.md
 
 ## 3. Completion log
 
@@ -56,3 +56,4 @@
 - TASK_20 — verified multi-model budgets, certification accounting, sound-SAT scope counts, solver selection, Holmake, focused level-2 suites, and h4pedant.
 - TASK_21 — verified the Induct_Nits, Special_Nits, Pattern_Nits, and refusal-flip corpus groups at level 2, Holmake, full selftest, and h4pedant.
 - TASK_22 — reverified against TASK_22.md and source corpus: all four groups, unary/binary agreement, level-2 selftest, no-Kodkodi skip, Holmake, and h4pedant are green.
+- TASK_23 — verified Core/Refute/Manual/Hotel ports, bisim triple, Hotel format case, level-2 selftest, Holmake, and h4pedant.
