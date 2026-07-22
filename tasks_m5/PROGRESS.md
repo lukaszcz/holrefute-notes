@@ -20,8 +20,8 @@
 - TASK_16 — done
 - TASK_17 — done
 - TASK_18 — done
-- TASK_19 — unblocked (not started)
-- TASK_20 — blocked (needs 19)
+- TASK_19 — done
+- TASK_20 — unblocked (not started)
 - TASK_21 — blocked (needs 20)
 - TASK_22 — blocked (needs 21)
 - TASK_23 — blocked (needs 22)
@@ -39,7 +39,7 @@
 
 ## 2. Next unblocked task
 
-TASK_19
+TASK_20
 
 ## 3. Completion log
 
@@ -61,3 +61,4 @@ TASK_15 — narrowing shape/refinement/total algebra and strict units, JVM-free 
 TASK_16 — plain DFS/retry, universally closed prenex selection/config pins, full build, selftest, and h4pedant verified.
 TASK_17 — PNF truth/tree/refinement/extraction and potential/depth pins, rebuilt JVM-free level-2, and h4pedant verified.
 TASK_18 — native narrowing race/backend/retry/hole integration, level-2, upto-parallel build, and h4pedant verified.
+TASK_19 — ffun/cfun/product finitization and typed partial UPDATE reconstruction, level-2, build, and h4pedant verified.
