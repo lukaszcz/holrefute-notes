@@ -16,8 +16,8 @@
 - TASK_12 — done
 - TASK_13 — done
 - TASK_14 — done
-- TASK_15 — unblocked (not started)
-- TASK_16 — blocked (needs 15)
+- TASK_15 — done
+- TASK_16 — unblocked (not started)
 - TASK_17 — blocked (needs 16)
 - TASK_18 — blocked (needs 17)
 - TASK_19 — blocked (needs 18)
@@ -39,7 +39,7 @@
 
 ## 2. Next unblocked task
 
-TASK_15
+TASK_16
 
 ## 3. Completion log
 
@@ -57,3 +57,4 @@ TASK_11 — shared HOL Enum on compute/cv, exact three-way conformance and hygie
 TASK_12 — certified equal-budget Hol_reln/Horn payoff pins, corpus reach note, level-2, build, and h4pedant verified.
 TASK_13 — ffun/cfun datatypes and executable evaluator semantics, level-2 selftest, Holmake, and h4pedant verified.
 TASK_14 — Susp-based lazy extraction, thunk-aware matching/Hole/deadline pins, JVM-free level-2, build, and h4pedant verified.
+TASK_15 — narrowing shape/refinement/total algebra and strict units, JVM-free level-2, Holmake, and h4pedant verified.
