@@ -13,8 +13,8 @@
 - TASK_09 — done
 - TASK_10 — done
 - TASK_11 — done
-- TASK_12 — unblocked (not started)
-- TASK_13 — blocked (needs 12)
+- TASK_12 — done
+- TASK_13 — unblocked (not started)
 - TASK_14 — blocked (needs 13)
 - TASK_15 — blocked (needs 14)
 - TASK_16 — blocked (needs 15)
@@ -39,7 +39,7 @@
 
 ## 2. Next unblocked task
 
-TASK_12
+TASK_13
 
 ## 3. Completion log
 
@@ -54,3 +54,4 @@ TASK_08 — Horn recognition/conversion/cache, acceptance/rejection and hygiene 
 TASK_09 — mode inference/reordering/generator insertion, SCC and degradation zoo, full build, and h4pedant verified.
 TASK_10 — native Enum compiler/trigger, validation/freshness/special-repr/concurrency pins, level-2, build, and h4pedant verified.
 TASK_11 — shared HOL Enum on compute/cv, exact three-way conformance and hygiene/failure pins, level-2, build, and h4pedant verified.
+TASK_12 — certified equal-budget Hol_reln/Horn payoff pins, corpus reach note, level-2, build, and h4pedant verified.
