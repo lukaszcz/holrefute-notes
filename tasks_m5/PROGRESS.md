@@ -18,8 +18,8 @@
 - TASK_14 — done
 - TASK_15 — done
 - TASK_16 — done
-- TASK_17 — unblocked (not started)
-- TASK_18 — blocked (needs 17)
+- TASK_17 — done
+- TASK_18 — unblocked (not started)
 - TASK_19 — blocked (needs 18)
 - TASK_20 — blocked (needs 19)
 - TASK_21 — blocked (needs 20)
@@ -39,7 +39,7 @@
 
 ## 2. Next unblocked task
 
-TASK_17
+TASK_18
 
 ## 3. Completion log
 
@@ -59,3 +59,4 @@ TASK_13 — ffun/cfun datatypes and executable evaluator semantics, level-2 self
 TASK_14 — Susp-based lazy extraction, thunk-aware matching/Hole/deadline pins, JVM-free level-2, build, and h4pedant verified.
 TASK_15 — narrowing shape/refinement/total algebra and strict units, JVM-free level-2, Holmake, and h4pedant verified.
 TASK_16 — plain DFS/retry, universally closed prenex selection/config pins, full build, selftest, and h4pedant verified.
+TASK_17 — PNF truth/tree/refinement/extraction and potential/depth pins, rebuilt JVM-free level-2, and h4pedant verified.
