@@ -9,8 +9,8 @@
 - TASK_05 — done
 - TASK_06 — done
 - TASK_07 — done
-- TASK_08 — unblocked (not started)
-- TASK_09 — blocked (needs 08)
+- TASK_08 — done
+- TASK_09 — unblocked (not started)
 - TASK_10 — blocked (needs 09)
 - TASK_11 — blocked (needs 10)
 - TASK_12 — blocked (needs 11)
@@ -39,7 +39,7 @@
 
 ## 2. Next unblocked task
 
-TASK_08
+TASK_09
 
 ## 3. Completion log
 
@@ -50,3 +50,4 @@ TASK_04 — certify/quiet semantics, full config golden, QC/MF output pins, leve
 TASK_05 — try_refute protocol, deterministic profile, robust whole-budget timeout, level-2 selftest, build, and h4pedant verified.
 TASK_06 — three-level unused-assumption API, exact antichain/deviation pins, level-2 selftest, build, and h4pedant verified.
 TASK_07 — qc_problem/strategy seam refactor, exhaustive caller audit, level-2 selftest, build, and h4pedant verified.
+TASK_08 — Horn recognition/conversion/cache, acceptance/rejection and hygiene pins, level-2 selftest, and h4pedant verified.
