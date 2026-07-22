@@ -15,8 +15,8 @@
 - TASK_11 — done
 - TASK_12 — done
 - TASK_13 — done
-- TASK_14 — unblocked (not started)
-- TASK_15 — blocked (needs 14)
+- TASK_14 — done
+- TASK_15 — unblocked (not started)
 - TASK_16 — blocked (needs 15)
 - TASK_17 — blocked (needs 16)
 - TASK_18 — blocked (needs 17)
@@ -39,7 +39,7 @@
 
 ## 2. Next unblocked task
 
-TASK_14
+TASK_15
 
 ## 3. Completion log
 
@@ -56,3 +56,4 @@ TASK_10 — native Enum compiler/trigger, validation/freshness/special-repr/conc
 TASK_11 — shared HOL Enum on compute/cv, exact three-way conformance and hygiene/failure pins, level-2, build, and h4pedant verified.
 TASK_12 — certified equal-budget Hol_reln/Horn payoff pins, corpus reach note, level-2, build, and h4pedant verified.
 TASK_13 — ffun/cfun datatypes and executable evaluator semantics, level-2 selftest, Holmake, and h4pedant verified.
+TASK_14 — Susp-based lazy extraction, thunk-aware matching/Hole/deadline pins, JVM-free level-2, build, and h4pedant verified.
