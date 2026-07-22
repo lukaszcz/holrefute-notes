@@ -12,8 +12,8 @@
 - TASK_08 — done
 - TASK_09 — done
 - TASK_10 — done
-- TASK_11 — unblocked (not started)
-- TASK_12 — blocked (needs 11)
+- TASK_11 — done
+- TASK_12 — unblocked (not started)
 - TASK_13 — blocked (needs 12)
 - TASK_14 — blocked (needs 13)
 - TASK_15 — blocked (needs 14)
@@ -39,7 +39,7 @@
 
 ## 2. Next unblocked task
 
-TASK_11
+TASK_12
 
 ## 3. Completion log
 
@@ -53,3 +53,4 @@ TASK_07 — qc_problem/strategy seam refactor, exhaustive caller audit, level-2 
 TASK_08 — Horn recognition/conversion/cache, acceptance/rejection and hygiene pins, level-2 selftest, and h4pedant verified.
 TASK_09 — mode inference/reordering/generator insertion, SCC and degradation zoo, full build, and h4pedant verified.
 TASK_10 — native Enum compiler/trigger, validation/freshness/special-repr/concurrency pins, level-2, build, and h4pedant verified.
+TASK_11 — shared HOL Enum on compute/cv, exact three-way conformance and hygiene/failure pins, level-2, build, and h4pedant verified.
