@@ -23,8 +23,8 @@
 - TASK_19 — done
 - TASK_20 — done
 - TASK_21 — done
-- TASK_22 — unblocked (not started)
-- TASK_23 — blocked (needs 22)
+- TASK_22 — done
+- TASK_23 — unblocked (not started)
 - TASK_24 — blocked (needs 23)
 - TASK_25 — blocked (needs 24)
 - TASK_26 — blocked (needs 25)
@@ -39,7 +39,7 @@
 
 ## 2. Next unblocked task
 
-TASK_22
+TASK_23
 
 ## 3. Completion log
 
@@ -64,3 +64,4 @@ TASK_18 — native narrowing race/backend/retry/hole integration, level-2, upto-
 TASK_19 — ffun/cfun/product finitization and typed partial UPDATE reconstruction, level-2, build, and h4pedant verified.
 TASK_20 — shape-local minimal grounding and certified partial universal hits, level-2, build, and h4pedant verified.
 TASK_21 — sound complete-domain PNF replay, incomplete-domain/potential safeguards, full build, level-2, and h4pedant verified.
+TASK_22 — all 27 narrowing examples plus exact cert/display/deviation pins, level-2, full build, and h4pedant verified.
