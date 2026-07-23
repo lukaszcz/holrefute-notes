@@ -30,8 +30,8 @@
 - TASK_26 — done
 - TASK_27 — done
 - TASK_28 — done
-- TASK_29 — unblocked (not started)
-- TASK_30 — blocked (needs 29)
+- TASK_29 — done
+- TASK_30 — unblocked (not started)
 - TASK_31 — blocked (needs 30)
 - TASK_32 — blocked (needs 31)
 - TASK_33 — blocked (needs 32)
@@ -39,7 +39,7 @@
 
 ## 2. Next unblocked task
 
-TASK_29
+TASK_30
 
 ## 3. Completion log
 
@@ -71,3 +71,4 @@ TASK_25 — indexed lazy validated typedef/quotient harvest, freshness/target pi
 TASK_26 — merge_type_vars over goals/evals/needs with scope/cert pins, level-2, build, and h4pedant verified.
 TASK_27 — normalized frac ersatz suite with exact theorem/EVAL edge pins, level-2, build, and h4pedant verified.
 TASK_28 — frac/rat registry, ersatz/nut/Kodkod tabulation and hygiene pins, level-2 MF, build, and h4pedant verified.
+TASK_29 — display-only synchronized term postprocessors and rat // reconstruction, level-2, build, and h4pedant verified.
