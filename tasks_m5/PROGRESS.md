@@ -22,8 +22,8 @@
 - TASK_18 — done
 - TASK_19 — done
 - TASK_20 — done
-- TASK_21 — unblocked (not started)
-- TASK_22 — blocked (needs 21)
+- TASK_21 — done
+- TASK_22 — unblocked (not started)
 - TASK_23 — blocked (needs 22)
 - TASK_24 — blocked (needs 23)
 - TASK_25 — blocked (needs 24)
@@ -39,7 +39,7 @@
 
 ## 2. Next unblocked task
 
-TASK_21
+TASK_22
 
 ## 3. Completion log
 
@@ -63,3 +63,4 @@ TASK_17 — PNF truth/tree/refinement/extraction and potential/depth pins, rebui
 TASK_18 — native narrowing race/backend/retry/hole integration, level-2, upto-parallel build, and h4pedant verified.
 TASK_19 — ffun/cfun/product finitization and typed partial UPDATE reconstruction, level-2, build, and h4pedant verified.
 TASK_20 — shape-local minimal grounding and certified partial universal hits, level-2, build, and h4pedant verified.
+TASK_21 — sound complete-domain PNF replay, incomplete-domain/potential safeguards, full build, level-2, and h4pedant verified.
