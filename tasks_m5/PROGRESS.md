@@ -25,8 +25,8 @@
 - TASK_21 — done
 - TASK_22 — done
 - TASK_23 — done
-- TASK_24 — unblocked (not started)
-- TASK_25 — blocked (needs 24)
+- TASK_24 — done
+- TASK_25 — unblocked (not started)
 - TASK_26 — blocked (needs 25)
 - TASK_27 — blocked (needs 26)
 - TASK_28 — blocked (needs 27)
@@ -39,7 +39,7 @@
 
 ## 2. Next unblocked task
 
-TASK_24
+TASK_25
 
 ## 3. Completion log
 
@@ -66,3 +66,4 @@ TASK_20 — shape-local minimal grounding and certified partial universal hits, 
 TASK_21 — sound complete-domain PNF replay, incomplete-domain/potential safeguards, full build, level-2, and h4pedant verified.
 TASK_22 — all 27 narrowing examples plus exact cert/display/deviation pins, level-2, full build, and h4pedant verified.
 TASK_23 — path_case compute equations/TypeBase registration and coalgebra tests, upto-parallel build, and h4pedant verified.
+TASK_24 — lbtree/path codatatype registration, case orientation and four-layer pins, level-2, build, and h4pedant verified.
