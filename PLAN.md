@@ -113,6 +113,11 @@ Enforced by `theory_tests` export-cleanliness regressions.
 | M5-D11 | Frac / `rat` | Carrier = existing `frac` typedef + ersatz suite in refuteTheory (normalization-by-construction argument documented + pinned); registration default-on at M5 exit iff the ExpectNone rat corpus is green, else opt-in |
 | M5-D12 | Mono `inv`/`O` | Coverage-only (promotion already landed in M4): four test layers + written curried-adaptation soundness argument + stale-text fixes. Demote-first rejected |
 
+- 2026-07-23 — M5-D11: the 13-case solver-gated `rat` ExpectNone
+  corpus (including equality shapes) is green after Frac
+  constant-layer unification; rational Frac registration is therefore
+  default-on, while `real` remains deferred.
+
 ## 2. Research ground truth (what we are cloning)
 
 > **Full research reports**: the complete investigation reports this
