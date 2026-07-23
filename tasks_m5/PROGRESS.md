@@ -28,8 +28,8 @@
 - TASK_24 — done
 - TASK_25 — done
 - TASK_26 — done
-- TASK_27 — unblocked (not started)
-- TASK_28 — blocked (needs 27)
+- TASK_27 — done
+- TASK_28 — unblocked (not started)
 - TASK_29 — blocked (needs 28)
 - TASK_30 — blocked (needs 29)
 - TASK_31 — blocked (needs 30)
@@ -39,7 +39,7 @@
 
 ## 2. Next unblocked task
 
-TASK_27
+TASK_28
 
 ## 3. Completion log
 
@@ -69,3 +69,4 @@ TASK_23 — path_case compute equations/TypeBase registration and coalgebra test
 TASK_24 — lbtree/path codatatype registration, case orientation and four-layer pins, level-2, build, and h4pedant verified.
 TASK_25 — indexed lazy validated typedef/quotient harvest, freshness/target pins, level-2, build, and h4pedant verified.
 TASK_26 — merge_type_vars over goals/evals/needs with scope/cert pins, level-2, build, and h4pedant verified.
+TASK_27 — normalized frac ersatz suite with exact theorem/EVAL edge pins, level-2, build, and h4pedant verified.
