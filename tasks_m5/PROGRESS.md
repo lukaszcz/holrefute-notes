@@ -26,8 +26,8 @@
 - TASK_22 — done
 - TASK_23 — done
 - TASK_24 — done
-- TASK_25 — unblocked (not started)
-- TASK_26 — blocked (needs 25)
+- TASK_25 — done
+- TASK_26 — unblocked (not started)
 - TASK_27 — blocked (needs 26)
 - TASK_28 — blocked (needs 27)
 - TASK_29 — blocked (needs 28)
@@ -39,7 +39,7 @@
 
 ## 2. Next unblocked task
 
-TASK_25
+TASK_26
 
 ## 3. Completion log
 
@@ -67,3 +67,4 @@ TASK_21 — sound complete-domain PNF replay, incomplete-domain/potential safegu
 TASK_22 — all 27 narrowing examples plus exact cert/display/deviation pins, level-2, full build, and h4pedant verified.
 TASK_23 — path_case compute equations/TypeBase registration and coalgebra tests, upto-parallel build, and h4pedant verified.
 TASK_24 — lbtree/path codatatype registration, case orientation and four-layer pins, level-2, build, and h4pedant verified.
+TASK_25 — indexed lazy validated typedef/quotient harvest, freshness/target pins, level-2, build, and h4pedant verified.
