@@ -27,8 +27,8 @@
 - TASK_23 — done
 - TASK_24 — done
 - TASK_25 — done
-- TASK_26 — unblocked (not started)
-- TASK_27 — blocked (needs 26)
+- TASK_26 — done
+- TASK_27 — unblocked (not started)
 - TASK_28 — blocked (needs 27)
 - TASK_29 — blocked (needs 28)
 - TASK_30 — blocked (needs 29)
@@ -39,7 +39,7 @@
 
 ## 2. Next unblocked task
 
-TASK_26
+TASK_27
 
 ## 3. Completion log
 
@@ -68,3 +68,4 @@ TASK_22 — all 27 narrowing examples plus exact cert/display/deviation pins, le
 TASK_23 — path_case compute equations/TypeBase registration and coalgebra tests, upto-parallel build, and h4pedant verified.
 TASK_24 — lbtree/path codatatype registration, case orientation and four-layer pins, level-2, build, and h4pedant verified.
 TASK_25 — indexed lazy validated typedef/quotient harvest, freshness/target pins, level-2, build, and h4pedant verified.
+TASK_26 — merge_type_vars over goals/evals/needs with scope/cert pins, level-2, build, and h4pedant verified.
