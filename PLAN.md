@@ -727,10 +727,11 @@ potential/quasi verdicts print their reasons and the "Try again with
 - Complete deferred model-finder parity: register `lbtree` and `path`,
   harvest quotient and typedef registrations from their databases, add
   `merge_type_vars`, and implement the Frac/ersatz representation for
-  `rat` (which remains unregistered by default until then).
-- Revisit monotonicity handling of relation inverse and composition
-  (`inv` and `O`), promoting them only after dedicated soundness and
-  scope-fusion coverage.
+  `rat`, registered by default after normalization-faithfulness coverage.
+- Add dedicated verdict, scope-fusion, soundness, and certified
+  argument-order coverage for the M4-promoted monotonicity handling of
+  relation inverse and composition (`inv` and `O`). Keep relation identity
+  (`Id`) unfolded because there is no corresponding nut builtin.
 
 Each milestone ends with: selftest green at `HOLSELFTESTLEVEL=2`,
 `tools/h4pedant` clean, `bin/build -t --seq=tools/sequences/upto-parallel`.
