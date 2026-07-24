@@ -33,13 +33,13 @@
 - TASK_29 — done
 - TASK_30 — done
 - TASK_31 — done
-- TASK_32 — unblocked (not started)
-- TASK_33 — blocked (needs 32)
+- TASK_32 — done
+- TASK_33 — unblocked (not started)
 - TASK_34 — blocked (needs 33)
 
 ## 2. Next unblocked task
 
-TASK_32
+TASK_33
 
 ## 3. Completion log
 
@@ -74,3 +74,4 @@ TASK_28 — frac/rat registry, ersatz/nut/Kodkod tabulation and hygiene pins, le
 TASK_29 — display-only synchronized term postprocessors and rat // reconstruction, level-2, build, and h4pedant verified.
 TASK_30 — green 13-case rat ExpectNone corpus and default-on decision, level-2 with/without solver and h4pedant verified.
 TASK_31 — inv/O verdict/scope/soundness/native-nut/cert layers and soundness comment, level-2 solver suite and h4pedant verified.
+TASK_32 — Refute manual chapter/wiring, live static transcripts, available polyscripter/smdpp gates, and h4pedant verified.
