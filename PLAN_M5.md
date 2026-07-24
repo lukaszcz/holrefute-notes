@@ -1,5 +1,9 @@
 # Refute M5 — parity completion: implementation plan
 
+Completed 2026-07-24. Every §13 exit criterion is green; the itemized
+evidence and final gate commands are recorded in
+`M5_ACCEPTANCE_SWEEP.md`.
+
 Planned 2026-07-21 against the clean M4 tip (`b751e4f3f`). Research
 ground truth: `research/m5-narrowing.md`, `research/m5-smart-generators.md`,
 `research/m5-mf-parity.md`, `research/m5-frontend-polish.md`,

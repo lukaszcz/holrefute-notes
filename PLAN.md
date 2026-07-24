@@ -11,7 +11,7 @@ guessed; file references name the artifacts that were inspected.
 A HOL4 library **Refute** exposing a unified interface over two backends:
 
 - **QC backend** (Quickcheck-parity): executable property tester —
-  random / exhaustive / (later) narrowing / (later) smart generators.
+  random, exhaustive, native narrowing, and smart generators.
 - **MF backend** (Nitpick-parity): bounded model finder translating HOL
   to Kodkod's first-order relational logic (FORL), solved via SAT.
 
@@ -711,7 +711,7 @@ potential/quasi verdicts print their reasons and the "Try again with
   theory-hygiene, full-build, and pedant gates are green.  The itemized
   close-out is recorded in `M4_ACCEPTANCE_SWEEP.md`.
 
-### M5 — Parity completion
+### M5 — Parity completion (complete 2026-07-24)
 - `Refute_Narrow`: native SML lazy narrowing (thunked
   `narrowing_term` refinement, sentinel-exception position reporting,
   PNF quantifier tree for existentials, `ffun`/`cfun` function
@@ -721,6 +721,12 @@ potential/quasi verdicts print their reasons and the "Try again with
   (`Hol_reln` intro rules) compiling premise-driven enumerators —
   scoped-down reimplementation of `Predicate_Compile_Quickcheck`
   (CPS positive-generator compilation only).
+- Bounded-quantifier preprocessing rewrites guarded `<`, `≤`, `IN count`,
+  and `MEM` ∀/∃ forms to executable `EVERY`/`EXISTS` traversals
+  (`COUNT_LIST` for numeric bounds); the QC unexpanded-binder gate now
+  recurses through λ bodies while retaining rejection of unexpanded
+  quantifiers and choice. Exact rewrites, original-goal certification,
+  cross-substrate behavior, and the level-2 corpus sweep are pinned.
 - `find_unused_assms` analog; `Refute.try_refute` polish (weights,
   quiet mode) for use by external meta-tools; documentation chapter
   `Manual/Description/Refute.smd`; help doc entries.
@@ -732,6 +738,10 @@ potential/quasi verdicts print their reasons and the "Try again with
   argument-order coverage for the M4-promoted monotonicity handling of
   relation inverse and composition (`inv` and `O`). Keep relation identity
   (`Id`) unfolded because there is no corresponding nut builtin.
+- Close-out: every `PLAN_M5.md` §13 criterion passed on 2026-07-24,
+  including configured and no-Kodkodi level-2 runs, theory export
+  cleanliness, h4pedant, upto-parallel, documentation source gates,
+  and public-source inventories. See `M5_ACCEPTANCE_SWEEP.md`.
 
 Each milestone ends with: selftest green at `HOLSELFTESTLEVEL=2`,
 `tools/h4pedant` clean, `bin/build -t --seq=tools/sequences/upto-parallel`.

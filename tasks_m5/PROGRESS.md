@@ -35,11 +35,11 @@
 - TASK_31 — done
 - TASK_32 — done
 - TASK_33 — done
-- TASK_34 — unblocked (not started)
+- TASK_34 — done
 
 ## 2. Next unblocked task
 
-TASK_34
+COMPLETE
 
 ## 3. Completion log
 
@@ -76,3 +76,4 @@ TASK_30 — green 13-case rat ExpectNone corpus and default-on decision, level-2
 TASK_31 — inv/O verdict/scope/soundness/native-nut/cert layers and soundness comment, level-2 solver suite and h4pedant verified.
 TASK_32 — Refute manual chapter/wiring, live static transcripts, available polyscripter/smdpp gates, and h4pedant verified.
 TASK_33 — 19 Refute API/config/register Docfiles, polyscripter/AliasGen/smdpp source gates, and h4pedant verified.
+TASK_34 — README/source refresh, configured and no-Kodkodi level-2, Cv Enum export hygiene, h4pedant, upto-parallel, documentation source gates, and inventories verified; M5 acceptance sweep complete.
