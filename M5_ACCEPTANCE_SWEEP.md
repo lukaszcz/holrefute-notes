@@ -41,6 +41,69 @@ Every `PLAN_M5.md` §13 exit item is green. No task was reopened.
    modes, real via Frac, offset intervals, and eager ancestry harvest. No
    task-number references remain in tracked `src/`.
 
+## Spec supersessions
+
+- **`total` superseded by `first_completion` (TASK_15, TASK_20).** M5-D3
+  requires "`total`-style minimal completion". `TASK_15` steps 2 and 6 went
+  further and named the `total` primitive itself (Engine 27-29), predicting
+  TASK_20 would call it for grounding. It cannot be called: upstream relies
+  on Haskell's laziness to make `head . total` cost a single completion,
+  whereas a strict transliteration materialises the entire Cartesian
+  product first — the same "Poly/ML is strict, the Haskell trick does not
+  port directly" rule that `TASK_15` step 4 already applies to the `treeOf`
+  spine walks. TASK_20's grounding therefore uses
+  `Refute_Narrow.first_completion`, emitted into generated native code at
+  `Refute_Extract.sml:4139`, and M5-D3 is met in substance.
+  `total` is consequently not part of the engine: it is transliterated in
+  `selftest.sml` as `all_completions`, serving as the reference that
+  `first_completion` is checked against. `TASK_15`'s acceptance criterion
+  "…and `total` in `Refute_Narrow.sml`" is superseded on that basis; its
+  unit-test requirement (§11.1, "`total` grounding") stands unchanged and
+  is met by `narrowing_total_grounding`, which now also pins the agreement
+  between the two.
+
+  Process note: this drifted because the later task replaced the earlier
+  task's named mechanism without anything prompting a re-read of the
+  earlier task's acceptance criterion, which stayed literally true (the
+  function existed and was tested) while its stated purpose had lapsed.
+
+- **Ten further `Refute_Narrow` vestiges deleted.** A reachability sweep of
+  the same kind over the rest of the module found ten bindings with no
+  production consumer, reached only from `selftest.sml`:
+  `alternative_id`, `exact_term`, `derive_shape`, `exact_alternative_term`,
+  `term_of_ground`, `minimal_term`, `refute_plain`, `search_plain`,
+  `tree_of_types`, and `eval_finite_functions`, plus the `shape_result`
+  (`NarrowingShape`/`Inapplicable`), `plain_search_result`
+  (`PlainFound`/`PlainSearchExhausted`), and `plain_test` declarations and
+  the `dest_type` helper that only they used. Each had been superseded:
+  reconstruction and the depth loop now live in `Refute_Extract`'s emitted
+  code and the QC scheduler, `refute_plain` is `refute_plain_avoiding` with
+  a trivial accept, and `eval_finite_functions` is a domain-inferring
+  wrapper of `eval_finite_functions_as`.
+
+  Three of them (`refute_plain`, `search_plain`, `eval_finite_functions`)
+  carried comments describing them as the upstream `Narrowing_Engine`
+  spelling. That is not a reason to retain them: there is no upstream sync
+  process, no vendored Haskell in the tree, and the committed
+  documentation does not present HolRefute as a port, so the port audit
+  trail is carried by the citation comments on the *live* code
+  (`Refute_Narrow.sml` on `new`, `first_completion`, and `refute_from`) and
+  by the tests, not by unused twins. `exampleOf` remains as a deliberate
+  two-line alias with its own comment; it is a one-off, not a policy.
+
+  Selftest coverage was preserved by re-pointing the assertions at the live
+  entry points — `refute_plain_avoiding` with `accept = fn _ => fn _ =>
+  true`, `eval_finite_functions_as` with the explicit function type,
+  `shape_of` under `ShapeFailure` plus `inapplicable_message` (which is
+  what production does), `tree_of` over `shape_of`, and `#id`/`#exact` of
+  `alternative_of`. Three assertions were dropped as genuinely lost
+  coverage of deleted behaviour: `term_of_ground`'s two reconstruction
+  checks, and `plain_depth_retry`, whose depth loop the QC scheduler
+  subsumed and whose behaviour the end-to-end narrowing examples cover.
+  `narrowing_minimal_completion_pins` now pins that a minimal completion is
+  ground — including for `char # char # char`, which must not be reached by
+  enumeration — rather than pinning its reconstructed HOL term.
+
 ## Commands
 
 ```sh

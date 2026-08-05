@@ -1,0 +1,851 @@
+
+-------------------------------------------------------------
+                Step 1  (2026-07-29 15:18:57)                
+-------------------------------------------------------------
+
+No CRITICAL issues found.
+
+## HIGH
+
+- **Random search can report `NoCounterexample` without testing anything.**  
+  `src/HolRefute/Refute_QC.sml:998-1001,1080-1084,1114`  
+  With `iterations = 0`, or no monomorphic instances, `complete` remains vacuously true. A random-only run on `F` can therefore return `NoCounterexample` without evaluating the goal.
+
+- **Empty or incomplete Kodkodi output is accepted as a successful exhaustive result.**  
+  `src/HolRefute/Refute_Forl.sml:1166-1195,1537-1555`  
+  `src/HolRefute/Refute_ModelFinder.sml:631-637,896-906`  
+  A launcher exiting zero with no output produces `Normal ([], [], ...)`; the model finder does not verify coverage of submitted problems and can return `NoCounterexample` for a satisfiable goal.
+
+- **Kodkod peephole optimizations contain semantics-changing rewrites.**  
+  `src/HolRefute/Refute_ModelFinder_Peephole.sml:301-313,504-509`  
+  Constant-body quantifiers are simplified before checking empty declarations, so `∀x∈∅. F` becomes `F` and `∃x∈∅. T` becomes `T`. Also, `(A × B) . Univ` becomes `A` even when `B` may be empty. These transformations can change satisfiability.
+
+- **Built-in-only axioms are unsoundly ignored by monotonicity analysis.**  
+  `src/HolRefute/Refute_ModelFinder_Mono.sml:1588-1604,1697-1703`  
+  When an axiom contains no non-built-in constants, `List.all` succeeds vacuously. Thus a later axiom such as `∀x y:'a. x = y`, which constrains cardinality, is skipped and the type may be incorrectly classified monotonic.
+
+- **Generated SML variable-name sanitization is non-injective.**  
+  `src/HolRefute/Refute_Extract.sml:57-67,896,1853-1860`  
+  Distinct HOL variables such as `a-b` and `a_b` both become `a_b`, allowing shadowing that silently changes expression semantics. Leading apostrophes/underscores can also generate invalid SML identifiers.
+
+- **Cv catches and consumes the backend timeout.**  
+  `src/HolRefute/Refute_EvalCv.sml:1638`  
+  The caught `Timeout.TIMEOUT` originates from the whole-backend `Timeout.apply`. Converting it to `GaveUp` lets later schedule entries continue after the deadline, potentially keeping the theory bracket active indefinitely.
+
+- **Parallel backend races can return while losing backends remain active.**  
+  `src/portableML/poly/concurrent/ParList.sml:18-35`  
+  `src/HolRefute/Refute_Core.sml:1539`  
+  After five seconds, uninterruptible workers are abandoned. Refute then releases resources and restores global output/theory state while a losing backend can still mutate that state or perform delayed cleanup.
+
+## MEDIUM
+
+- **Certification retries are not charged against random iterations.**  
+  `src/HolRefute/Refute_QC.sml:1045-1048,1061-1078`  
+  A discarded candidate recursively reruns the full chunk, while the outer loop subtracts its draws only afterward. Repeated rejected candidates can exceed the configured iteration budget arbitrarily.
+
+- **Compute exhaustive generation overflows for wide words.**  
+  `src/HolRefute/Refute_EvalCompute.sml:29-32`  
+  `src/HolRefute/Refute_Gen.sml:432-437`  
+  Computing `2^width` as machine `int` overflows for types such as `word64`, even when only a small bounded prefix was requested.
+
+- **Random datatype depth is not preserved through nested type constructors.**  
+  `src/HolRefute/Refute_EvalCompute.sml:460-465`  
+  For a recursive type such as `datatype t = C of t option`, entering `option` decrements the budget, but generating its `t` field resets it to the original size. Generation is therefore not depth-bounded and can recurse until stack exhaustion.
+
+- **Native extraction still mishandles several char-list and word operations.**  
+  `src/HolRefute/Refute_Extract.sml:711-715,1276,1312-1313`  
+  `FLAT` uses `List.concat` on strings, while `FOLDR`/`FOLDL` pass strings directly to list helpers, producing ill-typed SML. Huge logical/arithmetic right shifts still call `IntInf.toInt` instead of returning HOL’s defined saturated result.
+
+- **PNF narrowing allows fewer refinements than its generated shapes support.**  
+  `src/HolRefute/Refute_Narrow.sml:632-636`  
+  Root positions already have length one, but refinement requires `length position < depth`. Depths zero and one cannot even inspect a Boolean root, despite depth-zero shapes including nullary constructors.
+
+- **Final-depth narrowing retries are discarded.**  
+  `src/HolRefute/Refute_QC_Narrow.sml:159-162,183-199`  
+  After an uncertifiable candidate, retry state is saved only for the next schedule entry. At the maximum depth there is no next entry, so other candidates at that same depth are never examined.
+
+- **Narrowing certification replays a different normalized formula.**  
+  `src/HolRefute/Refute_QC_Narrow.sml:22-24`  
+  `src/HolRefute/Refute_Cert_Narrow.sml:28-30`  
+  Compilation applies `Refute_Core.normalize`, including `FUN_EQ_THM`, but replay applies only prenex conversion. Function equalities can therefore introduce quantifiers in compilation that replay does not see, downgrading valid certificates to `Potential`.
+
+- **A model disproved by certification is still retained as a counterexample.**  
+  `src/HolRefute/Refute_ModelFinder_Model.sml:1952-1963`  
+  `Refute_Cert.Discarded` becomes `Keep (Potential ...)`. It consumes model budgets and can suppress later valid models even though kernel evaluation established that this assignment does not falsify the goal.
+
+- **Incremental model accounting discards usable over-delivered models.**  
+  `src/HolRefute/Refute_ModelFinder.sml:657-689,712-715`  
+  Only the first `max_potential` liberal models are reconstructed, but every delivered model consumes the budget and its problem is retired. A failed first reconstruction can therefore hide a usable later model.
+
+- **Explicit function/pair cardinality rows are dropped for nonmonotonic types.**  
+  `src/HolRefute/Refute_ModelFinder_Scope.sml:611-621,654-662`  
+  Cardinality-row repair searches only `mono_types`. Matching nonmonotonic types either lose their explicit configuration or produce a missing-assignment failure.
+
+- **The 5000-scope limit is applied after materializing the full Cartesian product.**  
+  `src/HolRefute/Refute_ModelFinder_Scope.sml:316-321,663-666`  
+  Seven types with ten candidate cardinalities allocate and sort \(10^7\) combinations before retaining 5000, making the advertised limit ineffective against memory/time blowups.
+
+- **Kodkodi transcript parsing can associate instances with the wrong problem.**  
+  `src/HolRefute/Refute_Forl.sml:1130-1183,1495,1540-1543`  
+  Instance lookup is not bounded by the next problem marker, and problem indices are not range-checked. A missing instance can consume a later problem’s model; an out-of-range marker raises `Subscript` rather than a structured bridge error.
+
+- **Child-process cancellation can block indefinitely.**  
+  `src/HolRefute/Refute_Forl.sml:1445-1462`  
+  Cancellation sends only `SIGTERM` to the direct child and then performs an unbounded reap. A launcher that ignores `SIGTERM`, or leaves descendants, defeats both timeout and interrupt handling.
+
+- **Normalization swallows interrupts.**  
+  `src/HolRefute/Refute_Core.sml:619`  
+  The wildcard handler catches `Interrupt` along with rewrite failures, delaying user cancellation and potentially defeating an enclosing timeout.
+
+## LOW
+
+- **`NatToInt` totality uses an overly strict cardinality test.**  
+  `src/HolRefute/Refute_ModelFinder_Nut.sml:1176-1186`  
+  It requires the integer maximum to be at least `domain_card + 1`; representing naturals `0..D-1` only requires at least `D-1`. Valid conversions become unnecessarily partial, losing models.
+
+- **Minimum universe cardinality is off by one.**  
+  `src/HolRefute/Refute_ModelFinder_Rep.sml:146-161`  
+  `Atom (k, offset)` requires `offset + k` atoms, not `offset + k + 1`. This enlarges SAT instances and can spuriously fail arity checks.
+
+- **Quotient-display placeholders can collide with user variables.**  
+  `src/HolRefute/Refute_Core.sml:1088-1093,1149-1153`  
+  Fixed placeholder names are not freshened against variables in the displayed term, so formatting can replace genuine user variables with quotient display text.
+
+- **The help scanner cannot process the second signature in one file.**  
+  `src/HolRefute/Refute_ModelFinder_Mono.sig:54-59`  
+  Full-build help generation emits syntax diagnostics and omits the main signature’s identifiers from the generated index.
+
+- **`upd_format` documentation contradicts its actual behavior.**  
+  `Manual/Description/Refute.smd:527`  
+  `src/HolRefute/README:126`  
+  These describe model-value display depth, whereas the help documentation correctly describes grouping curried arguments into tuples.
+
+Saved review to .agent-files/review-20260729-151857-061074.md
+
+CONTINUE
+
+-------------------------------------------------------------
+                Step 2  (2026-07-29 16:52:24)                
+-------------------------------------------------------------
+
+## HIGH
+
+- **`src/HolRefute/Refute_ModelFinder_Model.sml:1941-1961` — module does not parse.**  
+  The parenthesized `case Refute_Cert.certify ...` lacks a closing parenthesis. Running `src/HolRefute/selftest.exe` fails with `parse error: expected closing parenthesis`, making `Refute` unusable.
+
+- **`src/HolRefute/Refute_ModelFinder_Kodkod.sml:2296-2322` — unsound translation of `integer$Num`.**  
+  Negative integers are mapped to zero, but HOL4 defines `Num (~5) = 5`. This can produce semantically invalid Kodkod models and incorrect certainty classifications.
+
+- **`src/HolRefute/Refute_Forl.sml:1452-1469` — solver cancellation can hang HOL permanently.**  
+  Cleanup sends only `SIGTERM`, then performs blocking `Unix.reap` inside an uninterruptible region. A launcher that ignores `SIGTERM` makes timeout or interruption hang indefinitely.
+
+- **`src/HolRefute/Refute_ModelFinder_Scope.sml:316-321,665-675` — scope limit is applied after exponential materialization.**  
+  The complete Cartesian product is allocated and sorted before `max_scopes` truncation. Several independent nonmonotonic types can exhaust memory despite the advertised 5000-scope bound.
+
+- **`src/HolRefute/Refute_EvalCompute.sml:467-481`, `Refute_Extract.sml:2915-2925`, `Refute_EvalCv.sml:442-457` — random depth handling differs across substrates.**  
+  Compute preserves reduced depth through wrappers, while Native and Cv reset it to `size`. Indirectly recursive types such as `tree option` therefore produce different candidate streams and may exceed the requested depth.
+
+## MEDIUM
+
+- **`src/HolRefute/Refute.sig:23-36`, `Refute.sml:1` — custom backend API has incompatible outcome types.**  
+  `Refute.outcome` is opaque and distinct from `Refute_Core.outcome`, but `Refute.backend` aliases a record whose callback returns the latter. A public backend returning `Refute.Unknown []` consequently does not typecheck.
+
+- **`src/HolRefute/Refute_QC.sml:1078-1097` — random certification retries discard unused iterations.**  
+  The entire chunk is deducted before execution, although substrates stop at the first hit. If the first candidate is rejected by certification, the unexecuted remainder has already been charged and is never tested.
+
+- **`src/HolRefute/Refute_QC_Narrow.sml:161-168` — final-depth retry checks the wrong configuration field.**  
+  Narrowing is scheduled through `qc.size`, but retry logic compares against `qc.depth`, which is smart-enumerator fuel. With differing values, candidates can be deferred past the last scheduled depth.
+
+- **`src/HolRefute/Refute_Extract.sml:644-649` — Native gives wrong behavior for total natural division operations.**  
+  Native raises `Stuck` for `DIV 0` and `MOD 0`, whereas HOL4 defines `n DIV 0 = 0` and `n MOD 0 = n`. Closed executable goals can therefore return `Unknown` rather than `NoCounterexample`.
+
+- **`src/portableML/poly/concurrent/ParList.sml:65-68` — parallel execution swallows interrupts.**  
+  `handle _ => NONE` catches `Interrupt`, unlike `get_first`, which explicitly rethrows it. Backend interrupts can consequently be converted into ordinary unsuccessful results.
+
+## LOW
+
+- **`help/Docfiles/Refute.register_substrate.smd:12-20` — documented substrate record is incomplete.**  
+  The actual type also requires `accepts` and `preflight`; code copied from the documentation cannot typecheck.
+
+- **`src/HolRefute/selftest.sml:22272-22284` — mandatory level-2 tests reject a supported SAT4J-only installation.**  
+  Documentation describes SAT4J as the portable default and JNI solvers as optional, but the prescribed quality gate fails unless `MiniSat_JNI` is installed.
+
+Saved review to .agent-files/review-20260729-165224-023732.md
+
+CONTINUE
+
+-------------------------------------------------------------
+                Step 3  (2026-07-29 17:34:13)                
+-------------------------------------------------------------
+
+- **CRITICAL — Semantic weakening can be reported as `Genuine`.**  
+  `src/HolRefute/Refute_ModelFinder_HOL.sml:4873,5053-5055,5075-5082`; `src/HolRefute/Refute_ModelFinder.sml:497-508`; `src/HolRefute/Refute_ModelFinder_Model.sml:1894-1938`  
+  `whack` replaces terms with unconstrained unknowns, and ersatz mappings replace constants without theorem evidence, but neither affects fallback genuineness. If a codatatype/quotient/typedef occurrence disables certification, a model of the weakened formula can become `Genuine` for a theorem. For example, whacking `I` can refute `I xs = xs` for `xs : num llist`.
+
+- **HIGH — Zero random iterations falsely establish `NoCounterexample`.**  
+  `src/HolRefute/Refute_QC.sml:997-1006,1075-1085,1132-1135`  
+  A generator-free plan is initially marked complete, but with `iterations = 0` the compiled test is never run. A random-only run on ground goal `F` therefore returns `NoCounterexample`.
+
+- **HIGH — Semantically malformed Kodkodi instances can become `Genuine`.**  
+  `src/HolRefute/Refute_Forl.sml:1078-1119,1154-1164`; `src/HolRefute/Refute_ModelFinder_Model.sml:368-371,1920-1938`  
+  Parser-valid output may omit expected relations, duplicate them, use wrong arities, or reference invalid atoms. Missing assignments are silently decoded as empty relations. When certification is unavailable, the reconstructed result can receive fallback `Genuine` without schema or model validation.
+
+- **HIGH — `ParList` can leave workers running after timeout/interruption.**  
+  `src/portableML/poly/concurrent/ParList.sml:21-29,64-72,97-99`  
+  A worker is forked before being recorded, so an interrupt in that window or during interruptible cleanup orphans it. Such a worker may continue mutating process-global theory state after the caller has aborted.
+
+- **HIGH — The required level-2 quality gate can silently run only level 1.**  
+  `src/HolRefute/Holmakefile:79-104`; `src/HolRefute/theory_tests/refuteMfCleanScript.sml:7-24`; `src/HolRefute/theory_tests/refuteRegistrationCleanScript.sml:25-43`  
+  `holrefute-selftest.log` does not depend on `HOLSELFTESTLEVEL`, so a level-1 log suppresses a later level-2 run. Theory tests that successfully skip when Kodkodi is unavailable also remain cached after Kodkodi becomes available. This violates `src/HolRefute/AGENTS.md`’s mandatory level-2 gate.
+
+- **HIGH — Auto substrate selection does not fall through after late Cv inapplicability.**  
+  `src/HolRefute/Refute_EvalCv.sml:1580-1653`  
+  Cv returns `Compiled` before generator synthesis, definition, and cv translation occur. Failures discovered lazily by `run` become `GaveUp`, after Auto has committed to Cv, producing `Unknown` rather than falling through to Compute as documented.
+
+- **HIGH — Refute’s public backend API is non-reentrant and can deadlock permanently.**  
+  `src/HolRefute/Refute_Core.sml:1393,1492-1542,1580-1593`  
+  The global non-recursive `quiet_mutex` remains held while arbitrary registered callbacks execute. A backend, requirement predicate, substrate, or generator that invokes `Refute.refute`, `refute_goal`, or `try_refute` blocks trying to reacquire the same mutex.
+
+- **MEDIUM — Compute and Native incorrectly lose exhaustiveness on partial `Split`s.**  
+  `src/HolRefute/Refute_QC.sml:306-339`; `src/HolRefute/Refute_EvalCompute.sml:298-317`; `src/HolRefute/Refute_Extract.sml:3549-3556`  
+  QC intentionally creates one-branch splits for constructor premises. An unlisted constructor simply makes the premise false, but Compute and Native set `complete := false`. Finite theorems such as `x = NONE ==> x = NONE` consequently return `Unknown`; Cv handles this correctly.
+
+- **MEDIUM — Cv violates structural ignored-candidate semantics.**  
+  `src/HolRefute/Refute_EvalCv.sml:1516-1579`  
+  Non-Enum exhaustive execution skips `length ignored` hits positionally, while random execution ignores the list entirely. Rejected certification candidates can therefore suppress unrelated hits or be rediscovered, contrary to the documented structural-environment contract.
+
+- **MEDIUM — Cv and other substrates enumerate nested `word8` values differently.**  
+  `src/HolRefute/refute_cvScript.sml:202-213`; `src/HolRefute/Refute_EvalCv.sml:330-350`; `src/HolRefute/Refute_EvalCompute.sml:39-43,87-103`  
+  Cv always emits all 256 values, while Compute and Native honor the child size bound. Candidate streams and verdicts for values such as `word8 option` can therefore differ by substrate.
+
+- **MEDIUM — Native extraction treats total HOL operations as partial.**  
+  `src/HolRefute/Refute_Extract.sml:654-703,724,1272-1277,1348-1351,1442-1448,1625-1628`  
+  Native raises `Stuck` for `TL []`, `FRONT []`, and signed word quotient/remainder by zero. HOL defines `TL [] = []`, `FRONT [] = []`, `a quot 0w = 0w`, and `a rem 0w = a`. Valid counterexamples can therefore be missed by the default Native substrate.
+
+- **MEDIUM — Narrowing can abort at depth zero instead of advancing its schedule.**  
+  `src/HolRefute/Refute_QC_Narrow.sml:11-12`; `src/HolRefute/Refute_Narrow.sml:239-242,436-440,564-568,641`  
+  Types with only non-nullary constructors, such as `bool # bool`, have an empty depth-zero shape. Refinement then raises `NoUnevaluated`, aborting the backend before depth one can be tried.
+
+- **MEDIUM — Narrowing certification replays a different formula from compilation.**  
+  `src/HolRefute/Refute_QC_Narrow.sml:22-24`; `src/HolRefute/Refute_Cert_Narrow.sml:28-30,349-353`  
+  Compilation normalizes before prenexing, whereas replay prenexes the original closure directly. Normalizations such as `FUN_EQ_THM` alter the quantifier spine, so valid case trees fail replay and genuine hits are downgraded.
+
+- **MEDIUM — Model-finder numeric handling raises on valid large inputs.**  
+  `src/HolRefute/Refute_ModelFinder_Preproc.sml:176-178`; `src/HolRefute/Refute_ModelFinder_Nut.sml:582-585`; `src/HolRefute/Refute_ModelFinder_Rep.sml:123-125`  
+  Arbitrary-precision numerals are converted with unchecked `Arbint.toInt`, and structured cardinalities use unchecked machine-`int` multiplication. Valid large numerals or scopes cause internal `Overflow` instead of an orderly unsupported/too-large result.
+
+- **MEDIUM — Partially applied numeral constructors fail model-finder translation.**  
+  `src/HolRefute/Refute_ModelFinder_HOL.sml:300-302`; `src/HolRefute/Refute_ModelFinder_Nut.sml:766-778`  
+  `NUMERAL`, `BIT1`, and `BIT2` are registered as arity-zero built-ins but have no nut case. Valid higher-order terms such as `(BIT1 : num -> num) = BIT1` reach “unhandled fully applied built-in constant.”
+
+- **MEDIUM — A mixed bisimulation-depth row cannot include disabled scopes.**  
+  `src/HolRefute/Refute_ModelFinder_Scope.sml:269-271,703-705`; `src/HolRefute/Refute_ModelFinder_HOL.sml:5125-5127`  
+  With `bisim_depth = [~1, 2]`, global scaffolding is enabled by `2`, then `~1` is clamped and reconstructed as depth zero rather than disabled. This omits the explicitly requested non-bisimulation search.
+
+- **MEDIUM — Conservative SAT results prematurely terminate potential-model search.**  
+  `src/HolRefute/Refute_ModelFinder.sml:740-767`  
+  The conservative branch sets the potential budget to zero even when reconstruction yields only `QuasiGenuine` results or drops every model. This contradicts the documented rule that an actual `Genuine` result ends potential search and can miss usable later models.
+
+- **LOW — Built-in QC initialization registers the same cleanup twice.**  
+  `src/HolRefute/Refute_QC.sml:1175-1177`; `src/HolRefute/Refute.sml:29`; `src/HolRefute/Refute_Core.sml:995-999`  
+  `Refute_QC` registers during module initialization and `Refute.sml` immediately registers it again. Backend rows replace by name, but cleanup callbacks append, causing duplicate work and unbounded growth on reload/re-registration.
+
+Saved review to .agent-files/review-20260729-173413-794770.md
+
+CONTINUE
+
+-------------------------------------------------------------
+                Step 4  (2026-07-29 18:38:40)                
+-------------------------------------------------------------
+
+## CRITICAL
+
+- **`src/HolRefute/Refute_EvalCv.sml:1638-1641`** — Cv preflight opens a held theory bracket, then performs generator synthesis and translation outside `start_held_bracket`’s protected callback. Any expected applicability exception returns `Inapplicable` without closing the bracket, leaving theory artifacts and `theory_mutex` locked. Auto fallback can consequently deadlock in the same call.
+
+## HIGH
+
+- **`src/HolRefute/Refute_QC.sml:673-758,854-875,1175-1176`** — The smart-gate cache is a single unsynchronized global reference. Reentrant calls enabled by `Refute_Core.sml:1387-1411,1603-1608` can clear, consume, or close another call’s compiled test, including use-after-close and reuse under a different configuration. Cache ownership must be call-local and synchronized.
+
+- **`src/HolRefute/Refute_Core.sml:1002-1004`** — `release_run_resources` suppresses every cleanup exception, including `CleanupFailed` from theory reversion. Refute may return normally while generated definitions remain in the user theory.
+
+- **`src/portableML/poly/concurrent/ParList.sml:84-106`** — Interrupts between `fork_all`, `await`, and `stop` can unwind without reaping workers. Those workers may continue accessing process-global theory state after the caller restores it. The complete worker lifecycle needs a finally-style uninterruptible cleanup bracket.
+
+- **`src/HolRefute/Refute_Extract.sml:1272-1275,1623-1627`** — `TL` is broken in both native modes. Strict extraction evaluates `TL ""` using `String.extract("",1,NONE)`, which raises `Subscript` instead of returning `""`. Lazy extraction emits `[]` in one case branch and a generated-datatype suspension in the other, making generated narrowing SML ill-typed.
+
+- **`src/HolRefute/Refute_Narrow.sml:529-576`** — Replacing a later quantified variable’s empty shape with `Leaf Unknown` does not recompute ancestor result caches. The root remains `Unevaluated`, but no pending branch exists, so the next traversal raises `NoUnevaluated` rather than advancing to the next depth.
+
+- **`src/HolRefute/Refute_ModelFinder_Scope.sml:659-669`** — `is_concrete` checks only function domains within constructor fields; ordinary fields and function codomains are ignored. Datatypes containing abstract/inexact values can therefore receive nonoptional/exact encodings, causing missed or overstated model-finder results.
+
+## MEDIUM
+
+- **`src/HolRefute/Refute_EvalSML.sml:389-466`** — Extractor-created term tables are not exception-safe after `Extracted` is returned. An interrupt during tracing or after successful compilation but before returning `Compiled` leaks the table and its retained HOL terms.
+
+- **`src/HolRefute/Refute_EvalSML.sml:260-304`** — Every native compilation installs a uniquely named `RefuteNative_<n>` structure in Poly/ML’s global namespace. No removal or private namespace is used, producing unbounded memory and namespace growth in long-lived sessions.
+
+- **`src/HolRefute/Refute_Extract.sml:1628-1647`** — Lazy `THE` calls `lookup_datatype` without first ensuring that the option type is registered. Expressions such as `THE (ARB : num option)` can raise `Option` during extraction instead of compiling.
+
+- **`src/HolRefute/Refute_Narrow.sml:228-233`** — All `GenNum` shapes are marked incomplete. This is incorrect for the complete 256-character enumeration and for finite words once all `2^width` values are present, unnecessarily downgrading valid PNF results.
+
+- **`src/HolRefute/Refute_ModelFinder.sml:894-900,1061-1070`** — After a conservative model reconstructs only as `QuasiGenuine`, the potential budget is retained but later batches and monomorphic instances still stop solely because `max_genuine` reached zero. Requested later potential models are never searched.
+
+- **`src/HolRefute/Refute_Forl.sml:1452-1468`** — Timeout cleanup kills only the JVM process. External SAT solvers launched as descendants are outside any managed process group and can survive as orphaned CPU/memory consumers.
+
+- **`src/HolRefute/Refute_ForlSat.sml:78-101`**, **`Refute_Forl.sml:1544-1549`** — Relative `*_HOME` solver paths pass the availability probe but fail after Kodkodi changes into its temporary directory. Paths should be absolutized before being included in solver specifications.
+
+- **`src/HolRefute/Refute_Core.sml:1603-1604`** — Reentrant calls bypass the current call’s `quiet` handling. A nested `try_refute` inside a loud call emits output, while a loud nested call inside a quiet scope remains suppressed.
+
+## LOW
+
+- **`src/HolRefute/Refute_ModelFinder.sml:1025-1029`** — The fixed one-second deadline margin means every accepted timeout of one second or less expires before the solver runs.
+
+- **`src/HolRefute/Refute_ModelFinder_Model.sml:378-390`** — A polymorphic atom-name pattern earlier in the configuration can shadow a later exact type row. Exact matches should be preferred before pattern matching.
+
+- **`src/HolRefute/Refute_ModelFinder.sml:348-361`** — Collision detection considers only the original goal, not eval terms. A reserved `refute$...` free occurring solely in an eval can collide with generated evaluator names.
+
+- **`src/HolRefute/Refute_QC_Narrow.sml:76-80`** — If monomorphic instances select different custom substrates, the aggregate counterexample is hard-coded as coming from `"native"`, producing incorrect result metadata.
+
+- **`src/HolRefute/selftest.sml:19516-19521,19531-19534`** — Facade tests treat every exception, including unrelated failures and interrupts, as success. They should assert the expected `HOL_ERR` origin/function.
+
+- **AGENTS.md style:** Added lines exceed the preferred 80-column limit, including `Refute_EvalEnum.sml:117`, `Refute_Extract.sml:3748,4263`, `Refute_ModelFinder_HOL.sml:435,2393,2545`, and `selftest.sml:8158,13234,13243`.
+
+Saved review to .agent-files/review-20260729-183840-943463.md
+
+CONTINUE
+
+-------------------------------------------------------------
+                Step 5  (2026-07-29 19:33:17)                
+-------------------------------------------------------------
+
+- **CRITICAL — `src/HolRefute/Refute_ModelFinder_HOL.sml:3429-3432, 3736-3760`; `src/HolRefute/Refute_ModelFinder_Model.sml:1923-1941`** — Concrete finite typedefs are discovered only through encountered Abs/Rep constants. If a goal uses such a type solely through variables, quantifiers, and equality, it is modeled as an unconstrained atomic type. A cardinality larger than the real typedef can then falsify a valid pigeonhole theorem and be promoted to uncertified `Genuine`. All concrete ground types must be checked for typedef metadata before scope construction.
+
+- **HIGH — `src/HolRefute/Refute_ModelFinder.sml:249-272, 580-631`; `src/HolRefute/Refute_ModelFinder_Model.sml:368-371, 581-623, 695-699, 1923-1941`** — Kodkodi instances are checked only for relation names, arities, and global atom ranges. Relation bounds, multiplicities, datatype discriminators, and the emitted formula are not verified. Reconstruction also silently normalizes several malformed assignments. A faulty configured launcher can therefore produce a model that is accepted as certless `Genuine`, contrary to the documented untrusted-accelerator boundary.
+
+- **HIGH — `src/HolRefute/Refute_ModelFinder_HOL.sml:2087-2162, 2250-2268`; `src/HolRefute/Refute_ModelFinder_Scope.sml:645-682`** — `register_codatatype` accepts ordinary inductive datatypes when their case/constructor types fit. Registering `list` disables acyclicity, allowing cyclic models such as `xs = 0 :: xs`; because codatatype scopes bypass ordinary certification, this can produce a false `Genuine` counterexample to a HOL theorem.
+
+- **HIGH — `src/HolRefute/Refute_ModelFinder_HOL.sml:2299-2364, 2377-2425, 4932-4952`** — For the “total equivalence” quotient theorem shape, registration never verifies that the supplied Abs/Rep constants belong to that quotient. Unrelated same-typed constants are accepted and then replaced by quotient semantics, potentially yielding false certless `Genuine` models.
+
+- **HIGH — `src/HolRefute/Refute_Extract.sml:1907-1915`** — Simultaneous HOL `let ... and ...` bindings are emitted as sequential SML `val` declarations. A later RHS can capture an earlier new binding rather than the outer variable, changing evaluation. NativeSML can consequently miss real counterexamples and incorrectly report exhaustion, even with certification enabled.
+
+- **HIGH — `src/HolRefute/Refute_Gen.sml:330-373, 504-515, 591-598`** — `abstract_generator` accepts any nonempty list of constants and subsequently treats it as an exhaustive datatype description. Registering only `T` for `bool`, for example, causes exhaustive testing of `b` to omit `F` and return `NoCounterexample`. Registration needs an exhaustiveness guarantee or must mark the generator incomplete.
+
+- **HIGH — `src/HolRefute/Refute_Forl.sml:1452-1476, 1516-1517, 1559`** — The parent does not enforce the deadline: it relies on Kodkodi’s option and performs an unbounded `Unix.reap`. Cancellation sends only `TERM` and then waits forever. A hung wrapper, JVM, or SAT child can defeat both backend timeout and parallel-race cancellation.
+
+- **HIGH — `src/HolRefute/Refute_ForlSat.sml:94-104`; `src/HolRefute/Refute_Forl.sml:1528-1558`** — External SAT solver CNF/output names are relative to the caller’s working directory; `ToFile` solvers share the literal filename `out`. Concurrent runs can overwrite or consume each other’s results, while interrupted runs leave files outside the private cleanup directory. Overlord mode also reuses fixed `kodkodi.*` names.
+
+- **HIGH — `src/HolRefute/Refute_EvalEnum.sml:625-643, 658-666`** — Theory reversion is not best-effort and deletes types before constants. Any deletion hook or deletion failure aborts the remainder, potentially leaving a partially reverted or inconsistent user theory and stale cv tables. This violates the stated requirement that every success, failure, timeout, and interrupt path restore the theory.
+
+- **MEDIUM — `src/HolRefute/Refute_QC_Narrow.sml:22-24`; `src/HolRefute/Refute_Cert_Narrow.sml:23-37`** — Narrowing compilation strips explicit leading universals, while replay rebuilds a closure containing them. A vacuous leading quantifier, such as `!x:num. b`, therefore makes the compiled case tree start with `b` but replay expect `x`, degrading a valid hit to `Potential`.
+
+- **MEDIUM — `src/HolRefute/Refute_Cert.sml:125-138`** — `ground_and_certify` converts `Discarded` into a grounding-failure `Potential`. If grounding proves that a partial narrowing candidate actually satisfies the proposition, the known false positive can still be returned when `abort_potential=true` instead of being discarded and retried.
+
+- **MEDIUM — `src/HolRefute/Refute_Narrow.sml:189-193, 244-251, 779-788`; `src/HolRefute/Refute_QC.sml:580-587`** — Complete flat `char` and word domains are marked syntactically constructor-complete, but replay requires corresponding TypeBase constructors. Character/word existential case trees therefore fail replay, and QC does not fall back to ordinary certification, losing genuine results under the default configuration.
+
+- **MEDIUM — `src/portableML/poly/concurrent/ParList.sml:32-86, 109-116`** — `get_some` eagerly creates one raw OS thread per list entry, ignoring `Multithreading.max_threads` and continuing to fork after a winner exists. Large backend registries can exhaust threads or memory; setting the global thread count to one has no effect.
+
+- **MEDIUM — `src/HolRefute/Refute_QC.sml:923-931`** — Allocation of implicit random seeds is an unsynchronized read/modify/write. Concurrent Refute calls can receive the same seed and advance the session stream only once, violating the documented deterministic session stream.
+
+- **MEDIUM — `src/HolRefute/Refute_Core.sml:371-401, 507-525`; `src/HolRefute/Refute_ModelFinder.sml:655-660`; `src/HolRefute/Refute_ModelFinder_Scope.sml:636-642`; `src/HolRefute/Refute_QC_Narrow.sml:8-13`** — Configuration validation omits cardinality/max-row values, finite timeout checks, upper budget bounds, and QC size bounds. Examples include `max=[(NONE,[~2])]` silently eliminating every scope and `size=Int.maxInt` or huge model budgets raising `Overflow` instead of a configuration error.
+
+- **MEDIUM — `src/HolRefute/Refute_ModelFinder_Scope.sml:783-799`** — Every datatype except quotients is considered fundamentally monotonic, including proper-subset typedefs. Their scope rows can be fused with genuinely monotonic types, omitting mixed-cardinality scopes and allowing an incorrect exhaustion/no-model conclusion.
+
+- **MEDIUM — `src/1/ThmSetData.sml:269-281`; `src/IndDef/KeyedThmSet.sml:73-80`** — The live theorem set is updated before its theory delta is recorded. If `record_delta` raises or is interrupted, the current process retains an entry that descendants and reloaded theories do not, making theorem-set behavior non-transactional.
+
+- **MEDIUM — `src/HolRefute/Refute_ModelFinder_Names.sml:268-272`; `src/HolRefute/Refute_ModelFinder.sml:346-364`; `src/HolRefute/Refute_ModelFinder_Model.sml:413-421`** — Generated atoms use ordinary names such as `a1`, but preprocessing reserves only `refute$...` names. A user free variable named `a1` can collide with a reconstructed atom, producing captured or ambiguous bindings and preventing certification. Duplicate `upd_atoms` names similarly collapse distinct solver atoms.
+
+- **LOW — `src/HolRefute/Refute_Extract.sml:3744-3808`** — `extract_tests` registers native term tables and then discards the table identifier, giving callers no way to unregister it. Repeated direct extraction permanently retains constructor and raw-term vectors.
+
+- **LOW — `Refute.sig:27-39, 74-78`; `help/Docfiles/`** — Several public operations lack exact help entries, including `refute_def`, `refute_top`, `check_unused_assms`, `print_unused_assms`, `abstract_generator`, and the `export_refute_*` functions. Normal exact help queries for these APIs cannot resolve.
+
+Saved review to .agent-files/review-20260729-193317-696329.md
+
+CONTINUE
+
+-------------------------------------------------------------
+                Step 6  (2026-07-29 20:38:40)                
+-------------------------------------------------------------
+
+## HIGH
+
+- **`src/portableML/poly/concurrent/ParList.sml:113-117` does not typecheck.**  
+  `Exn.capture` receives the evaluated result of `restore ... ()` instead of a function. This blocks compilation of `ParList`, and therefore HolRefute.
+
+- **`src/HolRefute/Refute_ModelFinder_Model.sml:404-413` does not typecheck.**  
+  `atom_pool` has four fields, but `atom_number` uses an exact two-field pattern and assigns a two-field record back to the ref. Both violate Standard ML’s exact record typing.
+
+- **`src/HolRefute/selftest.sml:12280-12281` no longer typechecks.**  
+  `extract_tests` now returns `{source, entry, table, close}` at `Refute_Extract.sml:3810-3819`, while the test uses the closed pattern `{source, entry}`. Since `selftest.exe` is part of the directory’s default target, this also breaks a routine build.
+
+- **`src/HolRefute/Refute_Cert.sml:92-113` accepts hypothesis-bearing certificates as `Genuine`.**  
+  Rewrites in mutable `computeLib.the_compset` may have assumptions. Those assumptions survive the proof construction, but the final theorem’s `Thm.hyp` is never checked. A circular rewrite such as `[~P] |- P = F` can consequently produce `[~P] |- ~P` recorded as a certificate. `Refute_Cert_Narrow.sml:367-368` correctly performs the missing closedness check.
+
+- **`src/HolRefute/Refute_Narrow.sml:238-276` treats incomplete abstract generators as exhaustive.**  
+  It ignores `GenDatatype.exhaustive`, although `abstract_generator` explicitly sets it to `false` at `Refute_Gen.sml:370-376`. With only constructor `A` registered for `A | B`, narrowing can treat testing `A` as exhaustive; with certification disabled, `Refute_QC.sml:573-576` can report a false `Genuine` result. Narrowing also ignores abstract predicates, unlike ordinary QC’s guard at `Refute_QC.sml:18-23`.
+
+- **`src/HolRefute/Refute_Extract.sml:901,1882-1889` aliases distinct HOL binders.**  
+  Generated SML names use only the textual variable name, not its HOL type or identity. Nested `x:num` and `x:int` binders both become `v_x`; because both may use `IntInf.int`, the generated code can silently capture the wrong variable. Default certification may discard the resulting hit, but uncertified mode can report an incorrect `Genuine` counterexample.
+
+- **`src/portableML/poly/concurrent/ParList.sml:48-72,111-115` has broken cancellation semantics.**  
+  Workers catch `Interrupt` via `handle _ => NONE` and then continue taking queued jobs. `stop_threads` interrupts each worker only once and waits uninterruptibly, so cancelling a race can drain the entire queue before returning. Parallel execution also swallows an `Interrupt` that sequential `get_first` propagates.
+
+- **The codatatype registration theory test is guaranteed to fail.**  
+  `Refute_ModelFinder_HOL.sml:2261-2270` rejects every non-built-in registration, while `theory_tests/refuteRegistrationCleanScript.sml:7-10` unconditionally registers `zoo_tree`. Failure occurs before the Kodkodi availability guard. The public API and documentation also still describe registration of user codatatypes, despite exposing no coinduction witness.
+
+- **Kodkodi-enabled acceptance tests require results the implementation no longer permits.**  
+  `Refute_ModelFinder_Model.sml:1971-1979` leaves uncertifiable models `Potential` and only creates `Genuine` with `cert = SOME`. Numerous `MfCertNone` cases in `selftest.sml:19866` onward still configure `ExpectGenuine`, causing expectation failures whenever the live Kodkodi corpus runs.
+
+## MEDIUM
+
+- **`src/1/ThmSetData.sml:277-281` and `src/IndDef/KeyedThmSet.sml:79-82` introduce lost-update races.**  
+  They compute from an unlocked snapshot and later publish using `K value`. A concurrent atomic `Sref.update` between those operations is overwritten, potentially leaving both persistent deltas recorded while one theorem is absent from the current session map.
+
+- **`src/HolRefute/Refute_ModelFinder.sml:782-800` bypasses the potential-model budget.**  
+  Every conservative reconstructed model is charged to `max_genuine`, regardless of its actual certainty. With `max_potential = 0`, an uncertifiable conservative model can still be returned as `Potential`, consume the genuine slot, and suppress later certified models.
+
+- **`src/HolRefute/Refute.sml:56-71` can raise from `try_refute` for a valid configured timeout.**  
+  `upd_timeout` accepts every finite nonnegative real, but `Time.fromReal` has a smaller range and is called outside the timeout handler. For example, Poly/ML raises `Time` for `1.0E300`, contradicting the documented promise that timeout failures become `NONE`.
+
+- **`src/num/theories/cv_compute/automation/cv_transLib.sml:729-736` drops optional-precondition reporting for queued dependencies.**  
+  A non-final helper translation hard-codes `cv_trans_any false`. Thus `cv_auto_trans_opt_pre` can raise when a newly discovered helper requires a precondition instead of returning the root precondition, potentially leaving generated constants behind.
+
+- **`src/HolRefute/Refute_Forl.sml:1151-1165` recognizes outcomes by suffix.**  
+  Text such as `ERROR: UNSATISFIABLE` or `NOT UNSATISFIABLE` is accepted as trusted UNSAT output instead of being rejected as malformed, allowing an erroneous launcher response to retire an unchecked scope.
+
+- **`src/HolRefute/Refute_ModelFinder.sml:1021-1031` advertises unreachable model-finder certainty.**  
+  `genuine_fallback_reachable` can set the backend ceiling to `Genuine`, although proof-only certification now leaves every uncertified result `Potential`. Parallel races therefore continue running other backends instead of stopping on the strongest actually reachable result.
+
+## LOW
+
+- **`src/HolRefute/Refute_EvalCompute.sml:92-109,526-540` does not validate custom-generator result types.**  
+  A generator registered for `num` can return `T`; Compute passes it into substitution/evaluation and eventually reports a generic failure or `Unknown`. This violates the documented contract that mistyped callback results are rejected when consumed.
+
+Saved review to .agent-files/review-20260729-203840-614907.md
+
+CONTINUE
+
+-------------------------------------------------------------
+                Step 7  (2026-07-29 21:33:22)                
+-------------------------------------------------------------
+
+## HIGH
+
+- **`src/HolRefute/Refute_Forl.sml:1154-1169` — valid Kodkodi trivial outcomes are rejected.** The parser accepts only `UNSATISFIABLE`, but `tests/kodkodi-unsat.stdout` contains the valid `TRIVIALLY_UNSATISFIABLE` status. Consequently `selftest.sml:9321-9322` raises `SYNTAX`, and real trivial solves fail.
+
+- **`src/portableML/poly/concurrent/ParList.sml:68-74,95-106` — an interrupted worker can deadlock `get_some`.** If `f x` raises `Interrupt`, the worker exits without decrementing `remaining`. When no other worker finds an answer, `await` waits forever.
+
+- **`src/HolRefute/Refute_ModelFinder.sml:712-736,907-913` — potential-model quota prevents finding Genuine models.** Liberal models are scanned only up to `max_potential`, although any later model may certify as `Genuine` and should consume `max_genuine`. With `max_potential = 0`, liberal problems are not generated at all, even when `max_genuine > 0`.
+
+- **`src/HolRefute/Refute_ModelFinder_Mono.sml:1588-1608` — one `bisim` occurrence suppresses analysis of an entire axiom.** A conjunction containing `bisim` and a cardinality-sensitive formula such as universal equality is classified wholly harmless. This can produce false monotonicity, fuse scopes that must remain independent, and omit configured counterexample scopes.
+
+- **`src/HolRefute/Refute_SmartGen.sml:533-555,939-962`; `Refute_Core.sml:1560-1574` — smart-generator eligibility can ignore the configured timeout.** Mode inference eagerly materializes \(2^n\) modes for an \(n\)-argument relation, twice. Eligibility runs before `run_backend` installs `Timeout.apply`, so a high-arity Horn relation can exhaust memory or run indefinitely despite a small timeout.
+
+## MEDIUM
+
+- **`src/HolRefute/Refute_ModelFinder_Model.sml:1892-1918` — custom or freshened atom names disable polymorphic certification.** Certification substitutes only canonical `a1`, `a2`, … variables. Names supplied through `upd_atoms`, or fallback names freshened after collisions, remain free and force certification to return `NONE`. The stale expectation at `selftest.sml:22124-22130` still expects `Genuine, cert = NONE`, conflicting with current policy.
+
+- **`src/HolRefute/Refute_ModelFinder.sml:249-271` — model validation does not enforce emitted relation bounds.** `valid_instance` checks relation presence, arity, and universe indices, but not required lower/exact tuples or upper bounds. A syntactically complete but bound-violating Kodkodi instance is accepted for reconstruction.
+
+- **`src/1/ThmSetData.sml:277-282`; `src/IndDef/KeyedThmSet.sml:79-84` — record-and-publish remains interrupt-inconsistent.** `Sref.update` restores interruptibility while evaluating its callback. An interrupt after `record_delta` but before assignment leaves persistent theory data updated while the live theorem-set map remains stale.
+
+- **`src/HolRefute/Refute_Core.sml:1077-1085`; `Refute_Eval.sml:326-332`; `Refute_Gen.sml:52-76` — public registration operations are racy.** Concurrent backend, substrate, or generator registrations can lose updates. Generator registration can also race a cache fill, allowing stale generator data to be installed after invalidation.
+
+- **`src/HolRefute/Refute_Core.sml:1100-1110` — unknown explicitly requested backends are silently ignored.** For example, `SOME ["exhaustive", "exhaustiv"]` runs only `exhaustive` and may report `NoCounterexample`. This contradicts the documented “exactly the names in `SOME`” behavior and hides configuration errors.
+
+- **`src/HolRefute/Refute_Core.sml:290-291`; `Refute_QC.sml:1106,1142-1147`; `Refute_QC_Narrow.sml:190-195` — nonpositive `max_counterexamples` values are accepted but ignored.** Zero or negative values are silently clamped to one, so a purported maximum of zero still performs search and returns a counterexample.
+
+## LOW
+
+- **`src/HolRefute/README:61-64`; `Manual/Description/Refute.smd:342-348` — model-finder certainty documentation is stale.** It promises `Genuine` model-finder results with `cert = NONE`, while current code keeps every uncertified Kodkodi model `Potential`.
+
+- **`src/HolRefute/README:150-153`; `Manual/Description/Refute.smd:582-585` — quotient documentation promises unsupported theorem-shape selection.** `Refute_ModelFinder_HOL.sml:2359-2379` accepts only a bare `QUOTIENT` theorem and always selects partial encoding; the total-equivalence parser is unreachable.
+
+Saved review to .agent-files/review-20260729-213322-156224.md
+
+CONTINUE
+
+-------------------------------------------------------------
+                Step 8  (2026-07-29 22:26:03)                
+-------------------------------------------------------------
+
+No CRITICAL issues found.
+
+- **HIGH** — `src/HolRefute/Refute_EvalCv.sml:1554-1581`: the random runner uses `ignored`, but its record pattern only binds `{size, draws, ...}`. This is an unbound identifier and prevents HolRefute from compiling.
+
+- **HIGH** — `src/parse/AncestryData.sml:333`: common parse code now references Poly/ML-only `Thread_Attributes`. Moscow ML has no such structure, so a normal Moscow ML build fails.
+
+- **HIGH** — `src/HolRefute/Refute_ModelFinder.sml:267-289`: model validation accepts only `KK.Tuple`, while default non-debug bounds emit `KK.TupleIndex` at `Refute_ModelFinder_Kodkod.sml:236-242`. Valid SAT models involving tabulated arithmetic, comparisons, `not3`, fractions, etc. are rejected as malformed.
+
+- **HIGH** — `src/HolRefute/Refute_ModelFinder.sml:665-683,1033-1043`: certification-rejected models and Potential models filtered by `genuine_only` become `NONE` without setting `discarded_sound_model`. Their SAT problems are removed while quotas remain unchanged, allowing the search to incorrectly return `NoCounterexample` instead of `Unknown`.
+
+- **HIGH** — `src/HolRefute/Refute_ModelFinder_Scope.sml:269-271,476,764-772`: a mixed bisimulation schedule such as `[~1, 0]` maps the disabled scope to cardinality zero, then silently discards it. The omission is not counted in `skipped`, so exhaustion of only the enabled scopes can incorrectly produce `NoCounterexample`.
+
+- **MEDIUM** — `src/HolRefute/Refute_Extract.sml:1925-1931`: simultaneous HOL lets generate `val x = ... and val y = ...`; valid SML syntax is `val x = ... and y = ...`. NativeSML therefore fails for legitimate simultaneous bindings.
+
+- **MEDIUM** — `src/HolRefute/Refute_Narrow.sml:839-849` and `Refute_Extract.sml:4245-4261,4289-4292`: PNF narrowing selects its first counterexample before applying the ignored-candidate filter. A certification retry recomputes the same candidate and drops it instead of continuing to another witness at that depth.
+
+- **MEDIUM** — `src/HolRefute/Refute_ModelFinder_Model.sml:1902-1928`: all type variables with the same cardinality are instantiated to one `rf_k` type before atom substitutions are constructed. Same-named atoms from different source types can consequently produce conflicting substitution keys, causing certification to check a different environment from the displayed bindings.
+
+- **MEDIUM** — `src/portableML/poly/concurrent/ParList.sml:8,88-89`: only bare `Interrupt` is recognized. `IO.Io` exceptions whose cause is an interrupt—recognized by `Exn.is_interrupt` elsewhere—are swallowed as ordinary failures, potentially delaying or losing cancellation.
+
+- **MEDIUM** — `src/HolRefute/Refute_Forl.sml:1305-1317,1464-1467`: configuration accepts every Unix platform, but execution unconditionally requires the non-POSIX `setsid` utility. Stock macOS is reported as configured although every Kodkodi invocation fails.
+
+- **MEDIUM** — `src/HolRefute/Refute_SmartGen.sml:1150,1164-1192`: `enumerator_cache` uses an unsynchronized read-modify-write. Concurrent supported backend re-entry can lose another compilation’s entries, making the affected call fall back or fail with a missing enumerator.
+
+- **LOW** — `help/Docfiles/Refute.nitpick.smd:19-21` says model-finder results may be `Genuine` without certificates, contrary to `Refute_ModelFinder_Model.sml:1981-2004`. `help/Docfiles/Refute.refute.smd:17` also describes Potential counterexamples as evidence of falsity.
+
+- **LOW** — `help/Docfiles/Refute.register_backend.smd:26-28` documents only `ExecutableGoal` and `AnyGoal`, omitting the public `ExecutableGoalUnless` requirement constructor.
+
+Saved review to .agent-files/review-20260729-222603-080741.md
+
+CONTINUE
+
+-------------------------------------------------------------
+                Step 9  (2026-07-29 23:19:39)                
+-------------------------------------------------------------
+
+## CRITICAL
+
+- None found.
+
+## HIGH
+
+- **Certification failures can become `NoCounterexample`.**  
+  `src/HolRefute/Refute_QC.sml:543-552,609-620,1153-1161` discards a `Refute_Cert.Potential` after retrying it. If all executable candidates fail certification, the exhaustive run remains marked complete and returns `NoCounterexample`. Function equality is a concrete case: preprocessing uses `FUN_EQ_THM`, while `Refute_Cert.eval_original` does not (`Refute_Core.sml:611-618`; `Refute_Cert.sml:24-34`).
+
+- **Certification does not enforce the documented trust boundary.**  
+  `src/HolRefute/Refute_Cert.sml:22,95,111-116` accepts oracle-tagged certificates and treats `EVAL = T` as `Discarded` without checking theorem hypotheses. A conditional or oracle theorem added to the global compset can therefore produce an unjustified `Genuine` result or suppress a real candidate. Narrowing has the same missing tag check at `Refute_Cert_Narrow.sml:296-299,367-371`.
+
+- **PNF search still stops after rejecting the first decided witness.**  
+  `src/HolRefute/Refute_Narrow.sml:637-660,881-902` runs refinement only until the root becomes false. `examples_of` then enumerates already-decided false branches, but unevaluated siblings remain inaccessible. If certification or the ignore filter rejects those candidates, an available later counterexample is never searched.
+
+- **PNF alternatives inherit an incorrect root-level genuineness flag.**  
+  `src/HolRefute/Refute_Narrow.sml:367-380,887-896` computes `genuine` once from the aggregate root and applies it to every enumerated example. A tree containing both potential and genuine false branches can have a genuine root while `examples_of` selects the potential branch. With certification disabled, `Refute_QC.sml:573-576` promotes that candidate to `Genuine`.
+
+- **Interrupts can leak compiled substrate ownership and permanently hold the Cv theory mutex.**  
+  In `src/HolRefute/Refute_QC.sml:905-913,966-1012`, a compiled selection can be removed from the smart cache or returned by compilation before the closing scope at `:1164-1169` is established. An interrupt in that window loses its `close` callback. For Cv this leaves generated theory content and the held `theory_mutex` active indefinitely.
+
+- **Parallel reentrant calls race over process-global output flags.**  
+  `src/HolRefute/Refute_Core.sml:1688-1702` lets nested calls bypass `quiet_mutex`. Parallel backend callbacks can therefore interleave `Feedback.with_traces`, `quiet_messages`, and `quiet_warnings`, whose underlying state is global. One interleaving restores `false` last, leaving HOL messages or warnings disabled after Refute returns.
+
+- **Nonlinear smart-generator patterns are incorrectly considered exhaustive.**  
+  `src/HolRefute/Refute_SmartGen.sml:62-112,243-250,281-295` maps every variable occurrence to `Wild`, losing repeated-variable equality constraints during coverage checking. Incomplete equations can consequently be admitted as exhaustive, omit valid tuples, and produce an incorrect `NoCounterexample`.
+
+- **Monotonicity analysis discards mixed axioms wholesale.**  
+  `src/HolRefute/Refute_ModelFinder_Mono.sml:1586-1603` marks an axiom harmless whenever its non-built-in constants are arithmetic comparisons. For example, `0 < 1 /\ (!x y:'a. x = y)` is discarded despite its cardinality constraint. This can unsafely enable scope fusion or finitization.
+
+- **Model-finder preprocessing can capture or merge variables.**  
+  `src/HolRefute/Refute_ModelFinder_Preproc.sml:186-209,2161-2182,2327-2347` preserves names while changing binder/free-variable types during binarization and boxing. An existing overloaded free variable with the target type can be captured, and distinct frees can collapse into one variable, changing formula semantics.
+
+- **Specialization confuses shadowed variables with static parameters.**  
+  `src/HolRefute/Refute_ModelFinder_Preproc.sml:1416-1449,1561-1565` traverses abstractions without tracking binder identity. A recursive call under a same-name/type lambda binder can therefore be classified as using the outer formal parameter and be specialized incorrectly.
+
+- **Mixed bitwise expressions are serialized with different semantics.**  
+  `src/HolRefute/Refute_Forl.sml:786-788,945-950` assigns `|`, `^`, and `&` one precedence and emits right operands without parentheses. Kodkodi parses them left-associatively, so `BitOr (4, BitAnd (1,2))` becomes `(4 | 1) & 2` rather than `4 | (1 & 2)`, potentially reversing SAT/UNSAT results.
+
+- **A later inconclusive scope can hide an already certified model.**  
+  `src/HolRefute/Refute_ModelFinder.sml:1040-1045` returns `Unknown` whenever `donno > 0` and the genuine quota remains open, even when `counterexamples` already contains a certified `Genuine` result. The outer search receives neither that result nor its consumed budget slot.
+
+- **The theorem-set “atomic commit” remains interruptible.**  
+  `src/parse/AncestryData.sml:331-335` records the persistent delta inside an `Sref.update` callback. Poly/ML restores interrupts while executing that callback, so interruption after `record_delta` but before publication leaves persistent theory data and the live theorem map inconsistent. This affects migrated exports in `src/1/ThmSetData.sml` and `src/IndDef/KeyedThmSet.sml`.
+
+- **The required selftest gate contains deterministic failures.**
+  - `src/HolRefute/selftest.sml:1877-1889` registers `ratTheory.RAT_EQUIV`, but `Refute_ModelFinder_HOL.sml:2344-2379` now accepts only a bare `QUOTIENT` theorem and always produces a partial registration.
+  - `selftest.sml:6083-6086` expects `num list` to remain concrete under finitization, while `Refute_ModelFinder_Scope.sml:659-666` requires every constructor field to have exact cardinality, making it non-concrete.  
+  Both tests are ungated, so the AGENTS-mandated selftest cannot pass.
+
+- **Partially applied signed-word conversion uses the output width as its input width.**  
+  `src/HolRefute/Refute_Extract.sml:1496-1506` falls back to `output_width` when `sw2sw` has not yet received its argument. For example, higher-order `word8 -> word16` conversion interprets `0x80w8` as positive 16-bit `128` instead of sign-extending it.
+
+## MEDIUM
+
+- **PNF candidate enumeration eagerly constructs an exponential Cartesian product.**  
+  `src/HolRefute/Refute_Narrow.sml:844-865,901` builds every existential combination before checking the first candidate, without deadline checks. Nested existential/universal trees can overrun timeouts or exhaust memory.
+
+- **Kodkodi instance validation expands compact bounds and performs quadratic comparisons.**  
+  `src/HolRefute/Refute_ModelFinder.sml:281-315` materializes atom sequences/products and checks subsets with nested linear searches. Compact operation tables can expand to tens of thousands of tuples and require billions of comparisons after solving.
+
+- **Certified polymorphic results retain untrusted evaluated-term values.**  
+  `src/HolRefute/Refute_ModelFinder_Model.sml:2028-2032` uses reconstructed `evals` rather than `#evals certified` for polymorphic certification. The certificate validates the proposition and bindings, but the displayed evaluated terms can still be incorrect.
+
+- **Native char-list extraction has runtime and compilation failures.**  
+  Smart `CONS` matching at `src/HolRefute/Refute_Extract.sml:3276-3302,3372-3380` evaluates `String.sub(value,0)` before its nonempty guard, causing `Subscript`. Strict constructor patterns at `:977-983,1028-1031` emit string concatenation expressions where SML patterns are required.
+
+- **Configuration validation admits values that later overflow or fail conversion.**  
+  `src/HolRefute/Refute_Core.sml:277-281,352-364,448-450` accepts finite but unrepresentable timeout values and sizes above roughly `Int.maxInt div 2`. Later `Time.fromReal`, `2 * depth + 1`, or `depth + 1` operations raise instead of producing the documented range error.
+
+- **`TupleIntersect` emits an invalid Kodkodi operator.**  
+  `src/HolRefute/Refute_Forl.sml:676-677` emits `&`, while Kodkodi tuple-set intersection uses `&&`. Any serialized `TupleIntersect` is rejected by the parser.
+
+- **Theory restart/deletion does not invalidate positive model-finder registrations.**  
+  `src/HolRefute/Refute_ModelFinder_HOL.sml:2038-2044,2194-2212` updates generation counters on `NewTheory` but retains quotient, typedef, fraction, and codatatype metadata referring to retired terms. Interactive theory recreation can therefore leave persistent stale classifications or failures.
+
+- **Conformance tests accept inconclusive results as successful exhaustion.**  
+  `src/HolRefute/selftest.sml:18679-18699` implements `ExpectNone` as “anything except a counterexample,” whereas production accepts only `NoCounterexample`. Substrate failures returning `Unknown` can therefore pass completeness tests.
+
+## LOW
+
+- **Public help overstates counterexample certification.**  
+  `help/Docfiles/Refute.refute.smd:17-18` says results are certified `Genuine` or uncertified `Potential`, omitting `QuasiGenuine` and `Genuine` with `cert = NONE` when certification is disabled.
+
+- **The mandatory `setsid` dependency is undocumented.**  
+  `src/HolRefute/Refute_Forl.sml:1307-1319` disables Kodkodi without `setsid`, including launcher overrides, but the README/manual list only Unix, Java, and Kodkodi prerequisites.
+
+Saved review to .agent-files/review-20260729-231939-429038.md
+
+CONTINUE
+
+-------------------------------------------------------------
+                Step 10  (2026-07-30 00:29:47)               
+-------------------------------------------------------------
+
+## CRITICAL
+
+None.
+
+## HIGH
+
+- **`src/HolRefute/Refute_QC.sml:543-552, 603-624, 1103-1109, 1165-1174`** — An uncertifiable candidate is reported as `Potential` but not retained, and only `Discarded` candidates clear the completeness flag. After retrying past that candidate, exhaustive search can return `NoCounterexample` even though certification was inconclusive.
+
+- **`src/HolRefute/Refute_QC.sml:1024-1033, 1117-1142, 1165-1174`; `src/HolRefute/Refute_Core.sml:356-370`** — `iterations = 0` is accepted, but random generator-free plans initialize `complete = true` without executing the goal. A random-only run on a closed false goal can therefore return `NoCounterexample` without performing any test.
+
+- **`src/HolRefute/Refute_Cert.sml:15-18, 101-130`; `src/prekernel/Tag.sml:76-77, 82-91`** — Certification trusts all disk-tagged theorems, but axiom provenance is not serialized. An axiom-derived `[compute]` theorem becomes disk-only after export/reload and can promote a result to `Genuine`, violating the documented axiom-free certification boundary.
+
+- **`src/HolRefute/Refute_Forl.sml:1459-1488`** — Cancellation sends `TERM` to the supervisor and then performs blocking `Unix.reap` while interrupts are masked. If the supervisor is stopped or otherwise cannot run its trap, a backend timeout can hang the entire Refute call indefinitely.
+
+## MEDIUM
+
+- **`src/HolRefute/Refute_Extract.sml:1931-1936`** — Simultaneous strict `let` bindings are emitted without a separator before the second binding. Two bindings produce malformed SML resembling `val x = rhsand y = rhs`, making NativeSML compilation fail.
+
+- **`src/HolRefute/Refute_Extract.sml:3245-3259, 3379-3396`** — Smart-enumerator residual checks reference fresh variables before `with_bindings` declares them. NativeSML smart-generator programs with fresh pattern variables consequently contain unbound identifiers and fall back or return `Unknown`.
+
+- **`src/HolRefute/Refute_ModelFinder_Preproc.sml:186-209, 2173-2196, 2341-2361`** — Binarization and boxing preserve variable names while changing types. Distinct binders can collapse to the same name and type, causing capture when goals already mention representation types such as `bitword` or `pairbox`, thereby changing formula semantics.
+
+- **`src/HolRefute/Refute_ModelFinder_Mono.sml:1571-1597`** — `is_harmless_axiom` ignores any quantified formula whose outer head is `<` or `<=`, without inspecting its operands. For example, `!x y. (if x = y then 0 else 1) < 1` constrains the carrier to cardinality one but is omitted from monotonicity analysis, potentially skipping required scopes.
+
+- **`src/HolRefute/Refute_Core.sml:884-892`** — QC substitutes every polymorphic type variable with the same finite type. It cannot find counterexamples requiring different cardinalities for different type variables, such as comparing “this type has at least two values” propositions over `'a` and `'b`.
+
+- **`src/HolRefute/Refute_ModelFinder_Model.sml:1987-1995, 2023-2031`** — When certified evaluation is unknown or unchanged, `merge_evals` substitutes the value decoded from untrusted Kodkodi output. A `Genuine` result can therefore display an `evals` value that its certificate does not establish.
+
+- **`src/HolRefute/Refute_ModelFinder_Scope.sml:269-271, 473-488, 750-775`** — In mixed schedules such as `bisim_depth = [~1, 2]`, the disabled alternative becomes cardinality zero and is rejected by scope repair. Because bisimulation preprocessing is enabled globally by the nonnegative alternative, the requested no-bisimulation scope is never searched.
+
+- **`src/HolRefute/Refute_Forl.sml:1439-1445, 1573-1579`** — Solver stdout and stderr are written without size limits and then loaded using `TextIO.inputAll`. A faulty launcher can fill the filesystem or exhaust HOL memory before or during parsing.
+
+- **`src/HolRefute/Refute_Forl.sml:1593-1597`** — Any launcher that exits with status 130 is converted into a real HOL `Interrupt`, even when no user interrupt occurred. A backend failure can therefore abort the enclosing command instead of producing `Error` or `Unknown`.
+
+- **`src/portableML/mosml/MLSYSPortable.sml:18-26`; `src/parse/AncestryData.sml:325-335`** — Moscow ML implements `uninterruptible` as a direct call despite supporting asynchronous `General.Interrupt`. A SIGINT between recording a theorem-set delta and publishing its global value can leave persistent and live state inconsistent.
+
+## LOW
+
+- **`src/HolRefute/Refute_Unused.sml:64-71`** — Unused-assumption checking considers only implications in `Thm.concl` and silently ignores `Thm.hyp`. Hypothesis-bearing theorems can consequently receive incorrect results.
+
+- **`src/HolRefute/Refute_Gen.sml:420-439`** — `abstract_generator` validates only the predicate type, accepting predicates with free variables. Those variables are never bound during generation, causing later evaluation to become stuck rather than rejecting the invalid registration.
+
+Saved review to .agent-files/review-20260730-002947-981624.md
+
+CONTINUE
+
+-------------------------------------------------------------
+                Step 11  (2026-07-30 01:29:21)               
+-------------------------------------------------------------
+
+No CRITICAL issues found.
+
+### HIGH
+
+- **Routine certification is disabled for disk-loaded definitions** — `src/HolRefute/Refute_Cert.sml:15-17`  
+  `trusted` accepts only empty tags, but normal theory theorems and persistent compute rules are loaded with `DISK_THM`, which propagates through `CBV_CONV`. Ordinary list/arithmetic evaluation is therefore downgraded to `Potential`, contradicting the documented default certification behavior and existing tests expecting certified results.
+
+- **Native extraction miscompiles nonlinear theorem patterns** — `src/HolRefute/Refute_Extract.sml:2043-2052,2236-2286`  
+  Each repeated pattern variable emits a new shadowing SML binding instead of an equality check. A rule such as `f x x = T` consequently matches unequal arguments. Such rules can arrive through `DefnBase` or compute rules, and an exhaustive native run can incorrectly return `NoCounterexample` because certification only checks found candidates, not exhaustion.
+
+- **Whack/ersatz transformations can hide bounded counterexamples** — `src/HolRefute/Refute_ModelFinder_HOL.sml:5101-5104,5124-5132`, `src/HolRefute/Refute_ModelFinder.sml:1105-1115`  
+  `semantic_weakening` only lowers the certainty of reconstructed SAT models. An UNSAT transformed problem still produces `NoCounterexample`. For example, replacing `+` with `*` turns the falsifiable `x + 0 = 0` into `x * 0 = 0`, allowing a false negative within the tested bounds.
+
+- **A zero potential budget can convert an uncertified model into `NoCounterexample`** — `src/HolRefute/Refute_ModelFinder.sml:916-926,1105-1115`  
+  With `max_potential = 0` and `genuine_only = false`, a sound model reconstructed as `Potential` is silently skipped without decrementing budgets or setting `discarded_sound_model`. Unchanged budgets then select `NoCounterexample` instead of `Unknown`.
+
+- **Moscow ML “uninterruptible” sections can terminate the process** — `src/portableML/mosml/MLSYSPortable.sml:26-35`  
+  `sys_catch_break false` restores SIGINT’s default action; it does not mask or defer SIGINT. Ctrl-C during these supposedly atomic theorem-set updates can therefore kill the Moscow ML process before the handler restores interrupt delivery.
+
+- **The required level-2 quality gate contains impossible expectations** — `src/HolRefute/Refute_ModelFinder_Model.sml:1999-2026`, `src/HolRefute/selftest.sml:19700-19714,19866-19918,21727-21735`  
+  Model-finder output can now be `Genuine` only after certification, hence always has `cert = SOME _`. Multiple tests require both `ExpectGenuine` and `MfCertNone`, or directly match `Genuine, cert = NONE`. These necessarily fail whenever the configured Kodkodi suites run.
+
+### MEDIUM
+
+- **Generator registration kinds do not replace each other** — `src/HolRefute/Refute_Gen.sml:103-114,433-446`  
+  `register_generator` leaves the abstract specification and predicate installed, while `abstract_generator` leaves the custom generator installed. This violates the documented “same key replaces the old one” behavior; an abstract registration can have no effect, or an obsolete predicate can filter a replacement custom generator.
+
+- **Narrowing ignores abstract-generator predicates** — `src/HolRefute/Refute_QC_Narrow.sml:22-35`, `src/HolRefute/Refute_Narrow.sml:1204-1212`  
+  Narrowing closes the formula before `select_for_config`, so `Term.free_vars_lr` is always empty and no predicate guards are inserted. Narrowing can consequently report constructor values excluded by the registered predicate, unlike ordinary QC.
+
+- **Cleanup can defeat timeout and interrupt handling** — `src/HolRefute/Refute_QC.sml:1175-1180`  
+  After capturing a timeout/interrupt, `compiled.close` runs without a fresh bound. A blocking close can hang indefinitely, and a close exception replaces the original interrupt. This is especially problematic for public custom substrates.
+
+- **Missing build dependency for `Refute_QC`** — `src/HolRefute/Holmakefile:32`, `src/HolRefute/Refute_QC.sml:5`  
+  Holdep misses the `Refute_ModelFinder_HOL` structure alias, and the explicit rule does not add it. Clean parallel builds depend on incidental load order, while incremental changes to `Refute_ModelFinder_HOL` need not rebuild `Refute_QC`.
+
+- **`finite_type_size` is silently clamped** — `src/HolRefute/Refute_Core.sml:360-370,822-827`  
+  Validation accepts zero and values above six, but execution silently converts them to the range 1–6 while configuration display retains the requested value. Reject unsupported values or document and expose the effective value.
+
+- **Certified `evals` can be derived from hypotheses** — `src/HolRefute/Refute_Cert.sml:59-62`  
+  `eval_term` checks the theorem tag but not `Thm.hyp`. A hypothesis-bearing equation in the global compset can therefore produce an unsupported displayed evaluation inside an otherwise certified counterexample.
+
+### LOW
+
+- **Accepted model-finder bounds can overflow during scope construction** — `src/HolRefute/Refute_Core.sml:426-435`, `src/HolRefute/Refute_ModelFinder_Scope.sml:267-276`  
+  `bisim_depth` and iterator counts can be `Int.maxInt`, after which unchecked `depth + 1` or `count + 1` raises `Overflow`. Validation should reserve space for these increments.
+
+Saved review to .agent-files/review-20260730-012921-940545.md
+
+CONTINUE
+
+-------------------------------------------------------------
+                Step 12  (2026-07-30 02:19:08)               
+-------------------------------------------------------------
+
+No CRITICAL issues found.
+
+### HIGH
+
+- **Required selftests are guaranteed to fail.**  
+  `src/HolRefute/selftest.sml:10817-10824` expects the old `iter` and
+  `bisim_depth` validation messages, while
+  `src/HolRefute/Refute_Core.sml:434-447` emits new
+  “representable successor” messages. Four ungated tests fail.
+
+- **Moscow ML theorem-set updates are not atomic under SIGINT.**  
+  `src/portableML/mosml/MLSYSPortable.sml:31` implements
+  `uninterruptible` as a direct call, but
+  `src/parse/AncestryData.sml:328-337` records a persistent delta before
+  publishing the updated live value. An interrupt between these operations
+  leaves persistent and in-memory theorem-set state inconsistent.
+
+- **Mutex contention can defeat configured timeouts indefinitely.**  
+  Mutexes are acquired while interrupts are masked in
+  `src/HolRefute/Refute_EvalEnum.sml:724-728` and
+  `src/HolRefute/Refute_EvalSML.sml:353-365,479-487`.
+  `Timeout.apply` is interrupt-based, so a caller waiting for a stuck holder
+  cannot time out.
+
+### MEDIUM
+
+- **Unused-assumption checking can capture theorem-hypothesis variables.**  
+  `src/HolRefute/Refute_Unused.sml:66-77` wraps both hypotheses and the
+  conclusion with stripped conclusion binders. A hypothesis containing an
+  identically named/typed free variable becomes captured, potentially
+  producing false “unused assumption” reports.
+
+- **Strict native extraction generates unnecessary function equality.**  
+  `src/HolRefute/Refute_Extract.sml:629` emits equality functions for every
+  discovered strict type. Function equality then enumerates its domain at
+  `:552-559`, causing otherwise supported, equality-free function values over
+  infinite domains to become inapplicable.
+
+- **Lazy string patterns use the wrong SML representation.**  
+  Lazy strings are generated as suspended list datatypes
+  (`src/HolRefute/Refute_Extract.sml:206-222`), but NIL/CONS patterns use
+  `String.size`, `String.sub`, and `String.extract` at `:2088-2110`.
+  Native lazy extraction of string pattern matches produces ill-typed SML.
+
+- **Interrupted extraction can leak global term tables.**  
+  Tables are registered before the cleanup handler covers execution at
+  `src/HolRefute/Refute_Extract.sml:3809-3865` and `:4332-4395`.
+  A pending interrupt exposed immediately after registration leaves retained
+  HOL-term vectors with no owner to unregister them.
+
+- **Narrowing cleanup can replace the real failure or interrupt.**  
+  `src/HolRefute/Refute_QC_Narrow.sml:209-214` gives a close exception
+  precedence over the captured search result. Cleanup can therefore mask a
+  timeout, SIGINT, or backend error; total cleanup latency also scales with
+  the number of compiled instances rather than having one aggregate bound.
+
+- **Cv computes exhaustion completeness from unreachable generators.**  
+  `src/HolRefute/Refute_EvalCv.sml:1510-1524,1553` uses the
+  branch-insensitive traversal in `src/HolRefute/Refute_Eval.sml:152-158`,
+  including unused Bind fallbacks and all Split branches. Cv can report
+  incomplete exhaustion—and therefore `Unknown`—where Compute/native report
+  complete exhaustion.
+
+- **Large accepted cardinalities overflow model-finder scope arithmetic.**  
+  `src/HolRefute/Refute_Core.sml:412-419` only checks that cardinalities are
+  positive. Unchecked additions occur in
+  `src/HolRefute/Refute_ModelFinder_Scope.sml:459-462,547-570,619-642`,
+  including `card + 1` and aggregate universe offsets. Legal configurations
+  can consequently fail later with `Overflow` instead of a range error.
+
+- **Invalid `wf` and `iter` row keys are accepted and silently ignored.**  
+  Only `max` keys are validated as constants/variables in
+  `src/HolRefute/Refute_Core.sml:420-424`; `upd_wf` and `upd_iter` accept
+  arbitrary applications. Their matching code expects constants at
+  `src/HolRefute/Refute_ModelFinder_HOL.sml:1593-1610` and
+  `src/HolRefute/Refute_ModelFinder_Scope.sml:233-255`, so such overrides
+  fall through or later report missing assignments.
+
+- **Mixed unknown set memberships are reconstructed as false.**  
+  `src/HolRefute/Refute_ModelFinder_Model.sml:494-512` retains only definitely
+  true members unless every membership is unknown. Mixed unknown/known sets
+  are displayed as exact sets, falsely asserting absence for unknown members.
+
+- **Duplicate solver tuples pass validation but alter reconstructed integers.**  
+  `src/HolRefute/Refute_ModelFinder.sml:252-352` normalizes duplicates while
+  validating bounds but does not reject them. Binary-word reconstruction at
+  `src/HolRefute/Refute_ModelFinder_Model.sml:553-562` sums every occurrence,
+  so malformed output can decode to an incorrect value.
+
+- **Normal launcher completion can orphan solver descendants.**  
+  `src/HolRefute/Refute_Forl.sml:1476-1483` kills the process group only from
+  TERM/INT traps. A configured wrapper that backgrounds Java or SAT children
+  and exits normally leaves those processes alive.
+
+- **`Genuine.model` retains data not covered by its certificate.**  
+  At `src/HolRefute/Refute_ModelFinder_Model.sml:1998,2018-2023`, certification
+  establishes the free-variable assignment and requested evaluations, but
+  the result retains solver-derived Skolem, constant, and type tables in
+  `model`. This contradicts the adjacent claim that Genuine output contains
+  only kernel-established values.
+
+- **Model-finder registries are not consistently synchronized.**  
+  Writers use the lock described at
+  `src/HolRefute/Refute_ModelFinder_HOL.sml:50-58`, but readers at
+  `:2224-2234,3363-3369,3403-3409,3901-3906` dereference related registries
+  without it. Multi-reference registrations such as `:2654-2659` can be
+  observed partially, producing inconsistent preprocessing or reconstruction.
+
+- **Fixpoint discovery does not tie `_cases` and `_rules` to the registered
+  package theorem.**  
+  `src/HolRefute/Refute_ModelFinder_HOL.sml:885-980` validates the coinduction
+  binding but then accepts structurally shaped cases/rules with the same stem,
+  without checking hypotheses or derivational relationship. Replaced bindings
+  can therefore change model-finder semantics.
+
+- **The portable default solver does not run the full acceptance corpus.**  
+  `src/HolRefute/selftest.sml:22279-22309` runs most model-finder acceptance
+  suites only with `MiniSat_JNI`; documented-default SAT4J runs smoke-tagged
+  cases only. Important codatatype, quotient/typedef, fraction, atom, and
+  finitization paths remain untested on a normal portable setup.
+
+- **Unresolved evaluation terms are reported as evaluated values.**  
+  `src/HolRefute/Refute_Cert.sml:59-63` checks hypotheses and tags but not
+  remaining free variables. A reflexive result for an unbound variable is
+  presented as `n = n` rather than unknown.
+
+### LOW
+
+- **Reentrant calls ignore their own `quiet` configuration.**  
+  `src/HolRefute/Refute_Core.sml:1740-1748` directly calls the unquiet path
+  whenever Refute is already active. A reentrant `try_refute` can therefore
+  emit output despite its documented suppression guarantee.
+
+- **Configuration documentation omits enforced ranges.**  
+  `help/Docfiles/Refute.config.smd:175-222` does not document several
+  validation requirements, including representable successors for
+  `iter`/`bisim_depth`, `bits` being 1–31, and the prohibition on mixing
+  disabled and nonnegative bisimulation depths.
+
+- **Public backend documentation is incomplete.**  
+  `help/Docfiles/Refute.register_backend.smd` does not describe the public
+  `instance`, `counterexample`, and `model_report` record shapes needed to
+  implement a backend exported by `src/HolRefute/Refute.sig:8-20`.
+
+Saved review to .agent-files/review-20260730-021908-141663.md
+
+CONTINUE
